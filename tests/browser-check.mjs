@@ -155,8 +155,12 @@ try {
     "expected 5 MinIO Warp reference measurement rows in #benchmarks",
   );
   check(
-    await desktop.locator('#benchmarks a[href="https://github.com/minio/warp"]').isVisible(),
-    "expected visible upstream github.com/minio/warp source link in #benchmarks",
+    await desktop.locator('#benchmarks a[href="https://docs.min.io/aistor/operations/benchmarking/"]').first().isVisible(),
+    "expected visible MinIO official benchmarking methodology link (docs.min.io) in #benchmarks",
+  );
+  check(
+    await desktop.locator('#benchmarks a[href="https://docs.min.io/warp/"]').first().isVisible(),
+    "expected visible MinIO Warp official docs link (docs.min.io/warp) in #benchmarks",
   );
 
   // Verify user device filter on Object Storage (Windows -> 3 active ways, macOS -> 4 ways incl. Time Machine)

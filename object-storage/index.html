@@ -20,8 +20,8 @@
     <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
     <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/" />
     <link rel="icon" href="../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../assets/css/site.css?v=20261227d" />
-    <script src="../assets/js/site.js?v=20261227d" defer></script>
+    <link rel="stylesheet" href="../assets/css/site.css?v=20261227e" />
+    <script src="../assets/js/site.js?v=20261227e" defer></script>
     <title>Magrathea Object Storage — Scenarios, Guides &amp; Benchmarks</title>
   </head>
   <body>
@@ -1032,6 +1032,34 @@
                 </div>
               </div>
             </article>
+
+            <article class="bench-card">
+              <div class="bench-card-top">
+                <div>
+                  <span class="bench-tag">Small Files &amp; Metadata</span>
+                  <h3>4 KiB Small Files (<code>warp put</code>)</h3>
+                </div>
+                <span class="badge badge--active">6.3× faster</span>
+              </div>
+              <p class="bench-meta"><code>--obj.size=4KiB --concurrent=32</code> · P50 1.5 ms vs 63.6 ms (-98%)</p>
+
+              <div class="bar-group">
+                <div class="bar-row">
+                  <div class="bar-label">
+                    <strong>Magrathea</strong>
+                    <span>43.9 MiB/s (11,241 obj/s)</span>
+                  </div>
+                  <div class="bar-track"><span class="bar-fill bar-fill--magrathea" style="width: 100%"></span></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label">
+                    <span>MinIO</span>
+                    <span>7.0 MiB/s (1,792 obj/s)</span>
+                  </div>
+                  <div class="bar-track"><span class="bar-fill bar-fill--minio" style="width: 16%"></span></div>
+                </div>
+              </div>
+            </article>
           </div>
 
           <div class="repro-box">
@@ -1041,9 +1069,9 @@
                 Measured on AMD Ryzen AI MAX+ 395 (128 GB RAM, Linux 7.3.5, single local NVMe root,
                 S3 SigV4 authentication enabled, no artificial CPU/memory caps) against MinIO
                 <code>RELEASE.2026-12-21T00-09-29Z</code>. Notice how MinIO's standard
-                <code>warp get</code> keeps its working set inside Linux RAM cache—we publish all
-                workloads transparently, including tiny 4 KiB bursts where single-file writes favor
-                MinIO, so you can verify your own hardware with <code>warp cmp</code>:
+                <code>warp get</code> keeps its working set inside Linux RAM cache—we publish every
+                workload transparently (from 4 KiB bursts to 64 MiB backups and mixed app traffic)
+                so you can verify your own hardware with <code>warp cmp</code>:
               </p>
             </div>
             <div class="repro-cmds">

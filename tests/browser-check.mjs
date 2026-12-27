@@ -151,8 +151,8 @@ try {
   );
   await desktop.locator("#tab-tm-samba").click();
   check(
-    await desktop.locator("#benchmarks .bench-card").count() === 4,
-    "expected 4 official MinIO Warp benchmark comparison cards",
+    await desktop.locator("#benchmarks .bench-card").count() === 5,
+    "expected 5 official MinIO Warp benchmark comparison cards",
   );
 
   // Verify user device filter on Object Storage (Windows -> 3 active ways, macOS -> 4 ways incl. Time Machine)

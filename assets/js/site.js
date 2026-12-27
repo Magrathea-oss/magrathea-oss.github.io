@@ -135,7 +135,80 @@
     });
   }
 
-  // One-click copy for example connection addresses
+  // Guided Scenarios Tabs & Animated Walkthrough Player
+  const scenarioTabContainer = document.querySelector("[data-scenario-tabs]");
+  const scenarioPanels = [...document.querySelectorAll("[data-scenario-panel]")];
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const initAnimPlayer = (panel) => {
+    const player = panel.querySelector("[data-anim-player]");
+    if (!player || player.dataset.bound === "true") return;
+    player.dataset.bound = "true";
+
+    const canvas = player.querySelector(".anim-canvas");
+    const slides = [...player.querySelectorAll("[data-slide]")];
+    const dots = [...player.querySelectorAll("[data-goto-step]")];
+    const toggleBtn = player.querySelector("[data-anim-toggle]");
+    let currentStep = 0;
+    let paused = reducedMotionQuery.matches;
+
+    const renderStep = (stepIndex) => {
+      currentStep = ((stepIndex % slides.length) + slides.length) % slides.length;
+      canvas?.setAttribute("data-anim-step", String(currentStep));
+      slides.forEach((slide, idx) => {
+        slide.classList.toggle("is-active", idx === currentStep);
+      });
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle("is-active", idx === currentStep);
+      });
+    };
+
+    const updatePauseState = () => {
+      canvas?.classList.toggle("is-paused", paused);
+      if (toggleBtn) {
+        toggleBtn.textContent = paused ? "Play" : "Pause";
+        toggleBtn.setAttribute("aria-pressed", String(paused));
+      }
+    };
+
+    dots.forEach((dot) => {
+      dot.addEventListener("click", () => {
+        renderStep(Number(dot.dataset.gotoStep || 0));
+      });
+    });
+
+    toggleBtn?.addEventListener("click", () => {
+      paused = !paused;
+      updatePauseState();
+    });
+
+    updatePauseState();
+    setInterval(() => {
+      if (paused || panel.hidden) return;
+      renderStep(currentStep + 1);
+    }, 3000);
+  };
+
+  if (scenarioTabContainer && scenarioPanels.length) {
+    const tabs = [...scenarioTabContainer.querySelectorAll("[data-scenario-tab]")];
+    scenarioPanels.forEach(initAnimPlayer);
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const key = tab.dataset.scenarioTab;
+        tabs.forEach((other) => {
+          const selected = other === tab;
+          other.classList.toggle("is-selected", selected);
+          other.setAttribute("aria-selected", String(selected));
+        });
+        scenarioPanels.forEach((panel) => {
+          panel.hidden = panel.dataset.scenarioPanel !== key;
+        });
+      });
+    });
+  }
+
+  // One-click copy for example connection addresses & commands
   document.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", async () => {
       const value = button.getAttribute("data-copy") || "";

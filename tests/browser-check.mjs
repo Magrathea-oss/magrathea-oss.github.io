@@ -134,6 +134,27 @@ try {
     "Object Storage h1 is not visible",
   );
 
+  // Verify Guided Scenarios Studio (Time Machine Backup & Restore via Samba & Dedicated Time Machine) + Benchmarks
+  check(
+    await desktop.locator("#panel-tm-samba").isVisible(),
+    "first scenario panel (Time Machine Backup & Restore via SMB/Samba) should be visible by default",
+  );
+  await desktop.locator('#panel-tm-samba [data-goto-step="3"]').click();
+  check(
+    await desktop.locator('#panel-tm-samba [data-slide="3"]').isVisible(),
+    "Time Machine Samba Step 4 (Full Restore) animated slide did not activate",
+  );
+  await desktop.locator("#tab-tm-native").click();
+  check(
+    await desktop.locator("#panel-tm-native").isVisible(),
+    "second scenario panel (Dedicated Time Machine ...incoming) did not open",
+  );
+  await desktop.locator("#tab-tm-samba").click();
+  check(
+    await desktop.locator("#benchmarks .bench-card").count() === 4,
+    "expected 4 official MinIO Warp benchmark comparison cards",
+  );
+
   // Verify user device filter on Object Storage (Windows -> 3 active ways, macOS -> 4 ways incl. Time Machine)
   await desktop.locator('[data-device="windows"]').click();
   check(
@@ -154,6 +175,10 @@ try {
     "4th adapter must display ...incoming badge",
   );
   check(await noHorizontalOverflow(desktop), "desktop Object Storage page has horizontal overflow");
+  await desktop.evaluate(() => {
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    window.scrollTo(0, 0);
+  });
   await desktop.screenshot({
     path: new URL("../test-results/site-desktop-object-storage.png", import.meta.url).pathname,
     fullPage: true,

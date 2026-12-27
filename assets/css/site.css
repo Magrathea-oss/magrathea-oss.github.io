@@ -171,22 +171,21 @@ code {
 }
 
 .skip-link {
-  position: fixed;
+  position: absolute;
   z-index: 1000;
   top: 0.6rem;
-  left: 0.6rem;
+  left: -9999px;
   padding: 0.55rem 0.95rem;
   border-radius: var(--radius-sm);
   background: var(--focus);
   color: #09181a;
   font-weight: 750;
   text-decoration: none;
-  transform: translateY(-220%);
-  transition: transform 140ms ease;
 }
 
 .skip-link:focus-visible {
-  transform: translateY(0);
+  position: fixed;
+  left: 0.6rem;
 }
 
 /* Header */
@@ -575,6 +574,7 @@ code {
 
 .product-card[hidden],
 .adapter-card[hidden],
+.scenario-panel[hidden],
 .empty-state[hidden] {
   display: none;
 }
@@ -940,6 +940,564 @@ code {
   background: var(--amber-soft);
 }
 
+/* Guided Scenarios Studio & Animated Walkthrough Player */
+.scenario-tabs {
+  margin-bottom: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.scenario-tab {
+  padding: 0.78rem 0.85rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.scenario-tab:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.scenario-tab.is-selected {
+  border-color: var(--accent);
+  background:
+    radial-gradient(120% 100% at 100% 0%, var(--accent-soft), transparent 65%),
+    var(--surface);
+  box-shadow: var(--shadow-featured);
+  color: var(--ink);
+}
+
+.scenario-tab--incoming.is-selected {
+  border-color: var(--amber-border);
+  background:
+    radial-gradient(120% 100% at 100% 0%, var(--amber-soft), transparent 65%),
+    var(--surface);
+}
+
+.scenario-tab-num {
+  padding: 0.15rem 0.42rem;
+  border-radius: 0.4rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  font-weight: 760;
+  color: var(--accent);
+}
+
+.scenario-tab--incoming .scenario-tab-num {
+  color: var(--amber);
+}
+
+.scenario-tab-label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+}
+
+.scenario-tab-label strong {
+  font-size: 0.85rem;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.scenario-tab-label small {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+
+.scenario-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 1.2rem;
+  align-items: stretch;
+}
+
+.anim-stage-card,
+.howto-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.anim-stage-card--incoming {
+  border-style: dashed;
+  border-color: var(--amber-border);
+}
+
+.anim-window-bar {
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--line);
+}
+
+.window-dots {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.window-dots i {
+  width: 0.56rem;
+  height: 0.56rem;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.anim-window-title {
+  font-size: 0.79rem;
+  font-weight: 680;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.anim-play-btn {
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.anim-play-btn:hover {
+  color: var(--ink);
+  border-color: var(--accent-border);
+}
+
+.anim-canvas {
+  padding: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.anim-flow {
+  padding: 0.9rem;
+  display: grid;
+  grid-template-columns: minmax(8.9rem, 0.95fr) minmax(0, 1.1fr) minmax(8.9rem, 0.95fr);
+  gap: 0.7rem;
+  align-items: center;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.anim-endpoint {
+  padding: 0.62rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.16rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.endpoint-icon {
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.anim-endpoint strong {
+  font-size: 0.8rem;
+  font-weight: 750;
+}
+
+.anim-endpoint small {
+  font-size: 0.66rem;
+  color: var(--ink-muted);
+  overflow-wrap: break-word;
+}
+
+.anim-lane {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.anim-track {
+  position: relative;
+  width: 100%;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  overflow: hidden;
+}
+
+.anim-packet {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: packetForward 2.1s linear infinite;
+}
+
+.anim-packet--2 {
+  animation-delay: 0.7s;
+}
+
+.anim-packet--3 {
+  animation-delay: 1.4s;
+}
+
+/* On Step 4 (Restore / Recover), reverse flow from Storage back to User Device! */
+.anim-canvas[data-anim-step="3"] .anim-packet {
+  animation-name: packetRestore;
+}
+
+.anim-canvas.is-paused .anim-packet {
+  animation-play-state: paused;
+}
+
+@keyframes packetForward {
+  0% {
+    left: -1.6rem;
+    opacity: 0.2;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0.2;
+  }
+}
+
+@keyframes packetRestore {
+  0% {
+    left: 100%;
+    opacity: 0.2;
+  }
+  20%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    left: -1.6rem;
+    opacity: 0.2;
+  }
+}
+
+.anim-protocol-pill {
+  padding: 0.14rem 0.55rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  color: var(--ink-soft);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anim-screen {
+  min-height: 8.6rem;
+  padding: 1rem 1.05rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.anim-slide {
+  display: none;
+}
+
+.anim-slide.is-active {
+  display: block;
+  animation: slideFade 220ms ease;
+}
+
+@keyframes slideFade {
+  from {
+    opacity: 0.35;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.slide-badge {
+  display: inline-block;
+  margin-bottom: 0.45rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  font-size: 0.72rem;
+  font-weight: 740;
+  color: var(--accent);
+}
+
+.slide-badge--amber {
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+}
+
+.slide-badge--ok {
+  color: var(--accent);
+}
+
+.anim-slide h4 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 770;
+}
+
+.anim-slide p {
+  margin: 0 0 0.75rem;
+  font-size: 0.87rem;
+  color: var(--ink-soft);
+}
+
+.sim-progress {
+  height: 0.42rem;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.sim-progress span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 280ms ease;
+}
+
+.anim-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.step-dot {
+  padding: 0.38rem 0.45rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  font-weight: 680;
+  cursor: pointer;
+}
+
+.step-dot:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.step-dot.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+
+.howto-card {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.howto-header h3 {
+  margin: 0.55rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 770;
+}
+
+.howto-block h4 {
+  margin: 0 0 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.howto-steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.87rem;
+  color: var(--ink-soft);
+}
+
+.howto-steps kbd {
+  padding: 0.08rem 0.36rem;
+  border-radius: 0.3rem;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--ink);
+}
+
+.cmd-line {
+  margin-top: 0.4rem;
+  padding: 0.48rem 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+}
+
+.cmd-line code {
+  font-size: 0.75rem;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+/* Official MinIO Warp Benchmarks Section */
+.bench-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.05rem;
+}
+
+.bench-card {
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.bench-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bench-tag {
+  font-size: 0.74rem;
+  font-weight: 740;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.bench-card h3 {
+  margin: 0.2rem 0 0;
+  font-size: 1.04rem;
+  font-weight: 770;
+}
+
+.bench-meta {
+  margin: 0.35rem 0 1rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+.bar-group {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bar-row {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.bar-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+}
+
+.bar-track {
+  height: 0.62rem;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.bar-fill--magrathea {
+  background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+}
+
+.bar-fill--minio {
+  background: var(--ink-muted);
+  opacity: 0.55;
+}
+
+.repro-box {
+  margin-top: 1.25rem;
+  padding: 1.3rem;
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 1.35rem;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.repro-copy h3 {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 770;
+}
+
+.repro-copy p {
+  margin: 0;
+  font-size: 0.87rem;
+  color: var(--ink-soft);
+}
+
+.repro-cmds {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.repro-cmds .cmd-line {
+  margin-top: 0;
+}
+
 /* Unified User Diagram */
 .unified-diagram {
   margin-top: 1.5rem;
@@ -1129,8 +1687,14 @@ code {
 /* Responsive Breakpoints */
 @media (max-width: 66rem) {
   .hero-grid,
-  .unified-diagram {
+  .unified-diagram,
+  .scenario-panel,
+  .repro-box {
     grid-template-columns: 1fr;
+  }
+
+  .scenario-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .catalog-controls {
@@ -1144,7 +1708,8 @@ code {
 
   .product-grid,
   .scenario-grid,
-  .adapter-cards {
+  .adapter-cards,
+  .bench-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -1157,8 +1722,15 @@ code {
   .product-grid,
   .scenario-grid,
   .adapter-cards,
-  .benefit-grid {
+  .benefit-grid,
+  .scenario-tabs,
+  .bench-grid,
+  .anim-flow {
     grid-template-columns: 1fr;
+  }
+
+  .anim-stepper {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .js .header-bar {

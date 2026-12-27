@@ -5,23 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Magrathea Object Storage: animated guides for Time Machine backup & restore (SMB & native), network folders, WebDAV drives, S3 sync, and official MinIO Warp benchmarks."
+      content="Magrathea Object Storage: animated guides for Time Machine backup & restore (SMB & native), network folders, WebDAV drives, S3 sync, and reproducible MinIO Warp measurements."
     />
     <meta name="theme-color" content="#f5f8f7" />
     <meta name="color-scheme" content="light dark" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Magrathea OSS" />
-    <meta property="og:title" content="Magrathea Object Storage — Scenarios, Guides & Warp Benchmarks" />
+    <meta property="og:title" content="Magrathea Object Storage — Scenarios, Guides & Reference Benchmarks" />
     <meta
       property="og:description"
-      content="Step-by-step animated scenarios for Time Machine backup & restore, SMB, WebDAV, and S3 apps—plus reproducible MinIO Warp head-to-head benchmarks."
+      content="Step-by-step animated scenarios for Time Machine backup & restore, SMB, WebDAV, and S3 apps—plus reproducible measurements using MinIO's warp suite."
     />
     <meta property="og:url" content="https://magrathea-oss.github.io/object-storage/" />
     <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
     <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/" />
     <link rel="icon" href="../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../assets/css/site.css?v=20261227e" />
-    <script src="../assets/js/site.js?v=20261227e" defer></script>
+    <link rel="stylesheet" href="../assets/css/site.css?v=20261227f" />
+    <script src="../assets/js/site.js?v=20261227f" defer></script>
     <title>Magrathea Object Storage — Scenarios, Guides &amp; Benchmarks</title>
   </head>
   <body>
@@ -123,8 +123,8 @@
                 <span>Tested today over SMB + dedicated native connector (<code>...incoming</code>).</span>
               </div>
               <div class="benefit-item">
-                <strong>Verified with MinIO Warp</strong>
-                <span>Up to 6.3× faster 10 MiB writes and 2.3× faster mixed workloads.</span>
+                <strong>Reproducible benchmarks</strong>
+                <span>Measured with MinIO's <code>warp</code> tool; upstream test specs linked below.</span>
               </div>
               <div class="benefit-item">
                 <strong>Same folders everywhere</strong>
@@ -908,184 +908,136 @@
 
       <section id="benchmarks" class="section" aria-labelledby="benchmarks-title">
         <div class="shell">
-          <div class="catalog-bar">
-            <div>
-              <p class="pill-eyebrow">Tested with MinIO's own official benchmark tool</p>
-              <h2 id="benchmarks-title">Head-to-head benchmarks (<code>minio/warp v1.8.2</code>)</h2>
-              <p class="section-note">
-                Instead of custom scripts, both servers were measured sequentially on the exact same
-                machine and clean NVMe folder using MinIO's official <code>warp</code> tool and
-                <code>warp cmp</code> comparison report (0 errors across all runs).
-              </p>
-            </div>
+          <div class="section-heading">
+            <h2 id="benchmarks-title">Reference measurements (MinIO Warp suite)</h2>
+            <p class="section-note">
+              Rather than writing custom benchmark scripts, all measurements below were recorded
+              using the standard open-source benchmark suite developed and published by MinIO.
+              Both servers ran sequentially on the same machine and clean local NVMe directory
+              with S3 SigV4 authentication enabled; results depend on hardware, network, and
+              storage settings.
+            </p>
           </div>
 
-          <div class="bench-grid" aria-label="MinIO Warp head-to-head results">
-            <article class="bench-card">
-              <div class="bench-card-top">
-                <div>
-                  <span class="bench-tag">Warp Default Write</span>
-                  <h3>10 MiB Uploads (<code>warp put</code>)</h3>
-                </div>
-                <span class="badge badge--active">6.3× faster</span>
-              </div>
-              <p class="bench-meta"><code>--obj.size=10MiB --concurrent=20</code> · P99 TTFB 59% lower</p>
+          <div class="source-box" aria-label="Upstream benchmark source attribution">
+            <div class="source-box-head">
+              <strong>Test suite &amp; workload specifications authored by MinIO</strong>
+              <span>Every test profile and comparison report comes directly from MinIO's public repositories:</span>
+            </div>
+            <ul class="source-list">
+              <li>
+                <strong>Benchmark client (<code>v1.8.2</code>):</strong>
+                <a href="https://github.com/minio/warp" target="_blank" rel="noopener noreferrer">github.com/minio/warp ↗</a>
+                <span>— S3 benchmarking tool authored by MinIO, Inc. (official image <code>quay.io/minio/aistor/warp:v1.8.2</code>).</span>
+              </li>
+              <li>
+                <strong>Single-operation specs (<code>put</code> / <code>get</code>):</strong>
+                <a href="https://github.com/minio/warp#put-objects" target="_blank" rel="noopener noreferrer">minio/warp #put-objects ↗</a>
+                <span>&amp;</span>
+                <a href="https://github.com/minio/warp#get-objects" target="_blank" rel="noopener noreferrer">#get-objects ↗</a>
+                <span>— MinIO's default <code>10 MiB</code> / <code>c=20</code> profile, plus <code>64 MiB</code> (<a href="https://github.com/minio/mc" target="_blank" rel="noopener noreferrer">minio/mc <code>support perf</code> ↗</a>) and <code>4 KiB</code> object sizes.</span>
+              </li>
+              <li>
+                <strong>Mixed workload spec (<code>mixed</code>):</strong>
+                <a href="https://github.com/minio/warp#mixed" target="_blank" rel="noopener noreferrer">minio/warp #mixed ↗</a>
+                <span>— MinIO's fixed operation distribution: <code>45% GET</code>, <code>30% STAT</code>, <code>15% PUT</code>, <code>10% DELETE</code>.</span>
+              </li>
+              <li>
+                <strong>Statistical comparison (<code>cmp</code>):</strong>
+                <a href="https://github.com/minio/warp#comparing-benchmarks" target="_blank" rel="noopener noreferrer">minio/warp #comparing-benchmarks ↗</a>
+                <span>— MinIO's built-in analyzer comparing two <code>.json.zst</code> run archives.</span>
+              </li>
+            </ul>
+          </div>
 
-              <div class="bar-group">
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <strong>Magrathea</strong>
-                    <span>493.9 MiB/s (49.4 obj/s)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--magrathea" style="width: 100%"></span></div>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <span>MinIO</span>
-                    <span>77.8 MiB/s (7.8 obj/s)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--minio" style="width: 16%"></span></div>
-                </div>
-              </div>
-            </article>
-
-            <article class="bench-card">
-              <div class="bench-card-top">
-                <div>
-                  <span class="bench-tag">Real-World App Mix</span>
-                  <h3>Mixed Workload (<code>warp mixed</code>)</h3>
-                </div>
-                <span class="badge badge--active">2.3× faster</span>
-              </div>
-              <p class="bench-meta">45% GET · 30% STAT · 15% PUT · 10% DELETE (<code>1MiB, c=20</code>)</p>
-
-              <div class="bar-group">
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <strong>Magrathea</strong>
-                    <span>809.5 MiB/s (1,349 obj/s)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--magrathea" style="width: 100%"></span></div>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <span>MinIO</span>
-                    <span>351.1 MiB/s (585 obj/s)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--minio" style="width: 43%"></span></div>
-                </div>
-              </div>
-            </article>
-
-            <article class="bench-card">
-              <div class="bench-card-top">
-                <div>
-                  <span class="bench-tag">Large Files &amp; Backups</span>
-                  <h3>64 MiB Multipart Uploads (<code>warp put</code>)</h3>
-                </div>
-                <span class="badge badge--active">1.8× faster</span>
-              </div>
-              <p class="bench-meta"><code>--obj.size=64MiB --concurrent=32</code> (<code>mc support perf</code> size)</p>
-
-              <div class="bar-group">
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <strong>Magrathea</strong>
-                    <span>230.4 MiB/s (peak 983 MiB/s)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--magrathea" style="width: 100%"></span></div>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <span>MinIO</span>
-                    <span>127.2 MiB/s (peak 179 MiB/s)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--minio" style="width: 55%"></span></div>
-                </div>
-              </div>
-            </article>
-
-            <article class="bench-card">
-              <div class="bench-card-top">
-                <div>
-                  <span class="bench-tag">Hot-Cache Downloads</span>
-                  <h3>10 MiB Reads in RAM Cache (<code>warp get</code>)</h3>
-                </div>
-                <span class="badge badge--planned">160+ Gbps both</span>
-              </div>
-              <p class="bench-meta"><code>--obj.size=10MiB --objects=120 --concurrent=20</code> · 1 ms TTFB</p>
-
-              <div class="bar-group">
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <strong>Magrathea</strong>
-                    <span>19.9 GiB/s (1 ms TTFB)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--magrathea" style="width: 62%"></span></div>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <span>MinIO</span>
-                    <span>31.9 GiB/s (1 ms TTFB)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--minio" style="width: 100%"></span></div>
-                </div>
-              </div>
-            </article>
-
-            <article class="bench-card">
-              <div class="bench-card-top">
-                <div>
-                  <span class="bench-tag">Small Files &amp; Metadata</span>
-                  <h3>4 KiB Small Files (<code>warp put</code>)</h3>
-                </div>
-                <span class="badge badge--active">6.3× faster</span>
-              </div>
-              <p class="bench-meta"><code>--obj.size=4KiB --concurrent=32</code> · P50 1.5 ms vs 63.6 ms (-98%)</p>
-
-              <div class="bar-group">
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <strong>Magrathea</strong>
-                    <span>43.9 MiB/s (11,241 obj/s)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--magrathea" style="width: 100%"></span></div>
-                </div>
-                <div class="bar-row">
-                  <div class="bar-label">
-                    <span>MinIO</span>
-                    <span>7.0 MiB/s (1,792 obj/s)</span>
-                  </div>
-                  <div class="bar-track"><span class="bar-fill bar-fill--minio" style="width: 16%"></span></div>
-                </div>
-              </div>
-            </article>
+          <div class="table-wrap bench-table-wrap">
+            <table class="req-table bench-table">
+              <thead>
+                <tr>
+                  <th scope="col">MinIO Warp Workload</th>
+                  <th scope="col">Parameters</th>
+                  <th scope="col">Magrathea (0.1.0)</th>
+                  <th scope="col">MinIO (RELEASE.2026-12-21)</th>
+                  <th scope="col">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong><a href="https://github.com/minio/warp#put-objects" target="_blank" rel="noopener noreferrer"><code>warp put</code> ↗</a></strong>
+                    <span class="req-sub">Default object size</span>
+                  </td>
+                  <td><code>--obj.size=10MiB --concurrent=20</code></td>
+                  <td class="num-cell"><strong>493.9 MiB/s</strong><span class="req-sub">49.4 obj/s · P99 2.17 s</span></td>
+                  <td class="num-cell">77.8 MiB/s<span class="req-sub">7.8 obj/s · P99 5.29 s</span></td>
+                  <td>Standard <code>warp put</code> default profile; 0 errors.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong><a href="https://github.com/minio/warp#mixed" target="_blank" rel="noopener noreferrer"><code>warp mixed</code> ↗</a></strong>
+                    <span class="req-sub">45% GET · 30% STAT · 15% PUT · 10% DEL</span>
+                  </td>
+                  <td><code>--obj.size=1MiB --objects=400 --concurrent=20</code></td>
+                  <td class="num-cell"><strong>809.5 MiB/s</strong><span class="req-sub">1,349 ops/s · 0 errors</span></td>
+                  <td class="num-cell">351.1 MiB/s<span class="req-sub">585 ops/s · 0 errors</span></td>
+                  <td>Concurrent reads, metadata checks, writes, and deletes on the same NVMe path.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong><a href="https://github.com/minio/warp#put-objects" target="_blank" rel="noopener noreferrer"><code>warp put</code> ↗</a></strong>
+                    <span class="req-sub">Large objects (<code>mc support perf</code> size)</span>
+                  </td>
+                  <td><code>--obj.size=64MiB --concurrent=32</code></td>
+                  <td class="num-cell"><strong>230.4 MiB/s</strong><span class="req-sub">3.6 obj/s · P99 12.85 s</span></td>
+                  <td class="num-cell">127.2 MiB/s<span class="req-sub">2.0 obj/s · P99 17.58 s</span></td>
+                  <td>Sustained multi-stream large-file writes; 0 errors.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong><a href="https://github.com/minio/warp#put-objects" target="_blank" rel="noopener noreferrer"><code>warp put</code> ↗</a></strong>
+                    <span class="req-sub">Small objects</span>
+                  </td>
+                  <td><code>--obj.size=4KiB --concurrent=32</code></td>
+                  <td class="num-cell"><strong>43.9 MiB/s</strong><span class="req-sub">11,241 obj/s · P50 1.5 ms</span></td>
+                  <td class="num-cell">7.0 MiB/s<span class="req-sub">1,792 obj/s · P50 63.6 ms</span></td>
+                  <td>High-frequency metadata and small configuration files; 0 errors.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong><a href="https://github.com/minio/warp#get-objects" target="_blank" rel="noopener noreferrer"><code>warp get</code> ↗</a></strong>
+                    <span class="req-sub">Hot working set</span>
+                  </td>
+                  <td><code>--obj.size=10MiB --objects=120 --concurrent=20</code></td>
+                  <td class="num-cell">19.9 GiB/s<span class="req-sub">2,038 obj/s · 1 ms TTFB</span></td>
+                  <td class="num-cell"><strong>31.9 GiB/s</strong><span class="req-sub">3,267 obj/s · 1 ms TTFB</span></td>
+                  <td>1.2 GiB object pool remains in Linux RAM page cache on both servers (loopback read).</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <div class="repro-box">
             <div class="repro-copy">
-              <h3>Reproduce these exact MinIO Warp tests yourself</h3>
+              <h3>Test environment &amp; commands to verify</h3>
               <p>
-                Measured on AMD Ryzen AI MAX+ 395 (128 GB RAM, Linux 7.3.5, single local NVMe root,
-                S3 SigV4 authentication enabled, no artificial CPU/memory caps) against MinIO
-                <code>RELEASE.2026-12-21T00-09-29Z</code>. Notice how MinIO's standard
-                <code>warp get</code> keeps its working set inside Linux RAM cache—we publish every
-                workload transparently (from 4 KiB bursts to 64 MiB backups and mixed app traffic)
-                so you can verify your own hardware with <code>warp cmp</code>:
+                Host: AMD Ryzen AI MAX+ 395, 128 GB RAM, Linux 7.3.5, single local NVMe filesystem,
+                S3 SigV4 enabled, 20 s timed runs on clean data directories per server. Run the
+                exact MinIO <code>warp</code> commands below against both targets and inspect the
+                output with <code>warp cmp</code>:
               </p>
             </div>
             <div class="repro-cmds">
               <div class="cmd-line">
-                <code>warp put --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=10MiB --concurrent=20 --benchdata=magrathea-put</code>
-                <button type="button" class="copy-btn" data-copy="warp put --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=10MiB --concurrent=20 --benchdata=magrathea-put">Copy</button>
+                <code>warp put --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=10MiB --concurrent=20 --duration=20s --benchdata=run-put</code>
+                <button type="button" class="copy-btn" data-copy="warp put --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=10MiB --concurrent=20 --duration=20s --benchdata=run-put">Copy</button>
               </div>
               <div class="cmd-line">
-                <code>warp mixed --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=1MiB --objects=400 --concurrent=20 --benchdata=magrathea-mixed</code>
-                <button type="button" class="copy-btn" data-copy="warp mixed --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=1MiB --objects=400 --concurrent=20 --benchdata=magrathea-mixed">Copy</button>
+                <code>warp mixed --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=1MiB --objects=400 --concurrent=20 --duration=20s --benchdata=run-mixed</code>
+                <button type="button" class="copy-btn" data-copy="warp mixed --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=1MiB --objects=400 --concurrent=20 --duration=20s --benchdata=run-mixed">Copy</button>
               </div>
               <div class="cmd-line">
-                <code>warp cmp minio-mixed.json.zst magrathea-mixed.json.zst</code>
-                <button type="button" class="copy-btn" data-copy="warp cmp minio-mixed.json.zst magrathea-mixed.json.zst">Copy</button>
+                <code>warp cmp minio-run.json.zst magrathea-run.json.zst</code>
+                <button type="button" class="copy-btn" data-copy="warp cmp minio-run.json.zst magrathea-run.json.zst">Copy</button>
               </div>
             </div>
           </div>

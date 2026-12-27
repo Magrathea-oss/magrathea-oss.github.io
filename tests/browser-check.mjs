@@ -151,8 +151,12 @@ try {
   );
   await desktop.locator("#tab-tm-samba").click();
   check(
-    await desktop.locator("#benchmarks .bench-card").count() === 5,
-    "expected 5 official MinIO Warp benchmark comparison cards",
+    await desktop.locator("#benchmarks .bench-table tbody tr").count() === 5,
+    "expected 5 MinIO Warp reference measurement rows in #benchmarks",
+  );
+  check(
+    await desktop.locator('#benchmarks a[href="https://github.com/minio/warp"]').isVisible(),
+    "expected visible upstream github.com/minio/warp source link in #benchmarks",
   );
 
   // Verify user device filter on Object Storage (Windows -> 3 active ways, macOS -> 4 ways incl. Time Machine)
@@ -168,7 +172,7 @@ try {
   );
   await desktop.locator('[data-device="all"]').click();
 
-  const reqRows = await desktop.locator(".req-table tbody tr").count();
+  const reqRows = await desktop.locator("#requirements .req-table tbody tr").count();
   check(reqRows === 4, `expected exactly 4 adapter requirement rows, got ${reqRows}`);
   check(
     await desktop.locator("#adapter-timemachine .badge--incoming").textContent() === "...incoming",

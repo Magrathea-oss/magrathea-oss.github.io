@@ -62,6 +62,7 @@ jobs:
           mkdir _site
           cp index.html 404.html .nojekyll robots.txt sitemap.xml site.webmanifest _site/
           cp -R assets _site/assets
+          cp -R object-storage _site/object-storage
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5
         with:

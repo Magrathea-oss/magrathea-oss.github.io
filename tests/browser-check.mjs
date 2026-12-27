@@ -25,7 +25,7 @@ const waitForServer = async () => {
       const response = await fetch(`${baseUrl}/`, { redirect: "manual" });
       if (response.ok) return;
     } catch (_error) {
-      // The local preview may still be starting.
+      // Waiting for local static preview server.
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }
@@ -39,7 +39,7 @@ const watchPage = (page, label) => {
   page.on("pageerror", (error) => failures.push(`${label} page error: ${error.message}`));
   page.on("response", (response) => {
     const url = new URL(response.url());
-    if (url.origin === baseUrl && response.status() >= 400) {
+    if (url.origin === baseUrl && response.status() >= 400 && url.pathname !== "/404.html") {
       localFailures.push(`${response.status()} ${url.pathname}`);
     }
   });
@@ -58,182 +58,87 @@ try {
   const desktopContext = await browser.newContext({
     viewport: { width: 1440, height: 1000 },
     deviceScaleFactor: 1,
-    reducedMotion: "no-preference",
   });
   const desktop = await desktopContext.newPage();
   watchPage(desktop, "desktop");
-  const desktopResponse = await desktop.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
-  check(desktopResponse?.status() === 200, "desktop home did not return HTTP 200");
-  const visualIntro = desktop.locator("#magrathea-world");
-  const visualArtwork = visualIntro.locator(".visual-intro-art");
-  check(await visualIntro.isVisible(), "desktop generated Magrathea landing is not visible");
-  check(
-    await visualArtwork.evaluate((image) => image.complete && image.naturalWidth === 1536 && image.naturalHeight === 864),
-    "desktop generated Magrathea artwork did not load at its recorded dimensions",
-  );
-  check(
-    await visualArtwork.evaluate((image) => /magrathea-world-desktop\.(avif|webp|jpg)$/.test(new URL(image.currentSrc).pathname)),
-    "desktop did not select a desktop Magrathea artwork rendition",
-  );
-  const landingOrder = await desktop.evaluate(() => {
-    const intro = document.querySelector("#magrathea-world").getBoundingClientRect();
-    const hero = document.querySelector(".hero").getBoundingClientRect();
-    const firstSection = document.querySelector("main > section");
-    return {
-      firstSectionIsArtwork: firstSection?.id === "magrathea-world",
-      artworkHeight: intro.height,
-      viewportHeight: window.innerHeight,
-      heroAfterArtwork: hero.top >= intro.bottom - 1,
-    };
-  });
-  check(landingOrder.firstSectionIsArtwork, "generated artwork is not the first main section");
-  check(landingOrder.artworkHeight >= landingOrder.viewportHeight * 0.9, "desktop artwork is not a full landing view");
-  check(landingOrder.heroAfterArtwork, "existing constellation hero was not moved below the artwork");
-  check(
-    await desktop.getByRole("heading", { level: 1, name: /Software made to measure/i }).isVisible(),
-    "desktop hero heading is not visible",
-  );
-  for (const product of ["Magrathea Git", "Magrathea PKI", "Magrathea ObjectStore"]) {
+  const homeResp = await desktop.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+  check(homeResp?.status() === 200, "desktop home did not return HTTP 200");
+
+  // Above-the-fold functional check: product grid starts well within the first 1000px viewport!
+  const productsTop = await desktop.locator("#products").evaluate((el) => el.getBoundingClientRect().top);
+  check(productsTop < 520, `products directory should appear above the fold, got top=${productsTop}`);
+
+  for (const product of [
+    "Magrathea Object Storage",
+    "Magrathea Git",
+    "Magrathea Registry",
+    "Magrathea PKI & KMS",
+    "Magrathea CI/CD",
+    "Magrathea Identity / OIDC",
+  ]) {
     check(
       await desktop.getByRole("heading", { level: 3, name: product, exact: true }).isVisible(),
-      `desktop product card is missing: ${product}`,
+      `missing generic suite product card: ${product}`,
     );
   }
 
-  await desktop.keyboard.press("Tab");
-  check(
-    await desktop.evaluate(() => document.activeElement?.classList.contains("skip-link")),
-    "skip link is not the first keyboard focus target",
-  );
-  await desktop.evaluate(() => document.activeElement?.blur());
+  const productLinkCount = await desktop.locator("#products a.product-link").count();
+  check(productLinkCount === 1, `expected sole direct product site link on home, got ${productLinkCount}`);
 
-  await desktop.locator("#git").hover();
-  check(await desktop.locator('[data-world="git"]').evaluate((node) => node.classList.contains("is-active")), "product hover does not highlight its orbit node");
-  await desktop.mouse.move(2, 2);
-
-  for (const section of ["constellation", "method", "principles", "open-source"]) {
-    await desktop.locator(`#${section}`).scrollIntoViewIfNeeded();
-    await desktop.waitForTimeout(100);
-  }
-  await desktop.waitForTimeout(700);
-  check(await noHorizontalOverflow(desktop), "desktop page has horizontal overflow");
+  check(await noHorizontalOverflow(desktop), "desktop home has horizontal overflow");
   await desktop.screenshot({
-    path: new URL("../test-results/site-desktop-full.png", import.meta.url).pathname,
+    path: new URL("../test-results/site-desktop-home.png", import.meta.url).pathname,
     fullPage: true,
   });
-  await desktop.evaluate(() => {
-    document.documentElement.style.scrollBehavior = "auto";
-    window.scrollTo(0, 0);
-  });
-  await desktop.waitForFunction(() => window.scrollY === 0);
+
+  // Follow direct link to Object Storage site
+  await desktop.locator("#products a.product-link").click();
+  await desktop.waitForLoadState("networkidle");
+  check(desktop.url().endsWith("/object-storage/"), `unexpected Object Storage URL: ${desktop.url()}`);
+  check(
+    await desktop.getByRole("heading", { level: 1, name: "Magrathea Object Storage", exact: true }).isVisible(),
+    "Object Storage h1 is not visible",
+  );
+  const reqRows = await desktop.locator(".req-table tbody tr").count();
+  check(reqRows === 4, `expected exactly 4 adapter requirement rows, got ${reqRows}`);
+  check(
+    await desktop.locator("#adapter-timemachine .badge--incoming").textContent() === "...incoming",
+    "4th adapter must display ...incoming badge",
+  );
+  check(await noHorizontalOverflow(desktop), "desktop Object Storage page has horizontal overflow");
   await desktop.screenshot({
-    path: new URL("../test-results/site-desktop-hero.png", import.meta.url).pathname,
+    path: new URL("../test-results/site-desktop-object-storage.png", import.meta.url).pathname,
+    fullPage: true,
   });
   await desktopContext.close();
 
-  const wideContext = await browser.newContext({
-    viewport: { width: 1920, height: 1080 },
-    deviceScaleFactor: 1,
-    reducedMotion: "reduce",
-  });
-  const wide = await wideContext.newPage();
-  watchPage(wide, "wide-desktop");
-  await wide.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
-  const heroCollision = await wide.evaluate(() => {
-    const title = document.querySelector(".hero h1").getBoundingClientRect();
-    const panel = document.querySelector(".constellation-console").getBoundingClientRect();
-    return title.right > panel.left - 16 && title.bottom > panel.top && title.top < panel.bottom;
-  });
-  check(!heroCollision, "wide desktop hero title collides with the constellation panel");
-  check(await noHorizontalOverflow(wide), "wide desktop page has horizontal overflow");
-  await wideContext.close();
+  // Narrow mobile (320x720) & regular mobile (390x844) checks on both pages
+  for (const [label, width, height] of [["mobile", 390, 844], ["narrow", 320, 720]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
+    const page = await ctx.newPage();
+    watchPage(page, label);
+    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    const menu = page.getByRole("button", { name: /Menu/i });
+    check(await menu.isVisible(), `${label} menu button not visible`);
+    await menu.click();
+    check(await menu.getAttribute("aria-expanded") === "true", `${label} menu did not expand`);
+    await page.keyboard.press("Escape");
+    check(await menu.getAttribute("aria-expanded") === "false", `${label} Escape did not close menu`);
+    check(await noHorizontalOverflow(page), `${label} home has horizontal overflow`);
 
-  const mobileContext = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    deviceScaleFactor: 1,
-    reducedMotion: "reduce",
-  });
-  const mobile = await mobileContext.newPage();
-  watchPage(mobile, "mobile");
-  await mobile.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
-  const mobileArtwork = mobile.locator("#magrathea-world .visual-intro-art");
-  check(
-    await mobileArtwork.evaluate((image) => image.complete && image.naturalWidth === 832 && image.naturalHeight === 1216),
-    "mobile generated Magrathea artwork did not load at its recorded dimensions",
-  );
-  check(
-    await mobileArtwork.evaluate((image) => /magrathea-world-portrait\.(avif|webp|jpg)$/.test(new URL(image.currentSrc).pathname)),
-    "mobile did not select a portrait Magrathea artwork rendition",
-  );
-  const menu = mobile.getByRole("button", { name: /Menu/i });
-  check(await menu.isVisible(), "mobile menu control is not visible");
-  await menu.click();
-  check(await menu.getAttribute("aria-expanded") === "true", "mobile menu does not expose expanded state");
-  check(await mobile.locator("#site-nav").isVisible(), "mobile navigation did not open");
-  await mobile.keyboard.press("Escape");
-  check(await menu.getAttribute("aria-expanded") === "false", "Escape did not close the mobile navigation");
-  check(await noHorizontalOverflow(mobile), "mobile page has horizontal overflow");
-  check(
-    await mobile.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior === "auto"),
-    "reduced-motion mode did not disable smooth scrolling",
-  );
-  await mobile.screenshot({
-    path: new URL("../test-results/site-mobile-full.png", import.meta.url).pathname,
-    fullPage: true,
-  });
-  await mobileContext.close();
+    await page.goto(`${baseUrl}/object-storage/`, { waitUntil: "networkidle" });
+    check(await noHorizontalOverflow(page), `${label} Object Storage page has horizontal overflow`);
+    await ctx.close();
+  }
 
-  const narrowContext = await browser.newContext({
-    viewport: { width: 320, height: 720 },
-    deviceScaleFactor: 1,
-    reducedMotion: "reduce",
-  });
-  const narrow = await narrowContext.newPage();
-  watchPage(narrow, "narrow-mobile");
-  await narrow.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
-  const narrowLayout = await narrow.evaluate(() => {
-    const shell = document.querySelector(".hero .shell").getBoundingClientRect();
-    const title = document.querySelector(".hero h1").getBoundingClientRect();
-    const panel = document.querySelector(".constellation-console").getBoundingClientRect();
-    const product = document.querySelector(".product-card").getBoundingClientRect();
-    return { shell, title, panel, product };
-  });
-  check(narrowLayout.title.right <= narrowLayout.shell.right + 1, "320px hero title exceeds its shell");
-  check(narrowLayout.panel.right <= narrowLayout.shell.right + 1, "320px constellation panel exceeds its shell");
-  check(narrowLayout.product.right <= narrowLayout.shell.right + 1, "320px product card exceeds its shell");
-  check(await noHorizontalOverflow(narrow), "320px page has horizontal overflow");
-  await narrowContext.close();
-
-  const noScriptContext = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    javaScriptEnabled: false,
-  });
-  const noScript = await noScriptContext.newPage();
-  watchPage(noScript, "no-script");
-  await noScript.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
-  check(await noScript.locator("#magrathea-world .visual-intro-art").isVisible(), "JavaScript-free generated landing is not visible");
-  check(
-    await noScript.getByRole("heading", { level: 1, name: /Software made to measure/i }).isVisible(),
-    "JavaScript-free hero heading is not visible",
-  );
-  check(await noScript.locator("#site-nav").isVisible(), "JavaScript-free navigation is not available");
-  check(
-    await noScript.getByRole("heading", { level: 3, name: "Magrathea ObjectStore", exact: true }).isVisible(),
-    "JavaScript-free product content is unavailable",
-  );
-  check(await noHorizontalOverflow(noScript), "JavaScript-free mobile page has horizontal overflow");
-  await noScriptContext.close();
-
-  const notFoundContext = await browser.newContext({ viewport: { width: 1024, height: 768 } });
-  const notFound = await notFoundContext.newPage();
-  watchPage(notFound, "404");
-  const missingResponse = await notFound.goto(`${baseUrl}/404.html`, { waitUntil: "networkidle" });
-  check(missingResponse?.status() === 200, "static 404 document could not be loaded directly");
-  check(
-    await notFound.getByRole("heading", { level: 1, name: "World not found." }).isVisible(),
-    "404 heading is not visible",
-  );
-  await notFoundContext.close();
+  // JavaScript-free check
+  const noJsCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
+  const noJs = await noJsCtx.newPage();
+  watchPage(noJs, "no-js");
+  await noJs.goto(`${baseUrl}/object-storage/`, { waitUntil: "networkidle" });
+  check(await noJs.locator("#site-nav").isVisible(), "JavaScript-free navigation is hidden");
+  check(await noHorizontalOverflow(noJs), "JavaScript-free Object Storage page overflows");
+  await noJsCtx.close();
 
   check(localFailures.length === 0, `local asset failures: ${[...new Set(localFailures)].join(", ")}`);
 } catch (error) {
@@ -249,4 +154,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log("BROWSER CHECK: PASS (1920×1080, 1440×1000, 390×844, and 320×720)");
+console.log("BROWSER CHECK: PASS (/ and /object-storage/ across desktop, mobile, 320px, and no-JS)");

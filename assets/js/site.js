@@ -1,13 +1,11 @@
 (() => {
   "use strict";
 
-  const root = document.documentElement;
-  root.classList.add("js");
+  document.documentElement.classList.add("js");
 
-  const header = document.querySelector("[data-site-header]");
   const menuButton = document.querySelector(".menu-toggle");
   const navigation = document.querySelector("#site-nav");
-  const mobileQuery = window.matchMedia("(max-width: 768px)");
+  const mobileQuery = window.matchMedia("(max-width: 48rem)");
 
   const setMenu = (open) => {
     if (!menuButton || !navigation) return;
@@ -40,27 +38,6 @@
     });
   }
 
-  const updateHeader = () => {
-    header?.classList.toggle("is-stuck", window.scrollY > 28);
-  };
-  updateHeader();
-  window.addEventListener("scroll", updateHeader, { passive: true });
-
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const revealItems = [...document.querySelectorAll(".reveal")];
-  if (reduceMotion || !("IntersectionObserver" in window)) {
-    revealItems.forEach((item) => item.classList.add("is-visible"));
-  } else {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    }, { rootMargin: "0px 0px -7%", threshold: 0.06 });
-    revealItems.forEach((item) => revealObserver.observe(item));
-  }
-
   const sectionLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
   const sections = sectionLinks
     .map((link) => document.querySelector(link.getAttribute("href")))
@@ -73,33 +50,15 @@
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (!visible) return;
       sectionLinks.forEach((link) => {
-        const current = link.getAttribute("href") === `#${visible.target.id}`;
-        if (current) link.setAttribute("aria-current", "true");
-        else link.removeAttribute("aria-current");
+        if (link.getAttribute("href") === `#${visible.target.id}`) {
+          link.setAttribute("aria-current", "true");
+        } else {
+          link.removeAttribute("aria-current");
+        }
       });
-    }, { rootMargin: "-28% 0px -58%", threshold: [0, 0.1, 0.35] });
+    }, { rootMargin: "-20% 0px -60%", threshold: [0, 0.15, 0.4] });
     sections.forEach((section) => sectionObserver.observe(section));
   }
-
-  const productCards = [...document.querySelectorAll("[data-product]")];
-  const worldNodes = [...document.querySelectorAll("[data-world]")];
-
-  const setWorld = (name, active) => {
-    productCards
-      .filter((card) => card.dataset.product === name)
-      .forEach((card) => card.classList.toggle("is-active", active));
-    worldNodes
-      .filter((node) => node.dataset.world === name)
-      .forEach((node) => node.classList.toggle("is-active", active));
-  };
-
-  [...productCards, ...worldNodes].forEach((item) => {
-    const name = item.dataset.product || item.dataset.world;
-    item.addEventListener("mouseenter", () => setWorld(name, true));
-    item.addEventListener("mouseleave", () => setWorld(name, false));
-    item.addEventListener("focusin", () => setWorld(name, true));
-    item.addEventListener("focusout", () => setWorld(name, false));
-  });
 
   const year = String(new Date().getFullYear());
   document.querySelectorAll("[data-current-year]").forEach((element) => {

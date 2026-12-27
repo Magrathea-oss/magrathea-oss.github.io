@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Magrathea Object Storage technical overview and protocol adapter requirements: S3, WebDAV, Samba VFS, and incoming Apple Time Machine adapter."
+    />
+    <meta name="theme-color" content="#08282d" />
+    <meta name="color-scheme" content="light" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Magrathea OSS" />
+    <meta property="og:title" content="Magrathea Object Storage — Protocol Adapters" />
+    <meta
+      property="og:description"
+      content="Peer inbound protocol adapters over a single reactive S3 application core: S3, WebDAV, Samba VFS, and Apple Time Machine (...incoming)."
+    />
+    <meta property="og:url" content="https://magrathea-oss.github.io/object-storage/" />
+    <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
+    <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/" />
+    <link rel="icon" href="../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../assets/css/site.css" />
+    <script src="../assets/js/site.js" defer></script>
+    <title>Magrathea Object Storage — Protocol Adapters</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to Object Storage requirements</a>
+
+    <header class="site-header" data-site-header>
+      <div class="shell header-bar">
+        <a class="brand" href="../" aria-label="Return to Magrathea OSS suite index">
+          <img src="../assets/img/magrathea-orbit.svg" alt="" width="32" height="32" />
+          <span class="brand-text">
+            <strong>Magrathea OSS</strong>
+            <span>Object Storage</span>
+          </span>
+        </a>
+
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-controls="site-nav"
+          aria-expanded="false"
+        >
+          <span>Menu</span>
+        </button>
+
+        <nav id="site-nav" class="site-nav" aria-label="Object Storage navigation">
+          <a href="../">← Suite Home</a>
+          <a href="#requirements">Requirements</a>
+          <a href="#topology">Adapter Topology</a>
+          <a
+            class="nav-external"
+            href="https://github.com/Magrathea-oss/magrathea-objectstorage"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Repository <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="page-head" aria-labelledby="product-title">
+        <div class="shell">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../">Magrathea OSS</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Object Storage</span>
+          </nav>
+          <div class="head-grid">
+            <div>
+              <p class="eyebrow">PRODUCT / DATA</p>
+              <h1 id="product-title">Magrathea Object Storage</h1>
+              <p class="lead">
+                Hexagonal reactive object storage server where peer inbound protocol adapters sit
+                side-by-side and route every operation through the same S3 application layer.
+              </p>
+            </div>
+            <dl class="spec-summary" aria-label="Object Storage summary">
+              <div>
+                <dt>Core Boundary</dt>
+                <dd>S3 Application Layer</dd>
+              </div>
+              <div>
+                <dt>Active Adapters</dt>
+                <dd>3 peer protocols</dd>
+              </div>
+              <div>
+                <dt>Next Adapter</dt>
+                <dd>...incoming</dd>
+              </div>
+              <div>
+                <dt>Repository</dt>
+                <dd>
+                  <a
+                    href="https://github.com/Magrathea-oss/magrathea-objectstorage"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    magrathea-objectstorage ↗
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section id="requirements" class="section" aria-labelledby="requirements-title">
+        <div class="shell">
+          <div class="section-bar">
+            <div>
+              <h2 id="requirements-title">Requirements</h2>
+              <p class="section-note">
+                Published requirement scope currently tracks the inbound protocol adapters
+                converging on the existing S3 application layer.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="req-table">
+              <thead>
+                <tr>
+                  <th scope="col">ID</th>
+                  <th scope="col">Inbound Adapter</th>
+                  <th scope="col">Protocol &amp; Mapping</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="adapter-s3">
+                  <td class="mono">ADP-01</td>
+                  <td><strong>S3 Reactive API Adapter</strong></td>
+                  <td>
+                    Native HTTP/REST S3-compatible inbound adapter directly driving the Object
+                    Store reactive application layer.
+                  </td>
+                  <td><span class="badge badge--active">Active</span></td>
+                </tr>
+                <tr id="adapter-webdav">
+                  <td class="mono">ADP-02</td>
+                  <td><strong>WebDAV Reactive API Adapter</strong></td>
+                  <td>
+                    RFC 4918 HTTP/WebDAV peer sibling adapter mapped exclusively onto S3
+                    application counterparts.
+                  </td>
+                  <td><span class="badge badge--active">Active</span></td>
+                </tr>
+                <tr id="adapter-samba">
+                  <td class="mono">ADP-03</td>
+                  <td><strong>Samba VFS Gateway Adapter</strong></td>
+                  <td>
+                    Dedicated SMB / Samba VFS peer sibling adapter mapped exclusively onto S3
+                    application counterparts.
+                  </td>
+                  <td><span class="badge badge--active">Active</span></td>
+                </tr>
+                <tr id="adapter-timemachine" class="row--incoming">
+                  <td class="mono">ADP-04</td>
+                  <td><strong>Apple Time Machine Adapter</strong></td>
+                  <td>
+                    Dedicated Time Machine network backup peer sibling adapter over the existing
+                    S3 application core.
+                  </td>
+                  <td><span class="badge badge--incoming">...incoming</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="topology" class="section section--alt" aria-labelledby="topology-title">
+        <div class="shell two-col">
+          <div>
+            <h2 id="topology-title">Peer adapter topology</h2>
+            <p class="section-note">
+              Inbound adapters declare zero dependencies on one another. Every protocol translates
+              strictly into operations supported by the shared S3 application core.
+            </p>
+          </div>
+          <div class="topology-diagram" role="region" aria-label="Hexagonal inbound adapter map">
+            <div class="topology-adapters">
+              <div class="topology-node">
+                <span class="mono">ADP-01</span>
+                <strong>S3 API Adapter</strong>
+              </div>
+              <div class="topology-node">
+                <span class="mono">ADP-02</span>
+                <strong>WebDAV Adapter</strong>
+              </div>
+              <div class="topology-node">
+                <span class="mono">ADP-03</span>
+                <strong>Samba VFS Adapter</strong>
+              </div>
+              <div class="topology-node topology-node--incoming">
+                <span class="mono">ADP-04 · ...incoming</span>
+                <strong>Time Machine Adapter</strong>
+              </div>
+            </div>
+            <div class="topology-arrow" aria-hidden="true">↓ peer inbound boundary ↓</div>
+            <div class="topology-core">
+              <span class="mono">APPLICATION CORE</span>
+              <strong>Object Store S3 Reactive Application</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-bar">
+        <a href="../">← Magrathea OSS Suite Index</a>
+        <span>© <span data-current-year>2026</span> Magrathea OSS</span>
+      </div>
+    </footer>
+  </body>
+</html>

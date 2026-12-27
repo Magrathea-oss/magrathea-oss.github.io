@@ -1,38 +1,23 @@
-Feature: Present the Magrathea OSS software constellation
-  The organization needs one coherent public entry point
-  so visitors can understand the suite without inflated maturity claims.
+Feature: Functional Magrathea OSS technical directory and Object Storage adapter scope
+  The public GitHub Pages site acts as a sober, functional engineering directory
+  without promotional hero posters or unannounced product requirements.
 
-  Scenario: Introduce the constellation with a distinctive Magrathea identity
-    Given a visitor opens the presentation site
-    Then the hero says "Software made to measure"
-    And the original Magrathea orbit mark is visible
-    And the visual language recalls the Magrathea Git forge shell
+  Scenario: Announce generic suite products on the home page with a direct link only for Object Storage
+    Given a visitor opens the suite home page "/"
+    Then all six generic Magrathea products are listed above the fold without full-screen marketing heroes
+    And "Magrathea Object Storage" exposes the sole direct product site link to "object-storage/"
+    And "Magrathea Git", "Magrathea Registry", "Magrathea PKI & KMS", "Magrathea CI/CD", and "Magrathea Identity / OIDC" expose no product site link
 
-  Scenario: Open on an original view of Magrathea
-    Given a visitor arrives at the top of the presentation site
-    Then an original generated planet-making factory represents Magrathea
-    And responsive desktop and portrait artwork is available
-    And the artwork appears before the existing constellation hero
-    And every existing product, method, principle, and open-source section remains below it
+  Scenario: Present strictly the three active adapters and the fourth incoming adapter on the Object Storage site
+    Given a visitor follows the direct link to "/object-storage/"
+    Then the requirements table lists exactly four inbound protocol adapters:
+      | id     | adapter                      | status      |
+      | ADP-01 | S3 Reactive API Adapter      | Active      |
+      | ADP-02 | WebDAV Reactive API Adapter  | Active      |
+      | ADP-03 | Samba VFS Gateway Adapter    | Active      |
+      | ADP-04 | Apple Time Machine Adapter   | ...incoming |
+    And no other storage engine, clustering, encryption, or administrative requirement is announced
 
-  Scenario Outline: Describe each first product world
-    Given a visitor reaches the product constellation
-    Then a product card names "<product>"
-    And it explains the "<boundary>" boundary
-    And it exposes an honest maturity label
-
-    Examples:
-      | product                  | boundary |
-      | Magrathea Git            | code     |
-      | Magrathea PKI            | trust    |
-      | Magrathea ObjectStore    | data     |
-
-  Scenario: Preserve truthful status boundaries
-    Given the projects have different maturity levels
-    Then the site identifies repositories and executable requirements as authoritative
-    And it does not imply production readiness, certification, or compliance assurance
-
-  Scenario: Remain accessible across presentation modes
-    Given a visitor uses a desktop, mobile, keyboard, reduced-motion, or JavaScript-free browser
-    Then the primary message and all product descriptions remain reachable
-    And the document has no horizontal overflow
+  Scenario: Remain accessible across desktop, mobile, keyboard, reduced-motion, and JavaScript-free modes
+    Given a visitor browses "/" and "/object-storage/" across desktop, mobile, keyboard, reduced-motion, or JavaScript-free modes
+    Then navigation and requirement tables remain reachable without horizontal overflow

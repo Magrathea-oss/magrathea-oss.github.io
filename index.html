@@ -11,7 +11,7 @@
     <meta name="color-scheme" content="light dark" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Magrathea OSS" />
-    <meta property="og:title" content="Magrathea OSS — Your Private Self-Hosted Suite" />
+    <meta property="og:title" content="Magrathea OSS — Private Self-Hosted Suite" />
     <meta
       property="og:description"
       content="Run your own file storage, repositories, packages, certificates, automation, and single sign-on at home or in your organization."
@@ -24,8 +24,8 @@
     <link rel="canonical" href="https://magrathea-oss.github.io/" />
     <link rel="icon" href="assets/img/magrathea-orbit.svg" type="image/svg+xml" />
     <link rel="manifest" href="site.webmanifest" />
-    <link rel="stylesheet" href="assets/css/site.css?v=20261227g" />
-    <script src="assets/js/site.js?v=20261227g" defer></script>
+    <link rel="stylesheet" href="assets/css/site.css?v=20261227h" />
+    <script src="assets/js/site.js?v=20261227h" defer></script>
     <title>Magrathea OSS — Private Self-Hosted Suite</title>
   </head>
   <body>
@@ -50,15 +50,15 @@
 
         <div class="header-controls">
           <nav id="site-nav" class="site-nav" aria-label="Primary navigation">
-            <a href="#products" aria-current="true">Products</a>
-            <a href="#setups">Where It Fits</a>
+            <a href="#object-storage" aria-current="true">Available Now</a>
+            <a href="#suite-roadmap">Suite Roadmap</a>
             <a
               class="nav-pill"
               href="https://github.com/Magrathea-oss"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>Open Source</span>
+              <span>GitHub</span>
               <span aria-hidden="true">↗</span>
             </a>
           </nav>
@@ -92,97 +92,31 @@
     </header>
 
     <main id="main-content">
-      <section class="hero-strip" aria-labelledby="page-title">
-        <div class="shell hero-grid">
-          <div class="hero-copy">
-            <p class="pill-eyebrow">
-              <span class="pulse-dot" aria-hidden="true"></span>
-              Self-hosted · Private by design
-            </p>
-            <h1 id="page-title">Your files, projects, and services—on your own hardware.</h1>
-            <p class="lead">
-              Magrathea is a family of self-hosted apps you can install one at a time at home or
-              combine for your team. Keep full ownership of your data on your local network without
-              mandatory cloud accounts.
-            </p>
-          </div>
-
-          <div class="benefit-grid" aria-label="Why people run Magrathea">
-            <div class="benefit-item">
-              <strong>Install only what you need</strong>
-              <span>Start with a single app like Object Storage—nothing else required.</span>
-            </div>
-            <div class="benefit-item">
-              <strong>Works offline on your LAN</strong>
-              <span>Use your services across home or office devices even without internet.</span>
-            </div>
-            <div class="benefit-item">
-              <strong>Everyday devices supported</strong>
-              <span>Connect from macOS, Windows, Linux, and standard backup apps.</span>
-            </div>
-            <div class="benefit-item">
-              <strong>No vendor lock-in</strong>
-              <span>Open protocols keep your files and projects portable at any time.</span>
-            </div>
-          </div>
+      <section class="hero-strip hero-strip--compact" aria-labelledby="page-title">
+        <div class="shell hero-intro">
+          <p class="pill-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Self-hosted · Local-first
+          </p>
+          <h1 id="page-title">Private services for your files, projects, and network—on your own hardware.</h1>
+          <p class="lead">
+            Install a single service on a home computer or combine the suite for your team. Everything
+            works offline on your local network without mandatory cloud accounts.
+          </p>
         </div>
       </section>
 
-      <section id="products" class="section" aria-labelledby="products-title">
+      <section id="products" class="section" aria-labelledby="available-title">
         <div class="shell">
-          <div class="catalog-bar">
-            <div>
-              <h2 id="products-title">Choose a product</h2>
-              <p class="section-note">
-                Explore the six products in the Magrathea suite. Product pages open as each service
-                is published.
-              </p>
-            </div>
-
-            <div class="catalog-controls">
-              <label class="search-box" aria-label="Find a product by use case">
-                <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                  <circle cx="9" cy="9" r="5.8" />
-                  <path d="m13.5 13.5 3.8 3.8" stroke-linecap="round" />
-                </svg>
-                <input
-                  type="search"
-                  placeholder="Find by need (e.g. files, backup, Mac, login…)"
-                  data-product-search
-                />
-              </label>
-
-              <div class="filter-bar" role="toolbar" aria-label="Filter products by need" data-filter-bar>
-                <button type="button" class="filter-chip is-selected" data-filter="all" aria-pressed="true">
-                  All <span class="chip-count">6</span>
-                </button>
-                <button type="button" class="filter-chip" data-filter="available" aria-pressed="false">
-                  Available now <span class="chip-count">1</span>
-                </button>
-                <button type="button" class="filter-chip" data-filter="files" aria-pressed="false">
-                  Files &amp; Backups
-                </button>
-                <button type="button" class="filter-chip" data-filter="apps" aria-pressed="false">
-                  Code &amp; Releases
-                </button>
-                <button type="button" class="filter-chip" data-filter="access" aria-pressed="false">
-                  Security &amp; Sign-In
-                </button>
-              </div>
-            </div>
+          <div class="section-heading">
+            <h2 id="available-title">Available today</h2>
           </div>
 
-          <div class="product-grid" data-product-grid>
-            <article
-              id="object-storage"
-              class="product-card product-card--featured"
-              data-product="object-storage"
-              data-category="available files"
-              data-keywords="files storage backup folders nas mac windows linux s3 webdav samba smb time machine photos drives"
-            >
+          <article id="object-storage" class="spotlight-card">
+            <div class="spotlight-main">
               <div class="card-header">
                 <div class="card-icon card-icon--active" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2h6a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke-linejoin="round"/>
                   </svg>
                 </div>
@@ -190,242 +124,153 @@
               </div>
 
               <h3>Magrathea Object Storage</h3>
-              <p>
-                One central place for your files, shared folders, and backups—accessible from
-                macOS Finder, Windows Explorer, Linux, S3 backup apps, and upcoming Mac Time Machine.
+              <p class="spotlight-desc">
+                One shared place for your files, network folders, and backups. Save a folder from
+                Windows Explorer or macOS Finder, back up your Mac with Time Machine, or sync from
+                S3 backup tools—all seeing the exact same files without duplicate copies.
               </p>
 
-              <ul class="use-tags" aria-label="Common uses">
-                <li>Network folders</li>
-                <li>App &amp; device backups</li>
-                <li>Mac, Windows &amp; Linux</li>
-              </ul>
-
-              <div class="card-footer">
+              <div class="spotlight-actions">
                 <a class="product-link" href="object-storage/">
-                  <span>Explore Object Storage</span>
+                  <span>Open Object Storage</span>
                   <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                     <path d="M3.5 8h9M8.5 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </a>
               </div>
-            </article>
+            </div>
 
-            <article
-              id="git"
-              class="product-card"
-              data-product="git"
-              data-category="apps"
-              data-keywords="git code projects source control collaboration repositories team review"
-            >
+            <div class="spotlight-ways" aria-label="Supported connection ways">
+              <div class="way-item">
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
+                <div>
+                  <strong>SMB Local Network Shares</strong>
+                  <span>Windows, macOS (incl. Time Machine over SMB), and Linux folders</span>
+                </div>
+              </div>
+              <div class="way-item">
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
+                <div>
+                  <strong>WebDAV Remote Drives</strong>
+                  <span>Mount over HTTP/HTTPS in Finder, Explorer, Linux &amp; mobile apps</span>
+                </div>
+              </div>
+              <div class="way-item">
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
+                <div>
+                  <strong>S3 Compatible Apps</strong>
+                  <span>Rclone, Cyberduck, Restic, and standard S3 backup tools</span>
+                </div>
+              </div>
+              <div class="way-item way-item--incoming">
+                <span class="badge badge--incoming">...incoming</span>
+                <div>
+                  <strong>Apple Time Machine</strong>
+                  <span>Dedicated automatic Mac backup discovery on your network</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="suite-roadmap" class="section section--panel" aria-labelledby="roadmap-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="roadmap-title">Incoming in the Magrathea Suite</h2>
+            <p class="section-note">
+              Standalone services that run independently on a home server or connect together as
+              your setup grows. Dedicated product pages open as each service is released.
+            </p>
+          </div>
+
+          <div class="product-grid product-grid--roadmap">
+            <article id="git" class="product-card">
               <div class="card-header">
                 <div class="card-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
                     <circle cx="6" cy="6" r="2.4"/>
                     <circle cx="18" cy="8" r="2.4"/>
                     <circle cx="6" cy="18" r="2.4"/>
                     <path d="M6 8.4v7.2M8.4 6H13a3 3 0 0 1 3 2" stroke-linecap="round"/>
                   </svg>
                 </div>
-                <span class="badge badge--planned">In suite roadmap</span>
+                <span class="badge badge--planned">Incoming</span>
               </div>
-
               <h3>Magrathea Git</h3>
               <p>
-                Host private code projects, track versions, and collaborate with teammates without
-                sending your source code to external services.
+                Host private code projects, track version history, and review changes with teammates
+                on your own server.
               </p>
-
-              <ul class="use-tags" aria-label="Common uses">
-                <li>Private projects</li>
-                <li>Version history</li>
-                <li>Team review</li>
-              </ul>
-
-              <div class="card-footer">
-                <span class="product-pending">Dedicated page coming soon</span>
-              </div>
             </article>
 
-            <article
-              id="registry"
-              class="product-card"
-              data-product="registry"
-              data-category="apps"
-              data-keywords="docker containers images packages apps downloads local mirror registry"
-            >
+            <article id="registry" class="product-card">
               <div class="card-header">
                 <div class="card-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
                     <rect x="3.5" y="4" width="7" height="7" rx="1.6"/>
                     <rect x="13.5" y="4" width="7" height="7" rx="1.6"/>
                     <rect x="8.5" y="13.5" width="7" height="7" rx="1.6"/>
                   </svg>
                 </div>
-                <span class="badge badge--planned">In suite roadmap</span>
+                <span class="badge badge--planned">Incoming</span>
               </div>
-
               <h3>Magrathea Registry</h3>
               <p>
-                Keep container images and software packages ready on your local network for fast,
-                reliable installs across all your servers.
+                Store container images and software packages locally for fast, offline-ready
+                installations across your machines.
               </p>
-
-              <ul class="use-tags" aria-label="Common uses">
-                <li>Container images</li>
-                <li>Software packages</li>
-                <li>Fast local installs</li>
-              </ul>
-
-              <div class="card-footer">
-                <span class="product-pending">Dedicated page coming soon</span>
-              </div>
             </article>
 
-            <article
-              id="pki"
-              class="product-card"
-              data-product="pki"
-              data-category="access"
-              data-keywords="https ssl tls certificates encryption keys security trust browser lock"
-            >
+            <article id="pki" class="product-card">
               <div class="card-header">
                 <div class="card-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M12 3 5 6v5.5c0 4.6 3 8.4 7 9.5 4-1.1 7-4.9 7-9.5V6l-7-3Z" stroke-linejoin="round"/>
                     <path d="m9.3 12 1.9 1.9 3.5-3.7" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
                 </div>
-                <span class="badge badge--planned">In suite roadmap</span>
+                <span class="badge badge--planned">Incoming</span>
               </div>
-
               <h3>Magrathea PKI &amp; KMS</h3>
               <p>
-                Give all your local apps clean, trusted HTTPS connections—no more browser security
-                warnings on your home or office network.
+                Issue trusted local HTTPS certificates and protect encryption keys—eliminating
+                browser warnings on your LAN.
               </p>
-
-              <ul class="use-tags" aria-label="Common uses">
-                <li>Trusted local HTTPS</li>
-                <li>Certificate renewal</li>
-                <li>Key protection</li>
-              </ul>
-
-              <div class="card-footer">
-                <span class="product-pending">Dedicated page coming soon</span>
-              </div>
             </article>
 
-            <article
-              id="cicd"
-              class="product-card"
-              data-product="cicd"
-              data-category="apps"
-              data-keywords="automation builds updates workflows deploy schedule tasks"
-            >
+            <article id="cicd" class="product-card">
               <div class="card-header">
                 <div class="card-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path d="M4 7h10M14 7l-2.5-2.5M14 7l-2.5 2.5M20 17H10M10 17l2.5-2.5M10 17l2.5 2.5" stroke-linecap="round" stroke-linejoin="round"/>
                     <circle cx="18" cy="7" r="2"/>
                     <circle cx="6" cy="17" r="2"/>
                   </svg>
                 </div>
-                <span class="badge badge--planned">In suite roadmap</span>
+                <span class="badge badge--planned">Incoming</span>
               </div>
-
               <h3>Magrathea CI/CD</h3>
               <p>
-                Automate testing, packaging, and software updates on your own machines without
-                paying per build minute.
+                Automate builds, tests, and deployments privately on your own hardware without
+                per-minute cloud limits.
               </p>
-
-              <ul class="use-tags" aria-label="Common uses">
-                <li>Automatic builds</li>
-                <li>App deployments</li>
-                <li>Private runners</li>
-              </ul>
-
-              <div class="card-footer">
-                <span class="product-pending">Dedicated page coming soon</span>
-              </div>
             </article>
 
-            <article
-              id="identity"
-              class="product-card"
-              data-product="identity"
-              data-category="access"
-              data-keywords="login sso users accounts family team passwords permissions sign in oidc"
-            >
+            <article id="identity" class="product-card">
               <div class="card-header">
                 <div class="card-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
                     <circle cx="12" cy="8.5" r="3.2"/>
                     <path d="M5.5 19.5c1.4-3.1 3.7-4.5 6.5-4.5s5.1 1.4 6.5 4.5" stroke-linecap="round"/>
                   </svg>
                 </div>
-                <span class="badge badge--planned">In suite roadmap</span>
+                <span class="badge badge--planned">Incoming</span>
               </div>
-
               <h3>Magrathea Identity / OIDC</h3>
               <p>
-                One login for everyone at home or at work—manage people, permissions, and app
-                sign-ins from a single place.
-              </p>
-
-              <ul class="use-tags" aria-label="Common uses">
-                <li>Single sign-on</li>
-                <li>Family &amp; team accounts</li>
-                <li>App permissions</li>
-              </ul>
-
-              <div class="card-footer">
-                <span class="product-pending">Dedicated page coming soon</span>
-              </div>
-            </article>
-          </div>
-
-          <p class="empty-state" data-empty-search hidden>
-            No products matched your search. <button type="button" class="link-button" data-reset-search>Show all 6 products</button>
-          </p>
-        </div>
-      </section>
-
-      <section id="setups" class="section section--panel" aria-labelledby="setups-title">
-        <div class="shell">
-          <div class="section-heading">
-            <h2 id="setups-title">Fits your setup—from one home server to a full team</h2>
-            <p class="section-note">
-              You never have to deploy everything at once. Pick the scenario that matches how you work.
-            </p>
-          </div>
-
-          <div class="scenario-grid">
-            <article class="scenario-card">
-              <span class="scenario-step">Home &amp; Homelab</span>
-              <h3>One server on your local network</h3>
-              <p>
-                Install Magrathea Object Storage on a mini-PC or home server to share folders and
-                store backups across every computer in the house—completely offline if you want.
-              </p>
-            </article>
-
-            <article class="scenario-card">
-              <span class="scenario-step">Studio &amp; Small Team</span>
-              <h3>Shared drives + cloud tools together</h3>
-              <p>
-                Teammates open folders directly in macOS Finder or Windows Explorer while backup and
-                automation apps connect to the exact same storage over S3.
-              </p>
-            </article>
-
-            <article class="scenario-card">
-              <span class="scenario-step">Private Organization</span>
-              <h3>Grow into the full suite</h3>
-              <p>
-                Add private repositories, package hosting, local HTTPS certificates, and single
-                sign-on step by step as your needs expand.
+                Manage accounts, family or team sign-ins, and app permissions from one central
+                local login service.
               </p>
             </article>
           </div>

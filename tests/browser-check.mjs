@@ -64,9 +64,9 @@ try {
   const homeResp = await desktop.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
   check(homeResp?.status() === 200, "desktop home did not return HTTP 200");
 
-  // Above-the-fold functional check: product grid starts well within the first 1000px viewport!
+  // Above-the-fold functional check: featured spotlight starts well within the first 1000px viewport
   const productsTop = await desktop.locator("#products").evaluate((el) => el.getBoundingClientRect().top);
-  check(productsTop < 520, `products directory should appear above the fold, got top=${productsTop}`);
+  check(productsTop < 480, `available spotlight should appear above the fold, got top=${productsTop}`);
 
   for (const product of [
     "Magrathea Object Storage",
@@ -82,8 +82,12 @@ try {
     );
   }
 
-  const productLinkCount = await desktop.locator("#products a.product-link").count();
+  const productLinkCount = await desktop.locator("main a.product-link").count();
   check(productLinkCount === 1, `expected sole direct product site link on home, got ${productLinkCount}`);
+  check(
+    await desktop.locator("#suite-roadmap a.product-link").count() === 0,
+    "incoming roadmap cards must not expose product links",
+  );
 
   check(await noHorizontalOverflow(desktop), "desktop home has horizontal overflow");
   await desktop.screenshot({
@@ -91,25 +95,7 @@ try {
     fullPage: true,
   });
 
-  // Verify user search & category filter chips + dark theme toggle
-  await desktop.locator("[data-product-search]").fill("Time Machine");
-  check(
-    await desktop.locator("[data-product-grid] .product-card:visible").count() === 1,
-    "user search for 'Time Machine' did not match Object Storage",
-  );
-  await desktop.locator("[data-product-search]").fill("");
-
-  await desktop.locator('[data-filter="available"]').click();
-  check(
-    await desktop.locator("[data-product-grid] .product-card:visible").count() === 1,
-    "available filter chip did not narrow catalog to 1 open product",
-  );
-  await desktop.locator('[data-filter="all"]').click();
-  check(
-    await desktop.locator("[data-product-grid] .product-card:visible").count() === 6,
-    "all filter chip did not restore all 6 suite products",
-  );
-
+  // Theme toggle on Home
   await desktop.locator("[data-theme-toggle]").click();
   check(
     await desktop.locator("html").getAttribute("data-theme") === "dark",
@@ -126,83 +112,99 @@ try {
   );
 
   // Follow direct link to Object Storage site
-  await desktop.locator("#products a.product-link").click();
+  await desktop.locator("#object-storage a.product-link").click();
   await desktop.waitForLoadState("networkidle");
   check(desktop.url().endsWith("/object-storage/"), `unexpected Object Storage URL: ${desktop.url()}`);
   check(
     await desktop.getByRole("heading", { level: 1, name: "Magrathea Object Storage", exact: true }).isVisible(),
     "Object Storage h1 is not visible",
   );
-
-  // Verify Guided Scenarios Studio (Time Machine Backup & Restore via Samba & Dedicated Time Machine) + Benchmarks
   check(
-    await desktop.locator("#panel-tm-samba").isVisible(),
-    "first scenario panel (Time Machine Backup & Restore via SMB/Samba) should be visible by default",
-  );
-  await desktop.locator('#panel-tm-samba [data-goto-step="3"]').click();
-  check(
-    await desktop.locator('#panel-tm-samba [data-slide="3"]').isVisible(),
-    "Time Machine Samba Step 4 (Full Restore) animated slide did not activate",
-  );
-  await desktop.locator("#tab-tm-native").click();
-  check(
-    await desktop.locator("#panel-tm-native").isVisible(),
-    "second scenario panel (Dedicated Time Machine ...incoming) did not open",
-  );
-  await desktop.locator("#tab-tm-samba").click();
-  check(
-    await desktop.locator("#benchmarks .bench-table tbody tr").count() === 5,
-    "expected 5 MinIO Warp reference measurement rows in #benchmarks",
-  );
-  check(
-    await desktop.locator('#benchmarks a[href="https://docs.min.io/aistor/operations/benchmarking/"]').first().isVisible(),
-    "expected visible MinIO official benchmarking methodology link (docs.min.io) in #benchmarks",
-  );
-  check(
-    await desktop.locator('#benchmarks a[href="https://docs.min.io/warp/"]').first().isVisible(),
-    "expected visible MinIO Warp official docs link (docs.min.io/warp) in #benchmarks",
+    await desktop.locator("#quickstart").isVisible(),
+    "Step 0 Quick Start card is not visible on Object Storage page",
   );
 
-  // Verify user device filter on Object Storage (Windows -> 3 active ways, macOS -> 4 ways incl. Time Machine)
-  await desktop.locator('[data-device="windows"]').click();
-  check(
-    await desktop.locator("[data-device-grid] .adapter-card:visible").count() === 3,
-    "Windows device filter should show 3 compatible connection methods (S3, WebDAV, SMB)",
-  );
-  await desktop.locator('[data-device="mac"]').click();
-  check(
-    await desktop.locator("[data-device-grid] .adapter-card:visible").count() === 4,
-    "macOS device filter should show 4 connection methods including incoming Time Machine",
-  );
-  await desktop.locator('[data-device="all"]').click();
-
+  // Verify single authoritative 4-row Supported Access table & direct scenario jump buttons
   const reqRows = await desktop.locator("#requirements .req-table tbody tr").count();
   check(reqRows === 4, `expected exactly 4 adapter requirement rows, got ${reqRows}`);
   check(
     await desktop.locator("#adapter-timemachine .badge--incoming").textContent() === "...incoming",
     "4th adapter must display ...incoming badge",
   );
+
+  await desktop.locator('#adapter-timemachine [data-open-scenario="tm-native"]').click();
+  check(
+    await desktop.locator("#panel-tm-native").isVisible(),
+    "clicking Time Machine preview guide button did not activate #panel-tm-native",
+  );
+
+  await desktop.locator('#adapter-s3 [data-open-scenario="s3-sync"]').click();
+  check(
+    await desktop.locator("#panel-s3-sync .term-mock").first().isVisible(),
+    "clicking S3 sync guide button did not show terminal preview in #panel-s3-sync",
+  );
+
+  await desktop.locator('#adapter-samba [data-open-scenario="tm-samba"]').click();
+  check(
+    await desktop.locator("#panel-tm-samba").isVisible(),
+    "clicking SMB Time Machine guide button did not activate #panel-tm-samba",
+  );
+  await desktop.locator('#panel-tm-samba [data-goto-step="3"]').click();
+  check(
+    await desktop.locator('#panel-tm-samba [data-slide="3"]').isVisible(),
+    "Time Machine Samba Step 4 (Full Restore) preview slide did not activate",
+  );
+  await desktop.locator('#panel-tm-samba [data-goto-step="0"]').click();
+
   check(await noHorizontalOverflow(desktop), "desktop Object Storage page has horizontal overflow");
   await desktop.evaluate(() => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: "instant" });
   });
   await desktop.screenshot({
     path: new URL("../test-results/site-desktop-object-storage.png", import.meta.url).pathname,
     fullPage: true,
   });
+
   await desktop.locator("[data-theme-toggle]").click();
   await desktop.screenshot({
     path: new URL("../test-results/site-desktop-object-storage-dark.png", import.meta.url).pathname,
     fullPage: true,
   });
+  await desktop.locator("[data-theme-toggle]").click();
+
+  // Navigate to dedicated Benchmarks subpage
+  await desktop.locator('.callout-strip a[href="benchmarks/"]').click();
+  await desktop.waitForLoadState("networkidle");
+  check(
+    desktop.url().endsWith("/object-storage/benchmarks/"),
+    `unexpected Benchmarks URL: ${desktop.url()}`,
+  );
+  check(
+    await desktop.locator("#measurements .bench-table tbody tr").count() === 5,
+    "expected 5 MinIO Warp reference measurement rows on /object-storage/benchmarks/",
+  );
+  check(
+    await desktop.locator('#methodology a[href="https://docs.min.io/aistor/operations/benchmarking/"]').isVisible(),
+    "expected visible MinIO official benchmarking methodology link (docs.min.io) on /object-storage/benchmarks/",
+  );
+  check(
+    await desktop.locator('#methodology a[href="https://docs.min.io/warp/"]').isVisible(),
+    "expected visible MinIO Warp official docs link (docs.min.io/warp) on /object-storage/benchmarks/",
+  );
+  check(await noHorizontalOverflow(desktop), "desktop Benchmarks page has horizontal overflow");
+  await desktop.screenshot({
+    path: new URL("../test-results/site-desktop-benchmarks.png", import.meta.url).pathname,
+    fullPage: true,
+  });
   await desktopContext.close();
 
-  // Narrow mobile (320x720) & regular mobile (390x844) checks on both pages
+  // Narrow mobile (320x720) & regular mobile (390x844) checks across all 3 pages
   for (const [label, width, height] of [["mobile", 390, 844], ["narrow", 320, 720]]) {
     const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
     const page = await ctx.newPage();
     watchPage(page, label);
+
     await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
     const menu = page.getByRole("button", { name: /Menu/i });
     check(await menu.isVisible(), `${label} menu button not visible`);
@@ -220,16 +222,21 @@ try {
         fullPage: true,
       });
     }
+
+    await page.goto(`${baseUrl}/object-storage/benchmarks/`, { waitUntil: "networkidle" });
+    check(await noHorizontalOverflow(page), `${label} Benchmarks page has horizontal overflow`);
     await ctx.close();
   }
 
-  // JavaScript-free check
+  // JavaScript-free check across all 3 pages
   const noJsCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   const noJs = await noJsCtx.newPage();
   watchPage(noJs, "no-js");
-  await noJs.goto(`${baseUrl}/object-storage/`, { waitUntil: "networkidle" });
-  check(await noJs.locator("#site-nav").isVisible(), "JavaScript-free navigation is hidden");
-  check(await noHorizontalOverflow(noJs), "JavaScript-free Object Storage page overflows");
+  for (const route of ["/", "/object-storage/", "/object-storage/benchmarks/"]) {
+    await noJs.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
+    check(await noJs.locator("#site-nav").isVisible(), `JavaScript-free navigation is hidden on ${route}`);
+    check(await noHorizontalOverflow(noJs), `JavaScript-free page overflows on ${route}`);
+  }
   await noJsCtx.close();
 
   check(localFailures.length === 0, `local asset failures: ${[...new Set(localFailures)].join(", ")}`);
@@ -246,4 +253,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log("BROWSER CHECK: PASS (/ and /object-storage/ across desktop, mobile, 320px, and no-JS)");
+console.log("BROWSER CHECK: PASS (/, /object-storage/, and /object-storage/benchmarks/ across desktop, mobile, 320px, and no-JS)");

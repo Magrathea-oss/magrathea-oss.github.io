@@ -67,6 +67,7 @@ def parse(path):
 required_files = [
     "index.html",
     "object-storage/index.html",
+    "object-storage/benchmarks/index.html",
     "404.html",
     "assets/css/site.css",
     "assets/js/site.js",
@@ -85,6 +86,7 @@ for filename in required_files:
 
 index = parse(ROOT / "index.html")
 obj_page = parse(ROOT / "object-storage/index.html")
+bench_page = parse(ROOT / "object-storage/benchmarks/index.html")
 not_found = parse(ROOT / "404.html")
 
 
@@ -116,6 +118,23 @@ DEVELOPER_JARGON = (
     "module layering invariant",
     "pure domain",
     "persistence acl",
+)
+
+# Strictly zero unannounced internal requirements across all pages
+UNANNOUNCED_REQUIREMENTS = (
+    "erasure coding",
+    "reed-solomon",
+    "deduplication",
+    "paranoid_mode",
+    "ratis",
+    "ha3",
+    "sse-kms",
+    "sse-c",
+    "vault transit",
+    "prometheus",
+    "policy studio",
+    "presigned",
+    "selectobjectcontent",
 )
 
 if index:
@@ -161,6 +180,9 @@ if index:
     ):
         require(marketing_phrase not in lower, f"promotional copy must be removed: {marketing_phrase}")
 
+    for unannounced in UNANNOUNCED_REQUIREMENTS:
+        require(unannounced not in lower, f"home page must not announce requirement: {unannounced}")
+
     for jargon in DEVELOPER_JARGON:
         require(jargon not in lower, f"home page must stay user-facing (remove developer jargon: {jargon})")
 
@@ -169,7 +191,8 @@ if index:
 if obj_page:
     obj_lower = obj_page.text.lower()
     require(sum(1 for tag, _ in obj_page.headings if tag == "h1") == 1, "object-storage page must contain one h1")
-    require("requirements" in obj_page.ids, "object-storage page must expose #requirements")
+    for section_id in ("quickstart", "requirements", "scenarios"):
+        require(section_id in obj_page.ids, f"object-storage page must expose #{section_id}")
 
     # Strictly the 3 active adapters and the 4th marked ...incoming
     for row_id in ("adapter-s3", "adapter-webdav", "adapter-samba", "adapter-timemachine"):
@@ -183,29 +206,42 @@ if obj_page:
     ):
         require(token in obj_lower, f"object-storage page missing adapter requirement token: {token}")
 
-    # Strictly zero other unannounced requirements
-    for unannounced in (
-        "erasure coding",
-        "reed-solomon",
-        "deduplication",
-        "paranoid_mode",
-        "ratis",
-        "ha3",
-        "sse-kms",
-        "sse-c",
-        "vault transit",
-        "prometheus",
-        "policy studio",
-        "presigned",
-        "selectobjectcontent",
-    ):
+    require(
+        any(a.get("href") == "benchmarks/" for a in obj_page.links),
+        "object-storage page must link to dedicated benchmarks/ subpage",
+    )
+
+    for unannounced in UNANNOUNCED_REQUIREMENTS:
         require(unannounced not in obj_lower, f"object-storage page must not announce requirement: {unannounced}")
-        require(unannounced not in index.text.lower(), f"home page must not announce requirement: {unannounced}")
 
     for jargon in DEVELOPER_JARGON:
         require(jargon not in obj_lower, f"object-storage page must stay user-facing (remove developer jargon: {jargon})")
 
     validate_links(obj_page, ROOT / "object-storage")
+
+if bench_page:
+    bench_lower = bench_page.text.lower()
+    for landmark in ("header", "nav", "main", "footer"):
+        require(landmark in bench_page.tags, f"benchmarks page is missing <{landmark}>")
+    require(sum(1 for tag, _ in bench_page.headings if tag == "h1") == 1, "benchmarks page must contain one h1")
+    require(any("skip-link" in a.get("class", "") for a in bench_page.links), "benchmarks page needs a skip link")
+    for section_id in ("methodology", "measurements", "reproduce"):
+        require(section_id in bench_page.ids, f"benchmarks page must expose #{section_id}")
+
+    for minio_doc_url in (
+        "https://docs.min.io/aistor/operations/benchmarking/",
+        "https://docs.min.io/warp/",
+        "https://docs.min.io/warp/reference/cli/run/",
+    ):
+        require(minio_doc_url in bench_page.text, f"benchmarks page missing MinIO source citation: {minio_doc_url}")
+
+    for unannounced in UNANNOUNCED_REQUIREMENTS:
+        require(unannounced not in bench_lower, f"benchmarks page must not announce requirement: {unannounced}")
+
+    for jargon in DEVELOPER_JARGON:
+        require(jargon not in bench_lower, f"benchmarks page must stay user-facing (remove developer jargon: {jargon})")
+
+    validate_links(bench_page, ROOT / "object-storage/benchmarks")
 
 if not_found:
     require("Page not found" in not_found.text, "404 page needs a clear title")

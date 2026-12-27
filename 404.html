@@ -1,21 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#08282d" />
+    <meta name="theme-color" content="#05161a" />
     <link rel="icon" href="/assets/img/magrathea-orbit.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/assets/css/site.css" />
+    <link rel="stylesheet" href="/assets/css/site.css?v=20261227b" />
+    <script src="/assets/js/site.js?v=20261227b" defer></script>
     <title>Page not found — Magrathea OSS</title>
   </head>
   <body class="error-page">
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-grid"></div>
+      <div class="ambient-glow ambient-glow--primary"></div>
+    </div>
     <main class="error-shell">
-      <img src="/assets/img/magrathea-orbit.svg" alt="" width="48" height="48" />
+      <span class="brand-mark">
+        <img src="/assets/img/magrathea-orbit.svg" alt="" width="34" height="34" />
+      </span>
       <p class="eyebrow">HTTP 404</p>
       <h1>Page not found.</h1>
-      <p>The requested path does not match a published Magrathea OSS page.</p>
-      <a class="product-link" href="./">Return to suite index <span aria-hidden="true">→</span></a>
+      <p>The requested coordinate does not match a published Magrathea OSS document.</p>
+      <a class="product-link" href="/">
+        <span>Return to suite catalog</span>
+        <span aria-hidden="true">→</span>
+      </a>
     </main>
   </body>
 </html>

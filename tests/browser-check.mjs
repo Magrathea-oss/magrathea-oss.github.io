@@ -91,6 +91,32 @@ try {
     fullPage: true,
   });
 
+  // Verify interactive filter chips and light theme toggle
+  await desktop.locator('[data-filter="published"]').click();
+  check(
+    await desktop.locator('[data-product-grid] .product-card:visible').count() === 1,
+    "published filter chip did not narrow catalog to 1 online product",
+  );
+  await desktop.locator('[data-filter="all"]').click();
+  check(
+    await desktop.locator('[data-product-grid] .product-card:visible').count() === 6,
+    "all filter chip did not restore all 6 suite products",
+  );
+  await desktop.locator("[data-theme-toggle]").click();
+  check(
+    await desktop.locator("html").getAttribute("data-theme") === "light",
+    "theme toggle did not switch to light theme",
+  );
+  await desktop.screenshot({
+    path: new URL("../test-results/site-desktop-home-light.png", import.meta.url).pathname,
+    fullPage: true,
+  });
+  await desktop.locator("[data-theme-toggle]").click();
+  check(
+    await desktop.locator("html").getAttribute("data-theme") === "dark",
+    "theme toggle did not switch back to dark theme",
+  );
+
   // Follow direct link to Object Storage site
   await desktop.locator("#products a.product-link").click();
   await desktop.waitForLoadState("networkidle");
@@ -108,6 +134,11 @@ try {
   check(await noHorizontalOverflow(desktop), "desktop Object Storage page has horizontal overflow");
   await desktop.screenshot({
     path: new URL("../test-results/site-desktop-object-storage.png", import.meta.url).pathname,
+    fullPage: true,
+  });
+  await desktop.locator("[data-theme-toggle]").click();
+  await desktop.screenshot({
+    path: new URL("../test-results/site-desktop-object-storage-light.png", import.meta.url).pathname,
     fullPage: true,
   });
   await desktopContext.close();
@@ -128,6 +159,12 @@ try {
 
     await page.goto(`${baseUrl}/object-storage/`, { waitUntil: "networkidle" });
     check(await noHorizontalOverflow(page), `${label} Object Storage page has horizontal overflow`);
+    if (label === "mobile") {
+      await page.screenshot({
+        path: new URL("../test-results/site-mobile-object-storage.png", import.meta.url).pathname,
+        fullPage: true,
+      });
+    }
     await ctx.close();
   }
 

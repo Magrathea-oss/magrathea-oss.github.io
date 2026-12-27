@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Magrathea Object Storage technical overview and protocol adapter requirements: S3, WebDAV, Samba VFS, and incoming Apple Time Machine adapter."
+      content="Magrathea Object Storage protocol adapter requirements: S3 Reactive API Adapter, WebDAV Reactive API Adapter, Samba VFS Gateway Adapter, and Apple Time Machine Adapter (...incoming)."
     />
-    <meta name="theme-color" content="#08282d" />
-    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#05161a" />
+    <meta name="color-scheme" content="dark light" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Magrathea OSS" />
     <meta property="og:title" content="Magrathea Object Storage — Protocol Adapters" />
@@ -20,89 +20,119 @@
     <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
     <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/" />
     <link rel="icon" href="../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../assets/css/site.css" />
-    <script src="../assets/js/site.js" defer></script>
+    <link rel="stylesheet" href="../assets/css/site.css?v=20261227b" />
+    <script src="../assets/js/site.js?v=20261227b" defer></script>
     <title>Magrathea Object Storage — Protocol Adapters</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to Object Storage requirements</a>
 
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-grid"></div>
+      <div class="ambient-glow ambient-glow--primary"></div>
+      <div class="ambient-glow ambient-glow--secondary"></div>
+    </div>
+
     <header class="site-header" data-site-header>
       <div class="shell header-bar">
         <a class="brand" href="../" aria-label="Return to Magrathea OSS suite index">
-          <img src="../assets/img/magrathea-orbit.svg" alt="" width="32" height="32" />
+          <span class="brand-mark">
+            <img src="../assets/img/magrathea-orbit.svg" alt="" width="30" height="30" />
+          </span>
           <span class="brand-text">
-            <strong>Magrathea OSS</strong>
-            <span>Object Storage</span>
+            <strong>Magrathea</strong>
+            <span class="brand-tag">OBJECT STORAGE</span>
           </span>
         </a>
 
-        <button
-          class="menu-toggle"
-          type="button"
-          aria-controls="site-nav"
-          aria-expanded="false"
-        >
-          <span>Menu</span>
-        </button>
+        <div class="header-controls">
+          <nav id="site-nav" class="site-nav" aria-label="Object Storage navigation">
+            <a href="../">← Suite Catalog</a>
+            <a href="#requirements" aria-current="true">Requirements</a>
+            <a href="#topology">Adapter Schematic</a>
+            <a
+              class="nav-pill"
+              href="https://github.com/Magrathea-oss/magrathea-objectstorage"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="currentColor">
+                <path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.5 7.5 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+              </svg>
+              <span>Repository</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </nav>
 
-        <nav id="site-nav" class="site-nav" aria-label="Object Storage navigation">
-          <a href="../">← Suite Home</a>
-          <a href="#requirements">Requirements</a>
-          <a href="#topology">Adapter Topology</a>
-          <a
-            class="nav-external"
-            href="https://github.com/Magrathea-oss/magrathea-objectstorage"
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Toggle color theme"
+            title="Switch dark / light theme"
           >
-            Repository <span aria-hidden="true">↗</span>
-          </a>
-        </nav>
+            <svg class="icon-sun" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.6" />
+              <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M16.4 12.6A6.8 6.8 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9Z" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-controls="site-nav"
+            aria-expanded="false"
+          >
+            <span>Menu</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="main-content">
-      <section class="page-head" aria-labelledby="product-title">
+      <section class="console-banner" aria-labelledby="product-title">
         <div class="shell">
           <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="../">Magrathea OSS</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Object Storage</span>
           </nav>
-          <div class="head-grid">
-            <div>
-              <p class="eyebrow">PRODUCT / DATA</p>
+
+          <div class="banner-grid">
+            <div class="banner-intro">
+              <div class="status-ribbon">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span>01 · DATA PLANE</span>
+                <span class="ribbon-sep" aria-hidden="true">/</span>
+                <span>PEER INBOUND ADAPTERS</span>
+              </div>
               <h1 id="product-title">Magrathea Object Storage</h1>
               <p class="lead">
-                Hexagonal reactive object storage server where peer inbound protocol adapters sit
-                side-by-side and route every operation through the same S3 application layer.
+                Hexagonal reactive object storage service where isolated inbound protocol adapters
+                sit side-by-side as peers and execute exclusively through the existing S3
+                application layer.
               </p>
             </div>
-            <dl class="spec-summary" aria-label="Object Storage summary">
-              <div>
-                <dt>Core Boundary</dt>
-                <dd>S3 Application Layer</dd>
+
+            <dl class="telemetry-panel" aria-label="Object Storage adapter summary">
+              <div class="telemetry-cell">
+                <dt>Application Core</dt>
+                <dd>Unified S3 Boundary</dd>
               </div>
-              <div>
+              <div class="telemetry-cell">
                 <dt>Active Adapters</dt>
-                <dd>3 peer protocols</dd>
+                <dd>S3 · WebDAV · Samba VFS</dd>
               </div>
-              <div>
-                <dt>Next Adapter</dt>
-                <dd>...incoming</dd>
+              <div class="telemetry-cell">
+                <dt>Roadmap Slot</dt>
+                <dd>Time Machine (...incoming)</dd>
               </div>
-              <div>
-                <dt>Repository</dt>
-                <dd>
-                  <a
-                    href="https://github.com/Magrathea-oss/magrathea-objectstorage"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    magrathea-objectstorage ↗
-                  </a>
-                </dd>
+              <div class="telemetry-cell">
+                <dt>Adapter Coupling</dt>
+                <dd>Zero Cross-Dependencies</dd>
               </div>
             </dl>
           </div>
@@ -111,61 +141,103 @@
 
       <section id="requirements" class="section" aria-labelledby="requirements-title">
         <div class="shell">
-          <div class="section-bar">
-            <div>
-              <h2 id="requirements-title">Requirements</h2>
+          <div class="toolbar">
+            <div class="toolbar-title">
+              <h2 id="requirements-title">Published requirements</h2>
               <p class="section-note">
-                Published requirement scope currently tracks the inbound protocol adapters
-                converging on the existing S3 application layer.
+                Current public requirement scope tracks the three active peer protocol adapters and
+                the fourth incoming adapter over the shared S3 application core.
               </p>
             </div>
+          </div>
+
+          <div class="adapter-cards" aria-label="Protocol adapter cards">
+            <article class="adapter-card" data-adapter-focus="adp-01" tabindex="0">
+              <div class="adapter-card-top">
+                <span class="mono adapter-id">ADP-01</span>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
+              </div>
+              <h3>S3 Reactive API Adapter</h3>
+              <p>
+                Native HTTP/REST S3-compatible inbound adapter directly invoking the Object Store
+                reactive application services.
+              </p>
+              <span class="mono adapter-module">s3-reactive-api-adapter</span>
+            </article>
+
+            <article class="adapter-card" data-adapter-focus="adp-02" tabindex="0">
+              <div class="adapter-card-top">
+                <span class="mono adapter-id">ADP-02</span>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
+              </div>
+              <h3>WebDAV Reactive API Adapter</h3>
+              <p>
+                RFC 4918 HTTP/WebDAV peer sibling inbound adapter translating strictly onto S3
+                application counterparts.
+              </p>
+              <span class="mono adapter-module">webdav-reactive-api-adapter</span>
+            </article>
+
+            <article class="adapter-card" data-adapter-focus="adp-03" tabindex="0">
+              <div class="adapter-card-top">
+                <span class="mono adapter-id">ADP-03</span>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
+              </div>
+              <h3>Samba VFS Gateway Adapter</h3>
+              <p>
+                Dedicated SMB / Samba VFS peer sibling inbound adapter routing operations strictly
+                onto S3 application counterparts.
+              </p>
+              <span class="mono adapter-module">samba-vfs-gateway-grpc-adapter</span>
+            </article>
+
+            <article class="adapter-card adapter-card--incoming" data-adapter-focus="adp-04" tabindex="0">
+              <div class="adapter-card-top">
+                <span class="mono adapter-id">ADP-04</span>
+                <span class="badge badge--incoming">...incoming</span>
+              </div>
+              <h3>Apple Time Machine Adapter</h3>
+              <p>
+                Dedicated Apple Time Machine network backup peer sibling adapter targeting the
+                same untouched S3 application core.
+              </p>
+              <span class="mono adapter-module">planned peer inbound module</span>
+            </article>
           </div>
 
           <div class="table-wrap">
             <table class="req-table">
               <thead>
                 <tr>
-                  <th scope="col">ID</th>
+                  <th scope="col">Req ID</th>
                   <th scope="col">Inbound Adapter</th>
-                  <th scope="col">Protocol &amp; Mapping</th>
+                  <th scope="col">Transport &amp; Application Mapping</th>
                   <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
-                <tr id="adapter-s3">
+                <tr id="adapter-s3" data-adapter-focus="adp-01">
                   <td class="mono">ADP-01</td>
                   <td><strong>S3 Reactive API Adapter</strong></td>
-                  <td>
-                    Native HTTP/REST S3-compatible inbound adapter directly driving the Object
-                    Store reactive application layer.
-                  </td>
-                  <td><span class="badge badge--active">Active</span></td>
+                  <td>HTTP/REST S3 inbound transport → Object Store S3 reactive application</td>
+                  <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
                 </tr>
-                <tr id="adapter-webdav">
+                <tr id="adapter-webdav" data-adapter-focus="adp-02">
                   <td class="mono">ADP-02</td>
                   <td><strong>WebDAV Reactive API Adapter</strong></td>
-                  <td>
-                    RFC 4918 HTTP/WebDAV peer sibling adapter mapped exclusively onto S3
-                    application counterparts.
-                  </td>
-                  <td><span class="badge badge--active">Active</span></td>
+                  <td>RFC 4918 HTTP/WebDAV peer transport → S3 application counterparts</td>
+                  <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
                 </tr>
-                <tr id="adapter-samba">
+                <tr id="adapter-samba" data-adapter-focus="adp-03">
                   <td class="mono">ADP-03</td>
                   <td><strong>Samba VFS Gateway Adapter</strong></td>
-                  <td>
-                    Dedicated SMB / Samba VFS peer sibling adapter mapped exclusively onto S3
-                    application counterparts.
-                  </td>
-                  <td><span class="badge badge--active">Active</span></td>
+                  <td>SMB / Samba VFS peer gateway transport → S3 application counterparts</td>
+                  <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
                 </tr>
-                <tr id="adapter-timemachine" class="row--incoming">
+                <tr id="adapter-timemachine" class="row--incoming" data-adapter-focus="adp-04">
                   <td class="mono">ADP-04</td>
                   <td><strong>Apple Time Machine Adapter</strong></td>
-                  <td>
-                    Dedicated Time Machine network backup peer sibling adapter over the existing
-                    S3 application core.
-                  </td>
+                  <td>Dedicated Time Machine backup peer transport → S3 application counterparts</td>
                   <td><span class="badge badge--incoming">...incoming</span></td>
                 </tr>
               </tbody>
@@ -174,39 +246,79 @@
         </div>
       </section>
 
-      <section id="topology" class="section section--alt" aria-labelledby="topology-title">
-        <div class="shell two-col">
-          <div>
-            <h2 id="topology-title">Peer adapter topology</h2>
+      <section id="topology" class="section section--panel" aria-labelledby="topology-title">
+        <div class="shell arch-layout">
+          <div class="arch-copy">
+            <p class="eyebrow">HEXAGONAL INGRESS TOPOLOGY</p>
+            <h2 id="topology-title">Four peer siblings, one S3 application core</h2>
             <p class="section-note">
-              Inbound adapters declare zero dependencies on one another. Every protocol translates
-              strictly into operations supported by the shared S3 application core.
+              Hover or focus any adapter requirement above to trace its isolated path into the
+              application core. No inbound adapter imports or traverses another inbound adapter.
             </p>
+            <dl class="spec-stack">
+              <div class="spec-item">
+                <dt>Strict sibling isolation</dt>
+                <dd>
+                  WebDAV, Samba VFS, and the incoming Time Machine adapter sit alongside S3 rather
+                  than layering on top of the S3 HTTP adapter.
+                </dd>
+              </div>
+              <div class="spec-item">
+                <dt>1:1 S3 application counterparts</dt>
+                <dd>
+                  Every admitted call across sibling protocols resolves directly to an existing
+                  operation of the Object Store S3 reactive application.
+                </dd>
+              </div>
+            </dl>
           </div>
-          <div class="topology-diagram" role="region" aria-label="Hexagonal inbound adapter map">
-            <div class="topology-adapters">
-              <div class="topology-node">
-                <span class="mono">ADP-01</span>
-                <strong>S3 API Adapter</strong>
-              </div>
-              <div class="topology-node">
-                <span class="mono">ADP-02</span>
-                <strong>WebDAV Adapter</strong>
-              </div>
-              <div class="topology-node">
-                <span class="mono">ADP-03</span>
-                <strong>Samba VFS Adapter</strong>
-              </div>
-              <div class="topology-node topology-node--incoming">
-                <span class="mono">ADP-04 · ...incoming</span>
-                <strong>Time Machine Adapter</strong>
-              </div>
+
+          <div class="schematic-card" aria-label="Object Storage peer adapter schematic">
+            <div class="schematic-topbar">
+              <span class="mono">OBJECT STORAGE INBOUND BOUNDARY</span>
+              <span class="mono schematic-tag">3 ACTIVE · 1 ...INCOMING</span>
             </div>
-            <div class="topology-arrow" aria-hidden="true">↓ peer inbound boundary ↓</div>
-            <div class="topology-core">
-              <span class="mono">APPLICATION CORE</span>
-              <strong>Object Store S3 Reactive Application</strong>
-            </div>
+            <svg class="schematic-svg" viewBox="0 0 540 330" role="img" aria-label="S3, WebDAV, Samba VFS, and incoming Apple Time Machine adapters pointing to Object Store S3 Reactive Application">
+              <rect x="14" y="14" width="512" height="302" rx="12" class="svg-frame"/>
+
+              <!-- 4 Peer Adapters on Left -->
+              <g data-schematic-node="adp-01">
+                <rect x="34" y="36" width="186" height="50" rx="8" class="svg-node svg-node--active"/>
+                <text x="50" y="57" class="svg-caption">ADP-01 · ACTIVE</text>
+                <text x="50" y="75" class="svg-node-title">S3 Reactive API Adapter</text>
+                <path d="M220 61 C262 61, 268 132, 304 138" class="svg-trace svg-trace--active"/>
+              </g>
+
+              <g data-schematic-node="adp-02">
+                <rect x="34" y="100" width="186" height="50" rx="8" class="svg-node svg-node--active"/>
+                <text x="50" y="121" class="svg-caption">ADP-02 · ACTIVE</text>
+                <text x="50" y="139" class="svg-node-title">WebDAV Reactive Adapter</text>
+                <path d="M220 125 C260 125, 270 148, 304 154" class="svg-trace svg-trace--active"/>
+              </g>
+
+              <g data-schematic-node="adp-03">
+                <rect x="34" y="164" width="186" height="50" rx="8" class="svg-node svg-node--active"/>
+                <text x="50" y="185" class="svg-caption">ADP-03 · ACTIVE</text>
+                <text x="50" y="203" class="svg-node-title">Samba VFS Gateway</text>
+                <path d="M220 189 C260 189, 270 174, 304 170" class="svg-trace svg-trace--active"/>
+              </g>
+
+              <g data-schematic-node="adp-04">
+                <rect x="34" y="228" width="186" height="50" rx="8" class="svg-node svg-node--incoming"/>
+                <text x="50" y="249" class="svg-caption svg-caption--amber">ADP-04 · ...INCOMING</text>
+                <text x="50" y="267" class="svg-node-title">Apple Time Machine</text>
+                <path d="M220 253 C262 253, 268 192, 304 186" class="svg-trace svg-trace--incoming"/>
+              </g>
+
+              <!-- Unified S3 Application Hexagon on Right -->
+              <polygon points="405,64 506,110 506,214 405,260 304,214 304,110" class="svg-hex"/>
+              <text x="405" y="138" text-anchor="middle" class="svg-caption">UNTOUCHED CORE</text>
+              <text x="405" y="160" text-anchor="middle" class="svg-node-title">Object Store S3</text>
+              <text x="405" y="178" text-anchor="middle" class="svg-node-title">Reactive Application</text>
+              <text x="405" y="200" text-anchor="middle" class="svg-node-sub">object-store-reactive-application</text>
+
+              <text x="270" y="300" text-anchor="middle" class="svg-footer">Peer sibling isolation · Zero cross-adapter dependencies</text>
+            </svg>
           </div>
         </div>
       </section>
@@ -214,8 +326,8 @@
 
     <footer class="site-footer">
       <div class="shell footer-bar">
-        <a href="../">← Magrathea OSS Suite Index</a>
-        <span>© <span data-current-year>2026</span> Magrathea OSS</span>
+        <a class="footer-back" href="../">← Back to Magrathea OSS Suite Catalog</a>
+        <span class="mono">© <span data-current-year>2026</span> Magrathea OSS</span>
       </div>
     </footer>
   </body>

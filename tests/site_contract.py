@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free structural contract for the functional Magrathea OSS GitHub Pages directory."""
+"""Dependency-free structural contract for the user-focused Magrathea OSS GitHub Pages portal."""
 
 from html.parser import HTMLParser
 from pathlib import Path
@@ -105,6 +105,19 @@ def validate_links(doc, base_dir):
                 require(resolved.exists(), f"local link in {base_dir} does not resolve: {href}")
 
 
+# Internal developer jargon must never leak onto the end-user portal
+DEVELOPER_JARGON = (
+    "object-store-reactive-application",
+    "s3-reactive-api-adapter",
+    "webdav-reactive-api-adapter",
+    "samba-vfs-gateway-grpc-adapter",
+    "hexagonal ports",
+    "gherkin",
+    "module layering invariant",
+    "pure domain",
+    "persistence acl",
+)
+
 if index:
     lower = index.text.lower()
     html_tags = [attrs for tag, attrs in index.attrs if tag == "html"]
@@ -138,7 +151,7 @@ if index:
     for other_repo in ("magrathea-git", "magrathea-pki", "magrathea-registry", "magrathea-cicd", "magrathea-identity"):
         require(other_repo not in lower, f"home page must not link to non-ObjectStorage product repo: {other_repo}")
 
-    # Promotional slogans removed
+    # Promotional slogans and internal developer jargon removed
     for marketing_phrase in (
         "worlds, made to measure",
         "software made to measure",
@@ -147,6 +160,9 @@ if index:
         "the next world starts with a boundary",
     ):
         require(marketing_phrase not in lower, f"promotional copy must be removed: {marketing_phrase}")
+
+    for jargon in DEVELOPER_JARGON:
+        require(jargon not in lower, f"home page must stay user-facing (remove developer jargon: {jargon})")
 
     validate_links(index, ROOT)
 
@@ -185,6 +201,9 @@ if obj_page:
     ):
         require(unannounced not in obj_lower, f"object-storage page must not announce requirement: {unannounced}")
         require(unannounced not in index.text.lower(), f"home page must not announce requirement: {unannounced}")
+
+    for jargon in DEVELOPER_JARGON:
+        require(jargon not in obj_lower, f"object-storage page must stay user-facing (remove developer jargon: {jargon})")
 
     validate_links(obj_page, ROOT / "object-storage")
 

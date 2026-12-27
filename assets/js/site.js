@@ -4,7 +4,7 @@
   const root = document.documentElement;
   root.classList.add("js");
 
-  // Theme switcher (dark default, light optional)
+  // Theme switcher (light default, dark optional)
   const themeButton = document.querySelector("[data-theme-toggle]");
   try {
     const saved = localStorage.getItem("magrathea-theme");
@@ -16,7 +16,7 @@
   }
 
   themeButton?.addEventListener("click", () => {
-    const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
     try {
       localStorage.setItem("magrathea-theme", next);
@@ -61,28 +61,99 @@
     });
   }
 
-  // Suite catalog domain filter
+  // Home page: user-need filter + instant keyword search
   const filterBar = document.querySelector("[data-filter-bar]");
+  const searchInput = document.querySelector("[data-product-search]");
+  const emptyState = document.querySelector("[data-empty-search]");
+  const resetSearchButton = document.querySelector("[data-reset-search]");
   const productCards = [...document.querySelectorAll("[data-product-grid] .product-card")];
-  if (filterBar && productCards.length) {
-    const chips = [...filterBar.querySelectorAll("[data-filter]")];
+
+  if (productCards.length) {
+    let activeCategory = "all";
+    const chips = filterBar ? [...filterBar.querySelectorAll("[data-filter]")] : [];
+
+    const applyCatalogFilters = () => {
+      const query = (searchInput?.value || "").trim().toLowerCase();
+      let visibleCount = 0;
+
+      productCards.forEach((card) => {
+        const categories = (card.dataset.category || "").split(/\s+/);
+        const haystack = `${card.textContent || ""} ${card.dataset.keywords || ""}`.toLowerCase();
+        const matchesCategory = activeCategory === "all" || categories.includes(activeCategory);
+        const matchesQuery = !query || haystack.includes(query);
+        const visible = matchesCategory && matchesQuery;
+        card.hidden = !visible;
+        if (visible) visibleCount += 1;
+      });
+
+      if (emptyState) emptyState.hidden = visibleCount > 0;
+    };
+
     chips.forEach((chip) => {
       chip.addEventListener("click", () => {
-        const selected = chip.dataset.filter || "all";
+        activeCategory = chip.dataset.filter || "all";
         chips.forEach((other) => {
-          const active = other === chip;
-          other.classList.toggle("is-selected", active);
-          other.setAttribute("aria-pressed", String(active));
+          const selected = other === chip;
+          other.classList.toggle("is-selected", selected);
+          other.setAttribute("aria-pressed", String(selected));
         });
-        productCards.forEach((card) => {
-          const categories = (card.dataset.category || "").split(/\s+/);
-          card.hidden = selected !== "all" && !categories.includes(selected);
+        applyCatalogFilters();
+      });
+    });
+
+    searchInput?.addEventListener("input", applyCatalogFilters);
+    resetSearchButton?.addEventListener("click", () => {
+      if (searchInput) searchInput.value = "";
+      activeCategory = "all";
+      chips.forEach((chip) => {
+        const selected = chip.dataset.filter === "all";
+        chip.classList.toggle("is-selected", selected);
+        chip.setAttribute("aria-pressed", String(selected));
+      });
+      applyCatalogFilters();
+    });
+  }
+
+  // Object Storage page: filter connection methods by user's device (macOS / Windows / Linux / S3 apps)
+  const deviceBar = document.querySelector("[data-device-bar]");
+  const deviceCards = [...document.querySelectorAll("[data-device-grid] .adapter-card")];
+  if (deviceBar && deviceCards.length) {
+    const deviceChips = [...deviceBar.querySelectorAll("[data-device]")];
+    deviceChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const target = chip.dataset.device || "all";
+        deviceChips.forEach((other) => {
+          const selected = other === chip;
+          other.classList.toggle("is-selected", selected);
+          other.setAttribute("aria-pressed", String(selected));
+        });
+        deviceCards.forEach((card) => {
+          const supported = (card.dataset.devices || "").split(/\s+/);
+          card.hidden = target !== "all" && !supported.includes(target);
         });
       });
     });
   }
 
-  // Interactive adapter -> SVG schematic trace highlighting on /object-storage/
+  // One-click copy for example connection addresses
+  document.querySelectorAll("[data-copy]").forEach((button) => {
+    button.addEventListener("click", async () => {
+      const value = button.getAttribute("data-copy") || "";
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+        const original = button.textContent;
+        button.textContent = "Copied!";
+        setTimeout(() => {
+          button.textContent = original;
+        }, 1400);
+      } catch (_err) {
+        // Clipboard permission optional.
+      }
+    });
+  });
+
+  // Highlight matching connection card, table row, and shared-folder diagram trace
   const focusTargets = [...document.querySelectorAll("[data-adapter-focus]")];
   const schematicNodes = [...document.querySelectorAll("[data-schematic-node]")];
   if (focusTargets.length && schematicNodes.length) {
@@ -102,29 +173,6 @@
       el.addEventListener("focusin", () => highlightAdapter(id, true));
       el.addEventListener("focusout", () => highlightAdapter(id, false));
     });
-  }
-
-  // Active section highlight
-  const sectionLinks = [...document.querySelectorAll('.site-nav a[href^="#"]')];
-  const sections = sectionLinks
-    .map((link) => document.querySelector(link.getAttribute("href")))
-    .filter(Boolean);
-
-  if (sections.length && "IntersectionObserver" in window) {
-    const sectionObserver = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (!visible) return;
-      sectionLinks.forEach((link) => {
-        if (link.getAttribute("href") === `#${visible.target.id}`) {
-          link.setAttribute("aria-current", "true");
-        } else {
-          link.removeAttribute("aria-current");
-        }
-      });
-    }, { rootMargin: "-20% 0px -60%", threshold: [0, 0.15, 0.4] });
-    sections.forEach((section) => sectionObserver.observe(section));
   }
 
   const year = String(new Date().getFullYear());

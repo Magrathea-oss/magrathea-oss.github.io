@@ -91,30 +91,38 @@ try {
     fullPage: true,
   });
 
-  // Verify interactive filter chips and light theme toggle
-  await desktop.locator('[data-filter="published"]').click();
+  // Verify user search & category filter chips + dark theme toggle
+  await desktop.locator("[data-product-search]").fill("Time Machine");
   check(
-    await desktop.locator('[data-product-grid] .product-card:visible').count() === 1,
-    "published filter chip did not narrow catalog to 1 online product",
+    await desktop.locator("[data-product-grid] .product-card:visible").count() === 1,
+    "user search for 'Time Machine' did not match Object Storage",
+  );
+  await desktop.locator("[data-product-search]").fill("");
+
+  await desktop.locator('[data-filter="available"]').click();
+  check(
+    await desktop.locator("[data-product-grid] .product-card:visible").count() === 1,
+    "available filter chip did not narrow catalog to 1 open product",
   );
   await desktop.locator('[data-filter="all"]').click();
   check(
-    await desktop.locator('[data-product-grid] .product-card:visible').count() === 6,
+    await desktop.locator("[data-product-grid] .product-card:visible").count() === 6,
     "all filter chip did not restore all 6 suite products",
   );
+
   await desktop.locator("[data-theme-toggle]").click();
   check(
-    await desktop.locator("html").getAttribute("data-theme") === "light",
-    "theme toggle did not switch to light theme",
+    await desktop.locator("html").getAttribute("data-theme") === "dark",
+    "theme toggle did not switch to dark theme",
   );
   await desktop.screenshot({
-    path: new URL("../test-results/site-desktop-home-light.png", import.meta.url).pathname,
+    path: new URL("../test-results/site-desktop-home-dark.png", import.meta.url).pathname,
     fullPage: true,
   });
   await desktop.locator("[data-theme-toggle]").click();
   check(
-    await desktop.locator("html").getAttribute("data-theme") === "dark",
-    "theme toggle did not switch back to dark theme",
+    await desktop.locator("html").getAttribute("data-theme") === "light",
+    "theme toggle did not switch back to light theme",
   );
 
   // Follow direct link to Object Storage site
@@ -125,6 +133,20 @@ try {
     await desktop.getByRole("heading", { level: 1, name: "Magrathea Object Storage", exact: true }).isVisible(),
     "Object Storage h1 is not visible",
   );
+
+  // Verify user device filter on Object Storage (Windows -> 3 active ways, macOS -> 4 ways incl. Time Machine)
+  await desktop.locator('[data-device="windows"]').click();
+  check(
+    await desktop.locator("[data-device-grid] .adapter-card:visible").count() === 3,
+    "Windows device filter should show 3 compatible connection methods (S3, WebDAV, SMB)",
+  );
+  await desktop.locator('[data-device="mac"]').click();
+  check(
+    await desktop.locator("[data-device-grid] .adapter-card:visible").count() === 4,
+    "macOS device filter should show 4 connection methods including incoming Time Machine",
+  );
+  await desktop.locator('[data-device="all"]').click();
+
   const reqRows = await desktop.locator(".req-table tbody tr").count();
   check(reqRows === 4, `expected exactly 4 adapter requirement rows, got ${reqRows}`);
   check(
@@ -138,7 +160,7 @@ try {
   });
   await desktop.locator("[data-theme-toggle]").click();
   await desktop.screenshot({
-    path: new URL("../test-results/site-desktop-object-storage-light.png", import.meta.url).pathname,
+    path: new URL("../test-results/site-desktop-object-storage-dark.png", import.meta.url).pathname,
     fullPage: true,
   });
   await desktopContext.close();

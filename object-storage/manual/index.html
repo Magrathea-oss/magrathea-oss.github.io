@@ -162,8 +162,8 @@
                 </a>
               </div>
               <ul class="tree-children" data-tree-children="interface">
-                <li><a href="#ui-areas" class="tree-sub-link" data-chapter-link="interface" data-section-link="ui-areas">2.1 Two Connected Areas</a></li>
-                <li><a href="#ui-security" class="tree-sub-link" data-chapter-link="interface" data-section-link="ui-security">2.2 RAM-Only Browser Sessions</a></li>
+                <li><a href="#ui-areas" class="tree-sub-link" data-chapter-link="interface" data-section-link="ui-areas">2.1 Unified Sidebar &amp; Diagnostics</a></li>
+                <li><a href="#ui-security" class="tree-sub-link" data-chapter-link="interface" data-section-link="ui-security">2.2 Refresh-Safe Tab Sessions</a></li>
                 <li><a href="#ui-navigation" class="tree-sub-link" data-chapter-link="interface" data-section-link="ui-navigation">2.3 Language, Theme &amp; Offline Manual</a></li>
               </ul>
             </li>
@@ -186,9 +186,9 @@
                 </a>
               </div>
               <ul class="tree-children" data-tree-children="files">
-                <li><a href="#files-buckets" class="tree-sub-link" data-chapter-link="files" data-section-link="files-buckets">3.1 Creating Versioned Buckets</a></li>
-                <li><a href="#files-upload" class="tree-sub-link" data-chapter-link="files" data-section-link="files-upload">3.2 Folders &amp; Large File Uploads</a></li>
-                <li><a href="#files-preview" class="tree-sub-link" data-chapter-link="files" data-section-link="files-preview">3.3 Inline Preview &amp; Object Tags</a></li>
+                <li><a href="#files-buckets" class="tree-sub-link" data-chapter-link="files" data-section-link="files-buckets">3.1 Quotas, Encryption, WORM &amp; Lifecycle</a></li>
+                <li><a href="#files-upload" class="tree-sub-link" data-chapter-link="files" data-section-link="files-upload">3.2 Folder Upload, Search &amp; Rename</a></li>
+                <li><a href="#files-preview" class="tree-sub-link" data-chapter-link="files" data-section-link="files-preview">3.3 CSV/Media Preview, Legal Hold &amp; Tags</a></li>
               </ul>
             </li>
 
@@ -210,7 +210,7 @@
                 </a>
               </div>
               <ul class="tree-children" data-tree-children="sharing-recovery">
-                <li><a href="#share-links" class="tree-sub-link" data-chapter-link="sharing-recovery" data-section-link="share-links">4.1 Time-Limited Share Links</a></li>
+                <li><a href="#share-links" class="tree-sub-link" data-chapter-link="sharing-recovery" data-section-link="share-links">4.1 Share Links &amp; Offline QR Codes</a></li>
                 <li><a href="#version-rewind" class="tree-sub-link" data-chapter-link="sharing-recovery" data-section-link="version-rewind">4.2 Version Timeline &amp; Rewind</a></li>
                 <li><a href="#deleted-restore" class="tree-sub-link" data-chapter-link="sharing-recovery" data-section-link="deleted-restore">4.3 Restoring Deleted Files</a></li>
               </ul>
@@ -258,8 +258,8 @@
                 </a>
               </div>
               <ul class="tree-children" data-tree-children="administration">
-                <li><a href="#adm-keys" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-keys">6.1 Scoped Access Keys &amp; Grants</a></li>
-                <li><a href="#adm-quotas" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-quotas">6.2 Enforcing Bucket Space Quotas</a></li>
+                <li><a href="#adm-keys" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-keys">6.1 Human Users &amp; Access Keys</a></li>
+                <li><a href="#adm-quotas" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-quotas">6.2 Quotas, Encryption, WORM &amp; Lifecycle</a></li>
                 <li><a href="#adm-health" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-health">6.3 Disk Health &amp; Data Hygiene</a></li>
                 <li><a href="#adm-routes" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-routes">6.4 Console Route Reference</a></li>
               </ul>
@@ -418,21 +418,21 @@ docker compose up -d</code></pre>
             </section>
 
             <section id="qs-first-login" class="gitbook-section">
-              <h3>1.4 First Browser Sign-In, Language &amp; Theme</h3>
+              <h3>1.4 First Browser Sign-In, Quick-Connect &amp; Console Overview</h3>
               <ol class="doc-procedure">
-                <li>Open <code>http://127.0.0.1:8081</code> (or <code>http://&lt;your-server-ip&gt;:8081</code> on your LAN) in your web browser.</li>
-                <li>Confirm that the overview status card displays <strong>Service is ready</strong> with backend <code>storage-engine</code>.</li>
-                <li>Select your preferred interface language (<strong>English</strong>, <strong>Italiano</strong>, <strong>Español</strong>, <strong>Deutsch</strong>, or <strong>中文</strong>) and color theme (<strong>Light</strong>, <strong>Dark</strong>, or <strong>Auto</strong>) in the top-right bar. All Web UI screenshots in this manual use the <strong>Dark</strong> theme for visual clarity.</li>
-                <li>Click <strong>User Workspace</strong> in the top bar to begin creating buckets and uploading files.</li>
+                <li>Open <code>http://127.0.0.1:8081</code> (or <code>http://&lt;your-server-ip&gt;:8081</code> on your LAN). The default home screen opens the unified <strong>Storage Console</strong> sign-in page.</li>
+                <li>On a standalone LAN/homelab node, click <strong>Quick Connect (homelab-admin) →</strong> for 1-click first-boot entry—or sign in on the <strong>User &amp; Password</strong> tab with any user account you created.</li>
+                <li>Pick your preferred language (<strong>English</strong>, <strong>Italiano</strong>, <strong>Español</strong>, <strong>Deutsch</strong>, or <strong>中文</strong>) and color theme (<strong>Light</strong>, <strong>Dark</strong>, or <strong>Auto</strong>) in the top bar.</li>
+                <li>The <strong>Overview</strong> dashboard displays live <strong>Storage Pool &amp; Disk Health</strong> bars, versioned/WORM bucket counts, active protocol badges (<code>S3 :8080</code>, <code>WebDAV /webdav</code>, <code>SMB :445</code>), and quick links in the persistent left sidebar.</li>
               </ol>
 
               <figure class="ui-shot-frame">
                 <img
                   src="../../assets/img/ui/01-console-overview.png"
-                  alt="Browser window on http://127.0.0.1:8081/admin in Dark appearance showing Service is ready, top-bar language and theme controls, and the User Workspace button"
+                  alt="Storage Console Overview on http://127.0.0.1:8081/workspace in Dark appearance showing persistent left sidebar, Storage Pool disk health bar, multi-protocol badges, and buckets summary table"
                   loading="lazy"
                 />
-                <figcaption>Figure 1.1 — Opening the Web UI on port <code>:8081</code> in Dark appearance.</figcaption>
+                <figcaption>Figure 1.1 — The unified Storage Console Overview with persistent left sidebar, live disk pool capacity, and active protocol status.</figcaption>
               </figure>
             </section>
 
@@ -459,31 +459,37 @@ docker compose up -d</code></pre>
             </header>
 
             <section id="ui-areas" class="gitbook-section">
-              <h3>2.1 Two Connected Areas: User Workspace vs. Administration</h3>
+              <h3>2.1 Unified Left Sidebar &amp; Node Diagnostics</h3>
               <p>
-                The web console on port <code>:8081</code> is divided into two focused areas so
-                everyday users are never confronted with operator settings, while administrators can
-                move between both in a single click:
+                Opening port <code>:8081</code> takes you directly into the unified
+                <strong>Storage Console</strong> (<code>/workspace</code>), organized around a
+                persistent left sidebar with direct tree access to every bucket, alongside a
+                dedicated <strong>Node Diagnostics</strong> inspector (<code>/admin</code>):
               </p>
               <div class="doc-table-wrap">
                 <table class="doc-table">
                   <thead>
                     <tr>
-                      <th scope="col">Area &amp; Path</th>
-                      <th scope="col">Who Uses It</th>
-                      <th scope="col">What You Do Here</th>
+                      <th scope="col">Sidebar Section</th>
+                      <th scope="col">Audience</th>
+                      <th scope="col">Capabilities</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td><strong>User Workspace</strong><br /><code>/workspace</code></td>
-                      <td>All users &amp; collaborators</td>
-                      <td>Create buckets, organize folders, upload/download files, preview documents and images inline, edit tags, generate temporary signed share links, rewind earlier file versions, and copy device mount addresses.</td>
+                      <td><strong>Overview, Buckets &amp; File Manager</strong><br /><code>/workspace</code></td>
+                      <td>All users &amp; teams</td>
+                      <td>Monitor disk pool usage, provision buckets with <code>MiB/GiB/TiB</code> quotas, SSE-S3 encryption, WORM Object Lock, and Lifecycle rules, upload folders with live progress, preview CSV tables/Markdown/images/PDFs, rename/move items, and share QR links.</td>
                     </tr>
                     <tr>
-                      <td><strong>Administration</strong><br /><code>/admin</code></td>
-                      <td>Homelab owner or system administrator</td>
-                      <td>Create or revoke per-user and per-device access keys, enforce bucket space quotas, inspect disk status and data-hygiene reports, rotate local encryption keys, and open offline documentation.</td>
+                      <td><strong>Users &amp; Access Keys · Connect Devices</strong><br /><code>/workspace?section=users</code></td>
+                      <td>Administrators &amp; users</td>
+                      <td>Manage human accounts (<code>Username + Password</code> shared across Web Console, WebDAV, and SMB), issue technical <code>AKIA…</code> keys for backup tools, and copy pre-filled mount commands.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Node Diagnostics &amp; User Manual</strong><br /><code>/admin</code> · <code>/admin/docs</code></td>
+                      <td>Operators</td>
+                      <td>Inspect low-level readiness probes, storage device &amp; policy catalogs, data-hygiene reports, local key rotation, and the built-in offline chapter-tree User Manual.</td>
                     </tr>
                   </tbody>
                 </table>
@@ -491,19 +497,19 @@ docker compose up -d</code></pre>
             </section>
 
             <section id="ui-security" class="gitbook-section">
-              <h3>2.2 Privacy &amp; RAM-Only Browser Sessions</h3>
+              <h3>2.2 Refresh-Safe Tab Sessions (Zero Disk Persistence)</h3>
               <p>
-                When you connect in <strong>User Workspace</strong>—either by entering an Access Key
-                and Secret Key or by clicking <strong>Open in User Workspace →</strong> right after
-                creating a key in <strong>Administration</strong>—your browser signs file transfers
-                directly against port <code>:8080</code> using standard WebCrypto
-                <code>AWS4-HMAC-SHA256</code> signatures.
+                Whether you sign in with a human <strong>Username &amp; Password</strong>, click
+                <strong>Quick Connect</strong> on a standalone homelab node, or connect with an S3
+                Access Key, your browser signs data-plane requests directly against port
+                <code>:8080</code> using native WebCrypto <code>AWS4-HMAC-SHA256</code>.
               </p>
               <div class="doc-callout doc-callout--tip">
-                <strong>Zero saved secrets on disk:</strong> Your Secret Key lives exclusively in
-                browser RAM for the active tab. It is never written to <code>localStorage</code>,
-                <code>sessionStorage</code>, or cookies. Clicking <strong>Disconnect</strong> (or
-                closing the tab) wipes the credentials from memory immediately.
+                <strong>Survives <code>F5</code> reloads, clears on tab close:</strong> Active
+                credentials stay strictly scoped to the current browser tab session so refreshing
+                the page never logs you out, while closing the tab or clicking
+                <strong>Sign out</strong> wipes the session immediately—nothing is ever stored in
+                persistent <code>localStorage</code> or cookies.
               </div>
             </section>
 
@@ -545,56 +551,55 @@ docker compose up -d</code></pre>
             </header>
 
             <section id="files-buckets" class="gitbook-section">
-              <h3>3.1 Creating Versioned Storage Spaces (Buckets)</h3>
+              <h3>3.1 Provisioning Storage Spaces with Quotas, Encryption, WORM &amp; Lifecycle</h3>
               <p>
-                A <strong>bucket</strong> is a top-level storage space—similar to a shared network
-                volume or dedicated backup disk. Every bucket created in the browser is immediately
-                visible over S3, WebDAV, and SMB with zero background synchronization.
+                Open <strong>Buckets &amp; Protection</strong> in the left sidebar to create a
+                storage space with full data-protection and capacity policies in one step:
               </p>
               <ol class="doc-procedure">
-                <li>Open <strong>User Workspace</strong> (<code>http://127.0.0.1:8081/workspace</code>) and connect with your Access Key and Secret Key.</li>
-                <li>In <strong>Create bucket</strong>, enter a lowercase DNS-safe name such as <code>team-files</code> (for shared documents) or <code>macbook-backup</code> (for backups).</li>
-                <li>Leave <strong>Enable Object Versioning (Time-Travel Rewind)</strong> checked so every file edit or deletion stays recoverable, then click <strong>Create bucket</strong>.</li>
+                <li>Enter a lowercase <strong>Bucket name</strong> (e.g., <code>team-files</code> or <code>macbook-backup</code>) and choose a <strong>Storage Class / Policy</strong> from the configured catalog.</li>
+                <li>Set a human <strong>Space Quota</strong> using the numeric field and unit selector (<code>MiB</code>, <code>GiB</code>, or <code>TiB</code>)—no manual byte math needed.</li>
+                <li>Enable protection switches directly on the creation bar: <strong>Versioning</strong> (1-click rewind), <strong>SSE-S3 AES-256 Encryption</strong>, <strong>Anti-Ransomware WORM Object Lock</strong> (Governance or Compliance retention days), and <strong>Automatic Lifecycle Cleanup</strong>, then click <strong>+ Create Storage Space</strong>.</li>
               </ol>
 
               <figure class="ui-shot-frame">
                 <img
                   src="../../assets/img/ui/02-workspace-buckets.png"
-                  alt="User Workspace on http://127.0.0.1:8081/workspace showing active in-memory session and versioned buckets macbook-backup and team-files"
+                  alt="Buckets & Protection view showing Create Storage Space wizard with GiB quota, SSE-S3 AES-256, WORM Object Lock, Lifecycle toggles, and bucket cards with progress bars"
                   loading="lazy"
                 />
-                <figcaption>Figure 3.1 — Creating versioned buckets (<code>team-files</code> and <code>macbook-backup</code>) in User Workspace.</figcaption>
+                <figcaption>Figure 3.1 — Provisioning buckets with human <code>GiB</code> quotas, SSE-S3 AES-256 encryption, WORM Object Lock, and Lifecycle rules.</figcaption>
               </figure>
             </section>
 
             <section id="files-upload" class="gitbook-section">
-              <h3>3.2 Organizing Folders &amp; Uploading Small or Multi-GB Files</h3>
+              <h3>3.2 Folder Drag-and-Drop, Multi-Select, Search &amp; Server-Side Rename</h3>
               <ol class="doc-procedure">
-                <li>Click <strong>Open files →</strong> on your bucket card to open its file browser.</li>
-                <li>To add a subfolder, type a folder name (for example <code>projects</code>) in the toolbar field and click <strong>+ New folder</strong>.</li>
-                <li>Drag files directly onto the dashed drop zone—or click <strong>Upload files</strong>. Small files (<code>&lt;= 64 KiB</code>) are packed inline in a single write, while files larger than the <strong>Auto-multipart above</strong> selector (default <code>8 MiB</code>) automatically stream in parts so multi-gigabyte archives upload reliably without exhausting browser memory.</li>
+                <li>Select any bucket directly in the left sidebar tree (or click <strong>Open files →</strong>) to open the <strong>File Manager</strong>.</li>
+                <li>Drag individual files or <strong>entire nested folders</strong> into the drop zone—or use <strong>Upload files</strong>, <strong>Upload folder</strong>, and <strong>+ New folder</strong>. A live progress bar tracks queued files and multipart upload parts, while MIME types (<code>text/csv</code>, <code>text/markdown</code>, <code>application/pdf</code>, images) are detected automatically.</li>
+                <li>Use the instant <strong>Search</strong> box, <strong>Sort</strong> selector (Name, Size, Last modified), <strong>List / Grid</strong> view toggle, <strong>Multi-select checkboxes</strong> (for bulk download or bulk delete), and <strong>Rename / Move</strong> on any file or folder (executed server-side without re-uploading bytes).</li>
               </ol>
             </section>
 
             <section id="files-preview" class="gitbook-section">
-              <h3>3.3 Inline File Preview &amp; Custom Object Tags</h3>
+              <h3>3.3 Rich Inline Preview (CSV Tables, Markdown, Media), WORM Legal Hold &amp; Tags</h3>
               <p>
-                Click <strong>Preview &amp; Tags</strong> on any file row to open the
-                <strong>Object inspector</strong> directly beneath the file table:
+                Click any file name or <strong>Preview &amp; Tags</strong> to open the
+                <strong>Inspector</strong> below the file list:
               </p>
               <ul class="doc-list">
-                <li><strong>Inline preview:</strong> read Markdown, plain text, JSON, CSV, configuration files, or images without downloading them to disk first.</li>
-                <li><strong>Metadata inspection:</strong> verify exact byte size, content type, ETag checksum, and active Version ID.</li>
-                <li><strong>Custom S3 Object Tags:</strong> click <strong>+ Add tag</strong> to attach key/value metadata (for example <code>department = design-studio</code>) and click <strong>Save tags</strong>.</li>
+                <li><strong>Rich inline previews:</strong> inspect <code>.csv</code> and <code>.tsv</code> spreadsheets rendered as formatted tables, read Markdown, JSON, and code inline, or view images and PDFs directly in the browser.</li>
+                <li><strong>Per-file WORM Legal Hold:</strong> toggle <strong>Enable Hold</strong> to lock an individual critical file against deletion independently of retention timers.</li>
+                <li><strong>Custom S3 Object Tags:</strong> attach searchable key/value labels (such as <code>department = finance-2026</code>) and click <strong>Save tags</strong>.</li>
               </ul>
 
               <figure class="ui-shot-frame">
                 <img
                   src="../../assets/img/ui/03-workspace-files-preview.png"
-                  alt="Bucket browser for team-files showing uploaded files, inline Markdown preview of welcome-guide.md, and custom object tags"
+                  alt="File Manager for team-files showing search/sort toolbar, humanized file types and dates, inline rendered CSV budget table, WORM Legal Hold control, and custom tags"
                   loading="lazy"
                 />
-                <figcaption>Figure 3.2 — Inspecting file metadata, reading Markdown inline, and saving custom object tags.</figcaption>
+                <figcaption>Figure 3.2 — File Manager with humanized types/dates, inline CSV table rendering, WORM Legal Hold, and custom tags.</figcaption>
               </figure>
             </section>
 
@@ -624,25 +629,25 @@ docker compose up -d</code></pre>
             </header>
 
             <section id="share-links" class="gitbook-section">
-              <h3>4.1 Time-Limited External Share Links</h3>
+              <h3>4.1 Time-Limited External Share Links &amp; Offline QR Codes</h3>
               <p>
                 When you need to send a large file—or let an external client drop a deliverable into
-                your bucket—you never need to share your Access Key:
+                your bucket—you never need to create an account or hand out credentials:
               </p>
               <ol class="doc-procedure">
-                <li>Click <strong>Share Link</strong> next to any file in your bucket.</li>
-                <li>Select <strong>Permission</strong>: choose <em>Download (GET)</em> for direct browser downloads, or <em>Single-file Upload (PUT)</em> to allow a single file upload to that target path.</li>
-                <li>Pick an expiration window under <strong>Expires in</strong> (from <strong>15 minutes</strong> to <strong>7 days</strong>). For upload links, you can optionally enforce a <strong>Max upload size (bytes)</strong> cap.</li>
-                <li>Click <strong>Copy link</strong> (or copy the pre-built <code>curl</code> command) and share it with your recipient.</li>
+                <li>Click <strong>Share Link</strong> next to any file in the File Manager.</li>
+                <li>Select <strong>Permission</strong>: choose <em>Download file (GET)</em> for direct browser downloads, or <em>Receive single-file upload drop (PUT)</em> to accept an upload to that path.</li>
+                <li>Pick an expiration window (<strong>15 minutes</strong> to <strong>7 days</strong>). For upload drops, toggle <strong>Enforce maximum upload size</strong> and specify a cap in <code>MiB</code> or <code>GiB</code>.</li>
+                <li>Click <strong>Copy link</strong>, copy the ready-to-run <code>curl</code> command, or scan the locally generated <strong>QR Code</strong> directly with a phone or tablet on your LAN.</li>
               </ol>
 
               <figure class="ui-shot-frame">
                 <img
                   src="../../assets/img/ui/04-workspace-share-link.png"
-                  alt="Temporary signed Share Link panel in Dark appearance showing Permission, Expires in 24 hours, Signed URL, and Ready-to-run curl command"
+                  alt="Share Link & QR Code panel showing 24-hour expiring signed URL, curl snippet, and scannable offline SVG QR code"
                   loading="lazy"
                 />
-                <figcaption>Figure 4.1 — Generating a 24-hour temporary signed share link for <code>welcome-guide.md</code>.</figcaption>
+                <figcaption>Figure 4.1 — Generating a 24-hour temporary signed share link with an offline scannable QR code.</figcaption>
               </figure>
             </section>
 
@@ -795,48 +800,45 @@ docker compose up -d</code></pre>
             </header>
 
             <section id="adm-keys" class="gitbook-section">
-              <h3>6.1 Creating &amp; Revoking Scoped Access Keys</h3>
+              <h3>6.1 Human User Accounts vs. Service Access Keys</h3>
               <p>
-                Instead of reusing root credentials across laptops and scripts, create dedicated
-                per-bucket keys in <strong>Administration → Access keys &amp; grants</strong>
-                (<code>/admin/security/access-keys</code>):
+                Open <strong>Users &amp; Access Keys</strong> in the left sidebar to manage people
+                and automated applications cleanly without writing raw IAM JSON policies:
               </p>
               <ol class="doc-procedure">
-                <li>Enter a clear <strong>Principal / Application name</strong> (such as <code>studio-team</code> or <code>macbook-time-machine</code>).</li>
-                <li>Specify the target <strong>Bucket</strong> (or <code>*</code> for all buckets), optional folder prefix, and <strong>Permission level</strong>: <em>Read Only</em>, <em>Read &amp; Write</em>, or <em>Owner</em>.</li>
-                <li>Click <strong>Create access key</strong>. Save the Secret Access Key shown once in the confirmation banner—or click <strong>Open in User Workspace →</strong> to switch immediately into <code>/workspace</code> with that key loaded in RAM.</li>
-                <li>To cut off access for a retired or lost device, click <strong>Revoke</strong> on its row in the active keys table.</li>
+                <li><strong>Human Users (<code>👤 Human Users</code> tab):</strong> enter a <strong>Username</strong> (e.g., <code>mario</code>), set a <strong>Password</strong> (minimum 8 characters), and choose their bucket role (<em>Read Only</em>, <em>Read &amp; Write</em>, or <em>Owner / Admin</em>). That single username and password works immediately for <strong>Web Console sign-in</strong>, <strong>WebDAV network drives</strong>, and <strong>SMB shares</strong>. You can reset a user's password or disable an account at any time.</li>
+                <li><strong>App &amp; Backup Access Keys (<code>🔑 App &amp; Backup Access Keys</code> tab):</strong> issue dedicated <code>AKIA…</code> keys scoped to a single bucket for headless tools such as <code>rclone</code>, <code>restic</code>, or CI scripts.</li>
               </ol>
 
               <figure class="ui-shot-frame">
                 <img
                   src="../../assets/img/ui/07-admin-access-keys.png"
-                  alt="Access keys & grants page on http://127.0.0.1:8081/admin/security/access-keys showing one-time Secret Key banner and Simple Permissions Wizard"
+                  alt="Users & Access Keys view showing Human Users creation form and active user accounts mario and homelab-admin with password reset and disable controls"
                   loading="lazy"
                 />
-                <figcaption>Figure 6.1 — Issuing a scoped S3 access key and handing it off to User Workspace in one click.</figcaption>
+                <figcaption>Figure 6.1 — Managing human user accounts (<code>Username + Password</code> across Web UI, WebDAV, and SMB) alongside technical S3 keys.</figcaption>
               </figure>
             </section>
 
             <section id="adm-quotas" class="gitbook-section">
-              <h3>6.2 Enforcing Bucket Space Quotas</h3>
+              <h3>6.2 Configuring Bucket Quotas, Encryption, WORM &amp; Lifecycle</h3>
               <p>
-                Prevent automated backups or shared folders from exhausting server storage by
-                setting an authoritative byte ceiling per bucket:
+                Click <strong>Configure</strong> on any bucket in <strong>Buckets &amp; Protection</strong>
+                to adjust space limits and data-protection policies with human units and visual
+                utilization bars:
               </p>
               <ol class="doc-procedure">
-                <li>Open <strong>Administration → Bucket capacity</strong> (<code>/admin/capacity/&lt;bucket-name&gt;</code>).</li>
-                <li>Enter the desired maximum quota in bytes (for example <code>53687091200</code> for <strong>50 GiB</strong>) under <strong>New quota in bytes</strong> and click <strong>Update quota</strong>.</li>
-                <li>Inspect live <em>Used</em>, <em>Reserved</em>, and <em>Rejected reservations</em> counters directly on the capacity card.</li>
+                <li>Toggle <strong>Enforce Space Quota</strong> and pick a limit in <code>MiB</code>, <code>GiB</code>, or <code>TiB</code> (or click a preset chip: <code>10 GiB</code>, <code>50 GiB</code>, <code>250 GiB</code>, <code>1 TiB</code>).</li>
+                <li>Adjust <strong>Object Versioning</strong>, <strong>Default Encryption (SSE-S3 AES-256)</strong>, <strong>Anti-Ransomware Object Lock (WORM)</strong> mode and retention days, and <strong>Automatic Lifecycle Cleanup</strong> thresholds, then click <strong>Save Bucket Settings</strong>.</li>
               </ol>
 
               <figure class="ui-shot-frame">
                 <img
                   src="../../assets/img/ui/08-admin-bucket-quota.png"
-                  alt="Bucket capacity page on http://127.0.0.1:8081/admin/capacity/macbook-backup showing 53,687,091,200 bytes quota configured"
+                  alt="Configure Bucket panel for macbook-backup showing 50 GiB space quota selector, preset chips, Versioning, SSE-S3 AES-256, WORM Governance 30 days, and Lifecycle rules"
                   loading="lazy"
                 />
-                <figcaption>Figure 6.2 — Enforcing a 50 GiB capacity ceiling on <code>macbook-backup</code>.</figcaption>
+                <figcaption>Figure 6.2 — Configuring a 50 GiB quota, SSE-S3 encryption, 30-day WORM Object Lock, and Lifecycle cleanup on <code>macbook-backup</code>.</figcaption>
               </figure>
             </section>
 
@@ -911,11 +913,11 @@ docker compose up -d</code></pre>
 
             <section id="sc-shared" class="gitbook-section">
               <h3>7.1 Scenario A — Shared Folder Across Mac, Windows &amp; Browser</h3>
-              <p><strong>Goal:</strong> One shared project folder accessible simultaneously as a native network drive on macOS and Windows and via web browser.</p>
+              <p><strong>Goal:</strong> One shared project folder accessible simultaneously as a native network drive on macOS and Windows and via web browser with a single human login.</p>
               <ol class="doc-procedure">
-                <li>Create a versioned bucket named <code>team-files</code> in <strong>User Workspace</strong> (<a href="#files-buckets" data-chapter-link="files" data-section-link="files-buckets">Ch. 3.1</a>).</li>
-                <li>Create a <strong>Read &amp; Write</strong> access key scoped strictly to <code>team-files</code> for each team member (<a href="#adm-keys" data-chapter-link="administration" data-section-link="adm-keys">Ch. 6.1</a>).</li>
-                <li>Open <strong>Connect device</strong> (<a href="#dev-mounts" data-chapter-link="devices" data-section-link="dev-mounts">Ch. 5.2</a>) and mount via <strong>SMB</strong> on LAN or <strong>WebDAV</strong> over HTTP/HTTPS. Files saved in Finder or Explorer appear immediately in the browser and vice versa.</li>
+                <li>Create a storage space named <code>team-files</code> with a <code>250 GiB</code> quota, <strong>Versioning</strong>, and <strong>SSE-S3 AES-256</strong> in <strong>Buckets &amp; Protection</strong> (<a href="#files-buckets" data-chapter-link="files" data-section-link="files-buckets">Ch. 3.1</a>).</li>
+                <li>Create a human user account (e.g., <code>mario</code> + password) with <strong>Read &amp; Write</strong> access to <code>team-files</code> in <strong>Users &amp; Access Keys</strong> (<a href="#adm-keys" data-chapter-link="administration" data-section-link="adm-keys">Ch. 6.1</a>).</li>
+                <li>Open <strong>Connect Devices</strong> (<a href="#dev-mounts" data-chapter-link="devices" data-section-link="dev-mounts">Ch. 5.2</a>) and mount via <strong>SMB</strong> on LAN or <strong>WebDAV</strong> over HTTP/HTTPS using that same username and password. Files saved in Finder or Explorer appear immediately in the browser and vice versa.</li>
               </ol>
               <p class="doc-inline-links">
                 Protocol deep-dives: <a href="../smb/">SMB scenario guide →</a> · <a href="../webdav/">WebDAV scenario guide →</a>
@@ -923,12 +925,12 @@ docker compose up -d</code></pre>
             </section>
 
             <section id="sc-timemachine" class="gitbook-section">
-              <h3>7.2 Scenario B — Automatic macOS Time Machine Backup with a 50 GiB Quota</h3>
-              <p><strong>Goal:</strong> Back up a Mac automatically over Wi-Fi/Ethernet while guaranteeing backups never consume more than their allotted disk quota.</p>
+              <h3>7.2 Scenario B — Anti-Ransomware macOS Time Machine Backup with a 50 GiB Quota</h3>
+              <p><strong>Goal:</strong> Back up a Mac automatically over Wi-Fi/Ethernet while capping space usage and protecting backups with WORM retention.</p>
               <ol class="doc-procedure">
-                <li>Start the Docker Compose stack with SMB enabled (<a href="#qs-compose" data-chapter-link="quickstart" data-section-link="qs-compose">Ch. 1.3</a>) and create a versioned bucket named <code>macbook-backup</code> (<a href="#files-buckets" data-chapter-link="files" data-section-link="files-buckets">Ch. 3.1</a>).</li>
-                <li>Set a <code>50 GiB</code> (or <code>500 GiB</code>) byte ceiling on <code>macbook-backup</code> in <strong>Bucket capacity</strong> (<a href="#adm-quotas" data-chapter-link="administration" data-section-link="adm-quotas">Ch. 6.2</a>).</li>
-                <li>Issue a dedicated key restricted to <code>macbook-backup</code> (<a href="#adm-keys" data-chapter-link="administration" data-section-link="adm-keys">Ch. 6.1</a>) and select <code>smb://your-server/macbook-backup</code> in macOS Time Machine (<a href="#dev-cli" data-chapter-link="devices" data-section-link="dev-cli">Ch. 5.3</a>).</li>
+                <li>Start the Docker Compose stack with SMB enabled (<a href="#qs-compose" data-chapter-link="quickstart" data-section-link="qs-compose">Ch. 1.3</a>).</li>
+                <li>Create a bucket named <code>macbook-backup</code> with a <code>50 GiB</code> (or <code>500 GiB</code>) quota, <strong>SSE-S3 AES-256</strong>, and <strong>WORM Object Lock</strong> in <strong>Buckets &amp; Protection</strong> (<a href="#files-buckets" data-chapter-link="files" data-section-link="files-buckets">Ch. 3.1</a> &amp; <a href="#adm-quotas" data-chapter-link="administration" data-section-link="adm-quotas">Ch. 6.2</a>).</li>
+                <li>Create a dedicated account restricted to <code>macbook-backup</code> (<a href="#adm-keys" data-chapter-link="administration" data-section-link="adm-keys">Ch. 6.1</a>) and select <code>smb://your-server/macbook-backup</code> in macOS Time Machine (<a href="#dev-cli" data-chapter-link="devices" data-section-link="dev-cli">Ch. 5.3</a>).</li>
               </ol>
               <p class="doc-inline-links">
                 Protocol deep-dives: <a href="../smb/">Time Machine over SMB →</a> · <a href="../time-machine/">Native Time Machine (incoming) →</a>
@@ -936,12 +938,12 @@ docker compose up -d</code></pre>
             </section>
 
             <section id="sc-exchange" class="gitbook-section">
-              <h3>7.3 Scenario C — Sending or Collecting Large Files Without Guest Accounts</h3>
-              <p><strong>Goal:</strong> Deliver a large archive to a client—or collect a file upload from them—without creating credentials.</p>
+              <h3>7.3 Scenario C — Sending or Collecting Large Files via Link or QR Code</h3>
+              <p><strong>Goal:</strong> Deliver a large archive to a client or mobile phone—or collect a file upload from them—without creating guest credentials.</p>
               <ol class="doc-procedure">
-                <li>Open the target folder inside <strong>User Workspace</strong> (<a href="#files-upload" data-chapter-link="files" data-section-link="files-upload">Ch. 3.2</a>).</li>
-                <li>Click <strong>Share Link</strong> (<a href="#share-links" data-chapter-link="sharing-recovery" data-section-link="share-links">Ch. 4.1</a>): choose <em>Download (GET)</em> with a 24-hour expiry to deliver a file, or choose <em>Single-file Upload (PUT)</em> with a maximum upload byte cap to receive a file drop.</li>
-                <li>Send the copied URL (or <code>curl</code> snippet) directly to the external recipient.</li>
+                <li>Open the target folder inside the <strong>File Manager</strong> (<a href="#files-upload" data-chapter-link="files" data-section-link="files-upload">Ch. 3.2</a>).</li>
+                <li>Click <strong>Share Link</strong> (<a href="#share-links" data-chapter-link="sharing-recovery" data-section-link="share-links">Ch. 4.1</a>): choose <em>Download file (GET)</em> with a 24-hour expiry to deliver a file, or choose <em>Receive single-file upload drop (PUT)</em> with a <code>MiB/GiB</code> size cap to receive a file drop.</li>
+                <li>Send the copied URL (or <code>curl</code> snippet), or scan the offline <strong>QR Code</strong> directly with a phone or tablet.</li>
               </ol>
             </section>
 

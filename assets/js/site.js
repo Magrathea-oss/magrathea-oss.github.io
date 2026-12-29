@@ -157,6 +157,146 @@
     });
   }
 
+  // GitBook-style User Manual: Collapsible Lateral Chapter Tree + Single-Chapter Focus
+  const gitbookReader = document.querySelector("[data-gitbook-reader]");
+  const gitbookSidebar = document.querySelector("[data-gitbook-sidebar]");
+  if (gitbookReader && gitbookSidebar) {
+    const chapters = [...gitbookReader.querySelectorAll("[data-chapter]")];
+    const treeNodes = [...gitbookSidebar.querySelectorAll("[data-tree-chapter]")];
+    const chapterLinks = [...document.querySelectorAll("[data-chapter-link]")];
+    const toggleButtons = [...gitbookSidebar.querySelectorAll("[data-tree-toggle]")];
+    const filterInput = gitbookSidebar.querySelector("[data-tree-filter]");
+    const drawerBtn = document.querySelector("[data-tree-drawer-toggle]");
+    const mobileLabel = document.querySelector("[data-active-chapter-label]");
+
+    const setDrawer = (open) => {
+      gitbookSidebar.classList.toggle("is-open", open);
+      drawerBtn?.setAttribute("aria-expanded", String(open));
+    };
+
+    drawerBtn?.addEventListener("click", () => {
+      setDrawer(!gitbookSidebar.classList.contains("is-open"));
+    });
+
+    const setNodeExpanded = (chapterId, expanded) => {
+      const node = treeNodes.find((item) => item.dataset.treeChapter === chapterId);
+      if (!node) return;
+      node.classList.toggle("is-expanded", expanded);
+      const btn = node.querySelector("[data-tree-toggle]");
+      btn?.setAttribute("aria-expanded", String(expanded));
+    };
+
+    toggleButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chapterId = btn.dataset.treeToggle;
+        const node = treeNodes.find((item) => item.dataset.treeChapter === chapterId);
+        if (!node) return;
+        setNodeExpanded(chapterId, !node.classList.contains("is-expanded"));
+      });
+    });
+
+    const activateChapter = (chapterId, sectionId, updateHash = true) => {
+      const targetChapter = chapters.find((ch) => ch.dataset.chapter === chapterId) || chapters[0];
+      if (!targetChapter) return;
+      const resolvedId = targetChapter.dataset.chapter;
+
+      chapters.forEach((ch) => {
+        ch.hidden = ch.dataset.chapter !== resolvedId;
+      });
+
+      treeNodes.forEach((node) => {
+        const isCurrent = node.dataset.treeChapter === resolvedId;
+        node.classList.toggle("is-current", isCurrent);
+        if (isCurrent) setNodeExpanded(resolvedId, true);
+      });
+
+      gitbookSidebar.querySelectorAll(".tree-chapter-link").forEach((link) => {
+        link.classList.toggle("is-active", link.dataset.chapterLink === resolvedId);
+      });
+
+      gitbookSidebar.querySelectorAll(".tree-sub-link").forEach((sub) => {
+        sub.classList.toggle("is-active", Boolean(sectionId && sub.dataset.sectionLink === sectionId));
+      });
+
+      if (mobileLabel) {
+        mobileLabel.textContent = targetChapter.dataset.chapterTitle || resolvedId;
+      }
+
+      setDrawer(false);
+
+      const hashTarget = sectionId || resolvedId;
+      if (updateHash && window.location.hash !== `#${hashTarget}`) {
+        history.replaceState(null, "", `#${hashTarget}`);
+      }
+
+      if (sectionId) {
+        const sectionEl = document.getElementById(sectionId);
+        if (sectionEl) {
+          sectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
+
+    const resolveHashAndActivate = (rawHash, updateHash = false) => {
+      const clean = (rawHash || "").replace(/^#/, "");
+      if (!clean) {
+        activateChapter(chapters[0]?.dataset.chapter, null, false);
+        return;
+      }
+      const directChapter = chapters.find((ch) => ch.dataset.chapter === clean);
+      if (directChapter) {
+        activateChapter(clean, null, updateHash);
+        return;
+      }
+      const targetEl = document.getElementById(clean);
+      const ownerChapter = targetEl?.closest("[data-chapter]");
+      if (ownerChapter) {
+        activateChapter(ownerChapter.dataset.chapter, clean, updateHash);
+        return;
+      }
+      activateChapter(chapters[0]?.dataset.chapter, null, false);
+    };
+
+    chapterLinks.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        activateChapter(link.dataset.chapterLink, link.dataset.sectionLink || null, true);
+      });
+    });
+
+    window.addEventListener("hashchange", () => {
+      resolveHashAndActivate(window.location.hash, false);
+    });
+
+    filterInput?.addEventListener("input", () => {
+      const query = filterInput.value.trim().toLowerCase();
+      treeNodes.forEach((node) => {
+        const chTitle = (node.querySelector(".tree-chapter-link")?.textContent || "").toLowerCase();
+        const subItems = [...node.querySelectorAll(".tree-children li")];
+        if (!query) {
+          node.hidden = false;
+          subItems.forEach((li) => { li.hidden = false; });
+          setNodeExpanded(node.dataset.treeChapter, node.classList.contains("is-current"));
+          return;
+        }
+        const chapterMatches = chTitle.includes(query);
+        let anySubMatches = false;
+        subItems.forEach((li) => {
+          const matches = chapterMatches || (li.textContent || "").toLowerCase().includes(query);
+          li.hidden = !matches;
+          if (matches) anySubMatches = true;
+        });
+        const visible = chapterMatches || anySubMatches;
+        node.hidden = !visible;
+        if (visible) setNodeExpanded(node.dataset.treeChapter, true);
+      });
+    });
+
+    resolveHashAndActivate(window.location.hash, false);
+  }
+
   // One-click copy for example connection addresses & commands
   document.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", async () => {

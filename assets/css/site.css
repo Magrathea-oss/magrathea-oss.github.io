@@ -2591,164 +2591,584 @@ code {
   }
 }
 
-/* User Manual layout & Dark-mode live browser-window screenshot showcase */
-.manual-toc {
-  margin-top: 1.35rem;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
-  gap: 0.6rem;
+/* GitBook-style User Manual Reader (Lateral Collapsible Chapter Tree + Single-Chapter Focus) */
+.gitbook-mobile-bar {
+  display: none;
+  position: sticky;
+  top: 3.9rem;
+  z-index: 18;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 0.55rem 0;
 }
 
-.manual-toc-link {
-  padding: 0.62rem 0.78rem;
+.gitbook-mobile-inner {
   display: flex;
-  flex-direction: column;
-  gap: 0.14rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.gitbook-drawer-btn {
+  padding: 0.36rem 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 720;
+  cursor: pointer;
+}
+
+.gitbook-mobile-current {
+  font-size: 0.83rem;
+  font-weight: 680;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gitbook-main {
+  position: relative;
+  z-index: 1;
+  padding: 1.5rem 0 3.5rem;
+}
+
+.gitbook-layout {
+  display: grid;
+  grid-template-columns: 17.75rem minmax(0, 1fr);
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.gitbook-sidebar {
+  position: sticky;
+  top: 5.1rem;
+  max-height: calc(100vh - 6.2rem);
+  overflow-y: auto;
+  padding: 1rem 0.85rem;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
-  text-decoration: none;
-  color: var(--ink);
-  transition: border-color 140ms ease, transform 140ms ease;
 }
 
-.manual-toc-link:hover {
-  border-color: var(--accent);
-  transform: translateY(-1px);
+.gitbook-sidebar-head {
+  padding: 0 0.35rem 0.85rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
-.manual-toc-link span {
+.gitbook-book-kicker {
   font-family: var(--mono);
-  font-size: 0.7rem;
-  font-weight: 740;
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
   color: var(--accent);
+}
+
+.gitbook-book-name {
+  font-size: 0.96rem;
+  font-weight: 780;
+  color: var(--ink);
+}
+
+.gitbook-filter-wrap {
+  margin-top: 0.5rem;
+}
+
+.gitbook-filter {
+  width: 100%;
+  padding: 0.44rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.81rem;
+}
+
+.gitbook-filter:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  background: var(--surface);
+}
+
+.gitbook-tree,
+.tree-children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.gitbook-tree {
+  display: grid;
+  gap: 0.18rem;
+}
+
+.tree-node[hidden],
+.tree-children li[hidden],
+.gitbook-chapter[hidden] {
+  display: none !important;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.tree-chevron {
+  flex: 0 0 1.45rem;
+  height: 1.7rem;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: none;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: transform 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.tree-chevron:hover {
+  color: var(--ink);
+  background: var(--surface-muted);
+}
+
+.tree-node.is-expanded > .tree-row .tree-chevron svg {
+  transform: rotate(90deg);
+}
+
+.tree-chapter-link {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.42rem 0.55rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.38rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 680;
+  line-height: 1.32;
+  text-decoration: none;
+  transition: background 130ms ease, color 130ms ease;
+}
+
+.tree-chapter-link:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.tree-chapter-link.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 760;
+}
+
+.tree-num {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+  flex: 0 0 auto;
+}
+
+.tree-chapter-link.is-active .tree-num {
+  color: var(--accent);
+}
+
+.js .tree-node:not(.is-expanded) > .tree-children {
+  display: none;
+}
+
+.tree-children {
+  margin: 0.14rem 0 0.35rem 1.05rem;
+  padding-left: 0.65rem;
+  border-left: 1px solid var(--line);
+  display: grid;
+  gap: 0.1rem;
+}
+
+.tree-sub-link {
+  display: block;
+  padding: 0.3rem 0.55rem;
+  border-radius: 0.35rem;
+  color: var(--ink-muted);
+  font-size: 0.8rem;
+  font-weight: 560;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: color 120ms ease, background 120ms ease;
+}
+
+.tree-sub-link:hover {
+  color: var(--ink);
+  background: var(--surface-muted);
+}
+
+.tree-sub-link.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 720;
+}
+
+.tree-node--corollary {
+  margin-top: 0.35rem;
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--line);
+}
+
+/* Editorial Content Column */
+.gitbook-content {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: clamp(1.35rem, 3.2vw, 2.6rem);
+}
+
+.gitbook-doc-topbar {
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.gitbook-doc-topbar .breadcrumb {
+  margin: 0;
+}
+
+.gitbook-doc-h1 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 720;
+  color: var(--ink-muted);
+  letter-spacing: -0.01em;
+}
+
+.gitbook-chapter + .gitbook-chapter {
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.js .gitbook-chapter + .gitbook-chapter {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.gitbook-chapter-head {
+  margin-bottom: 1.85rem;
+}
+
+.gitbook-chapter-badge {
+  display: inline-block;
+  margin-bottom: 0.5rem;
+  padding: 0.18rem 0.58rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 740;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-.manual-toc-link strong {
-  font-size: 0.85rem;
-  font-weight: 740;
-  line-height: 1.28;
-}
-
-.manual-toc-link--corollary {
-  border-color: var(--accent-border);
-  background:
-    radial-gradient(120% 100% at 100% 0%, var(--accent-soft), transparent 68%),
-    var(--surface);
-}
-
-.manual-figure-offset {
-  margin-top: 1.5rem;
-}
-
-.manual-steps {
-  margin: 0.65rem 0 0;
-  padding-left: 1.25rem;
-  display: grid;
-  gap: 0.45rem;
-  color: var(--ink-soft);
-  max-width: 74ch;
-  font-size: 0.94rem;
-}
-
-.manual-steps li {
-  line-height: 1.52;
-}
-
-.manual-note-box {
-  margin-top: 1.25rem;
-  padding: 1rem 1.2rem;
-  background: var(--surface);
-  border: 1px solid var(--accent-border);
-  border-left: 4px solid var(--accent);
-  border-radius: var(--radius-md);
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-  line-height: 1.52;
-}
-
-.manual-note-box strong {
+.gitbook-chapter-head h2 {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+  font-weight: 820;
+  letter-spacing: -0.025em;
+  line-height: 1.18;
   color: var(--ink);
 }
 
-.corollary-grid {
+.gitbook-chapter-lead {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.gitbook-section {
+  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.gitbook-section:first-of-type {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.gitbook-section h3 {
+  margin: 0 0 0.65rem;
+  font-size: 1.18rem;
+  font-weight: 770;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  scroll-margin-top: 5.8rem;
+}
+
+.gitbook-section p {
+  margin: 0 0 0.85rem;
+  max-width: 72ch;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.doc-procedure,
+.doc-list {
+  margin: 0.65rem 0 1.1rem;
+  padding-left: 1.35rem;
+  max-width: 72ch;
+  display: grid;
+  gap: 0.48rem;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.58;
+}
+
+.doc-procedure strong,
+.doc-list strong {
+  color: var(--ink);
+}
+
+.doc-callout {
+  margin: 1rem 0 1.15rem;
+  padding: 0.9rem 1.1rem;
+  max-width: 72ch;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.56;
+}
+
+.doc-callout strong {
+  color: var(--ink);
+}
+
+.doc-callout--tip {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  border-left: 4px solid var(--accent);
+}
+
+.doc-codeblock {
+  margin: 0.85rem 0 1.15rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+
+.doc-codeblock-bar {
+  padding: 0.42rem 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 680;
+  color: var(--ink-muted);
+}
+
+.doc-codeblock pre {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+.doc-table-wrap {
+  margin: 0.85rem 0 1.15rem;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.89rem;
+  text-align: left;
+}
+
+.doc-table th,
+.doc-table td {
+  padding: 0.72rem 0.95rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.doc-table thead th {
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+  font-weight: 740;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.doc-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.doc-inline-links {
+  font-size: 0.88rem;
+  font-weight: 660;
+}
+
+.doc-inline-links a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.doc-inline-links a:hover {
+  text-decoration: underline;
+}
+
+/* GitBook Previous / Next Chapter Pager */
+.gitbook-pager {
+  margin-top: 2.25rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--line);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.2rem;
+  gap: 1rem;
 }
 
-.corollary-card {
-  padding: 1.35rem;
+.gitbook-pager-card {
+  padding: 0.9rem 1.05rem;
   display: flex;
   flex-direction: column;
-  background: var(--surface);
+  gap: 0.2rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-md);
+  background: var(--surface-muted);
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 140ms ease, transform 140ms ease, background 140ms ease;
 }
 
-.corollary-card h3 {
-  margin: 0 0 0.35rem;
-  font-size: 1.12rem;
-  font-weight: 770;
+.gitbook-pager-card:hover {
+  border-color: var(--accent);
+  background: var(--surface);
+  transform: translateY(-1px);
 }
 
-.corollary-card .manual-steps {
-  flex: 1 0 auto;
-  margin-bottom: 1.1rem;
+.gitbook-pager-card--next {
+  text-align: right;
+  align-items: flex-end;
 }
 
-.corollary-links {
-  padding-top: 0.85rem;
-  border-top: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.gitbook-pager-dir {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 720;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
-@media (max-width: 54rem) {
-  .corollary-grid {
+.gitbook-pager-card strong {
+  font-size: 0.92rem;
+  font-weight: 760;
+}
+
+@media (max-width: 62rem) {
+  .js .gitbook-mobile-bar {
+    display: block;
+  }
+
+  .gitbook-layout {
     grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .gitbook-sidebar {
+    position: static;
+    max-height: none;
+  }
+
+  .js .gitbook-sidebar {
+    display: none;
+  }
+
+  .js .gitbook-sidebar.is-open {
+    display: block;
   }
 }
 
-.ui-scenario-stack {
-  display: grid;
-  gap: 2rem;
-}
+@media (max-width: 40rem) {
+  .gitbook-pager {
+    grid-template-columns: 1fr;
+  }
 
-.ui-scenario-card {
-  padding: clamp(1.1rem, 2.5vw, 1.75rem);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  display: grid;
-  gap: 1.15rem;
-}
+  .gitbook-pager-card--next {
+    text-align: left;
+    align-items: flex-start;
+  }
 
-.ui-scenario-copy h3 {
-  margin: 0.35rem 0 0.55rem;
-  font-size: clamp(1.15rem, 2vw, 1.38rem);
-}
+  .doc-table,
+  .doc-table thead,
+  .doc-table tbody,
+  .doc-table tr,
+  .doc-table td {
+    display: block;
+    width: 100%;
+  }
 
-.ui-scenario-copy p {
-  margin: 0;
-  color: var(--ink-soft);
-  max-width: 72ch;
-}
+  .doc-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 
-.ui-shot-pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: 1.25rem;
+  .doc-table tr {
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .doc-table td {
+    padding: 0.2rem 0;
+    border-bottom: none;
+    overflow-wrap: anywhere;
+  }
 }
 
 .ui-shot-frame {
-  margin: 0;
+  margin: 1.1rem 0 0.4rem;
   padding: 0;
   background: transparent;
   border: none;

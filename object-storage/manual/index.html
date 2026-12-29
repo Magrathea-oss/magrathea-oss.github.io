@@ -262,6 +262,7 @@
                 <li><a href="#adm-quotas" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-quotas">6.2 Quotas, Encryption, WORM &amp; Lifecycle</a></li>
                 <li><a href="#adm-health" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-health">6.3 Disk Health &amp; Data Hygiene</a></li>
                 <li><a href="#adm-routes" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-routes">6.4 Console Route Reference</a></li>
+                <li><a href="#adm-automation" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-automation">6.5 Webhooks, Tag Access &amp; Inventory</a></li>
               </ul>
             </li>
 
@@ -884,6 +885,20 @@ docker compose up -d</code></pre>
                   </tbody>
                 </table>
               </div>
+            </section>
+
+            <section id="adm-automation" class="gitbook-section">
+              <h3>6.5 Webhook Notifications, Tag-Based Access (ABAC) &amp; Bucket Inventory Reports</h3>
+              <p>
+                For teams automating workflows or auditing large archives over the S3 endpoint
+                (<code>:8080</code>), Magrathea executes three additional bucket-level controls
+                locally with zero external cloud dependencies:
+              </p>
+              <ul class="doc-list">
+                <li><strong>Webhook &amp; Event-Sink Notifications:</strong> configure standard S3 bucket notification rules to POST real-time <code>s3:ObjectCreated:*</code> and <code>s3:ObjectRemoved:*</code> JSON payloads to any local HTTP/HTTPS automation webhook (such as n8n, Home Assistant, or an indexing script) or append structured event records directly into a local event-sink bucket.</li>
+                <li><strong>Tag-Based Access Control (ABAC):</strong> enable bucket ABAC rules so object reads, writes, and tag changes are authorized dynamically against required project or department tags in addition to standard user and bucket permissions.</li>
+                <li><strong>Scheduled Inventory Reports &amp; Metadata Tables:</strong> configure bucket inventory rules to emit <code>CSV</code> or <code>JSON</code> object listings—complete with an MD5-verified <code>manifest.json</code> and <code>manifest.checksum</code>—into a destination report bucket, alongside local <code>journal</code> and <code>inventory</code> metadata table records for instant backup auditing without crawling network shares.</li>
+              </ul>
             </section>
 
             <nav class="gitbook-pager" aria-label="Chapter 6 pagination">

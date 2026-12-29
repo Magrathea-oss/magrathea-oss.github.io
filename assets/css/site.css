@@ -434,6 +434,212 @@ code {
   color: var(--ink);
 }
 
+.quickstart-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.15rem;
+  align-items: stretch;
+}
+
+.quickstart-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 770;
+  letter-spacing: -0.015em;
+}
+
+/* Protocol Directory Cards & Dedicated Protocol Page Switcher */
+.protocol-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.protocol-card {
+  padding: 1.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.88rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: transform 150ms ease, border-color 150ms ease;
+}
+
+.protocol-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.protocol-card--incoming {
+  border-style: dashed;
+  border-color: var(--amber-border);
+  background:
+    radial-gradient(120% 90% at 100% 0%, var(--amber-soft), transparent 65%),
+    var(--surface);
+}
+
+.protocol-card--incoming:hover {
+  border-color: var(--amber);
+}
+
+.protocol-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.proto-code {
+  display: block;
+  margin-bottom: 0.2rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 720;
+  color: var(--accent);
+}
+
+.protocol-card--incoming .proto-code {
+  color: var(--amber);
+}
+
+.protocol-card h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 780;
+  letter-spacing: -0.016em;
+}
+
+.protocol-summary {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.54;
+  flex: 1 0 auto;
+}
+
+.proto-meta {
+  margin: 0;
+  padding: 0.68rem 0.82rem;
+  display: grid;
+  gap: 0.45rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  font-size: 0.8rem;
+}
+
+.proto-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.08rem;
+}
+
+.proto-meta dt {
+  font-size: 0.68rem;
+  font-weight: 760;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.proto-meta dd {
+  margin: 0;
+  font-weight: 630;
+  color: var(--ink);
+}
+
+.product-link.product-link--incoming {
+  background: var(--surface);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+
+.product-link.product-link--incoming:hover {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  filter: none;
+}
+
+.proto-switcher {
+  margin: 0 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.proto-pill {
+  padding: 0.34rem 0.78rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+  font-weight: 660;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: border-color 130ms ease;
+}
+
+.proto-pill:hover {
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.proto-pill.is-active {
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  font-weight: 760;
+}
+
+.proto-pill--incoming.is-active {
+  color: var(--amber);
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+}
+
+.proto-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.proto-spec-strip {
+  margin-top: 1.05rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.proto-spec-strip > div {
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.proto-spec-strip span {
+  font-size: 0.69rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.proto-spec-strip code {
+  font-size: 0.78rem;
+  font-weight: 640;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 .pill-eyebrow {
   margin: 0 0 0.7rem;
   display: inline-flex;
@@ -1108,6 +1314,8 @@ code {
 }
 
 .table-action-btn {
+  display: inline-flex;
+  align-items: center;
   padding: 0.34rem 0.7rem;
   border-radius: var(--radius-sm);
   border: 1px solid var(--accent-border);
@@ -1115,6 +1323,7 @@ code {
   color: var(--accent);
   font-size: 0.78rem;
   font-weight: 720;
+  text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color 130ms ease;
@@ -1156,6 +1365,10 @@ code {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.65rem;
+}
+
+.scenario-tabs--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .scenario-tab {
@@ -1823,6 +2036,36 @@ code {
   color: var(--ink-soft);
 }
 
+.howto-steps--synced {
+  padding-left: 0;
+  list-style-position: inside;
+  gap: 0.58rem;
+}
+
+.howto-steps--synced > li {
+  padding: 0.64rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 130ms ease;
+}
+
+.howto-steps--synced > li:hover {
+  border-color: var(--line-strong);
+}
+
+.howto-steps--synced > li.is-active {
+  border-color: var(--accent-border);
+  background:
+    radial-gradient(120% 100% at 0% 0%, var(--accent-soft), transparent 75%),
+    var(--surface);
+}
+
+.howto-steps--synced > li strong {
+  color: var(--ink);
+}
+
 .howto-steps kbd {
   padding: 0.08rem 0.36rem;
   border-radius: 0.3rem;
@@ -2161,6 +2404,8 @@ code {
 @media (max-width: 66rem) {
   .hero-grid,
   .spotlight-card,
+  .quickstart-split,
+  .proto-spec-strip,
   .unified-diagram,
   .scenario-panel,
   .repro-box {
@@ -2180,6 +2425,7 @@ code {
     width: 100%;
   }
 
+  .protocol-grid,
   .product-grid,
   .scenario-grid,
   .adapter-cards,
@@ -2193,11 +2439,13 @@ code {
     width: calc(100% - 1.5rem);
   }
 
+  .protocol-grid,
   .product-grid,
   .scenario-grid,
   .adapter-cards,
   .benefit-grid,
   .scenario-tabs,
+  .scenario-tabs--two,
   .bench-grid,
   .anim-flow {
     grid-template-columns: 1fr;
@@ -2215,6 +2463,10 @@ code {
   .table-action-btn {
     white-space: normal;
     text-align: left;
+  }
+
+  .badge {
+    white-space: normal;
   }
 
   .js .header-bar {
@@ -2323,6 +2575,7 @@ code {
 
 @media (forced-colors: active) {
   .spotlight-card,
+  .protocol-card,
   .quickstart-card,
   .product-card,
   .adapter-card,

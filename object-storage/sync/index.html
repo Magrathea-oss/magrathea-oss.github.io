@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Magrathea Object Storage — Sync &amp; Drive Protocol + Graphical Desktop &amp; CLI Client (...incoming): Dropbox-style real-time continuous sync over the S3 Data Plane."
+    />
+    <meta name="theme-color" content="#f5f8f7" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/sync/" />
+    <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css?v=20261229a" />
+    <script src="../../assets/js/site.js?v=20261229a" defer></script>
+    <title>Sync &amp; Drive Protocol + Client (...incoming) — Magrathea Object Storage</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to Sync &amp; Drive protocol preview</a>
+
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-glow ambient-glow--primary"></div>
+      <div class="ambient-glow ambient-glow--secondary"></div>
+    </div>
+
+    <header class="site-header" data-site-header>
+      <div class="shell header-bar">
+        <a class="brand" href="../" aria-label="Return to Magrathea Object Storage protocols">
+          <span class="brand-mark">
+            <img src="../../assets/img/magrathea-orbit.svg" alt="" width="28" height="28" />
+          </span>
+          <span class="brand-text">
+            <strong>Magrathea</strong>
+            <span class="brand-tag">Object Storage</span>
+          </span>
+        </a>
+
+        <div class="header-controls">
+          <nav id="site-nav" class="site-nav" aria-label="Protocol page navigation">
+            <a href="../">← All Protocols</a>
+            <a href="#scenarios" aria-current="true">Preview Scenarios</a>
+            <a href="../benchmarks/">Benchmarks</a>
+            <a
+              class="nav-pill"
+              href="https://github.com/Magrathea-oss/magrathea-objectstorage"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </nav>
+
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch color theme"
+            title="Switch light / dark theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.6" />
+              <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M16.4 12.6A6.8 6.8 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9Z" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-controls="site-nav"
+            aria-expanded="false"
+          >
+            <span>Menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero-strip hero-strip--compact" aria-labelledby="page-title">
+        <div class="shell hero-intro">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../../">Magrathea Suite</a>
+            <span aria-hidden="true">/</span>
+            <a href="../">Object Storage</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Sync &amp; Drive</span>
+          </nav>
+
+          <nav class="proto-switcher" aria-label="Switch protocol">
+            <a class="proto-pill" href="../s3/">S3 Protocol</a>
+            <a class="proto-pill" href="../smb/">SMB / CIFS</a>
+            <a class="proto-pill" href="../webdav/">WebDAV</a>
+            <a class="proto-pill proto-pill--incoming" href="../time-machine/">Time Machine · ...incoming</a>
+            <a class="proto-pill proto-pill--incoming is-active" href="../sync/" aria-current="page">Sync &amp; Drive · ...incoming</a>
+          </nav>
+
+          <div class="proto-title-row">
+            <h1 id="page-title">Sync &amp; Drive Protocol + Desktop &amp; CLI Client</h1>
+            <span class="badge badge--incoming">...incoming · Sync Control Adapter</span>
+          </div>
+          <p class="lead">
+            Dropbox-style offline &amp; on-demand folder synchronization built by combining the
+            existing <strong>S3 Data Plane</strong> (inline small-file writes, resumable multipart,
+            <code>Range GET</code> on-demand hydration, <code>If-Match</code> conflict detection, and
+            S3 Versioning history) with a lightweight <strong>HTTP/2 / gRPC Sync Control stream</strong>
+            (real-time push <code>cursor</code> events, zero-copy folder <code>move/rename</code>,
+            and unchanged part-hash skipping). Every file remains a standard S3 object visible 1:1
+            from SMB, WebDAV, and S3.
+          </p>
+
+          <div class="proto-spec-strip">
+            <div><span>Data Plane</span><code>Standard S3 PUT / Multipart / Range GET / Versioning</code></div>
+            <div><span>Control Stream</span><code>Push delta cursor (&lt; 1 s) + zero-copy rename</code></div>
+            <div><span>Clients</span><code>Magrathea Drive Desktop GUI (Tray + FileProvider/CfApi) &amp; magrathea-sync CLI</code></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scenarios" class="section section--panel" aria-labelledby="scenarios-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="scenarios-title">Incoming scenarios — Graphical Desktop Drive &amp; Headless CLI</h2>
+            <p class="section-note">
+              Both clients share the same local sync engine so desktop workstations and headless
+              Linux machines stay synchronized in real time without polling the bucket tree.
+            </p>
+          </div>
+
+          <div class="scenario-tabs scenario-tabs--two" role="tablist" aria-label="Sync scenarios" data-scenario-tabs>
+            <button
+              type="button"
+              role="tab"
+              id="tab-desktop-drive"
+              class="scenario-tab is-selected"
+              aria-selected="true"
+              aria-controls="panel-desktop-drive"
+              data-scenario-tab="desktop-drive"
+            >
+              <span class="scenario-tab-num">01</span>
+              <span class="scenario-tab-label">
+                <strong>Magrathea Drive — Graphical Desktop App</strong>
+                <small>Menu Bar / System Tray, Files On-Demand &amp; Version Rewind</small>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              id="tab-sync-cli"
+              class="scenario-tab"
+              aria-selected="false"
+              aria-controls="panel-sync-cli"
+              data-scenario-tab="sync-cli"
+            >
+              <span class="scenario-tab-num">02</span>
+              <span class="scenario-tab-label">
+                <strong>magrathea-sync — CLI &amp; Headless Daemon</strong>
+                <small>Attach buckets, watch live cursor &amp; rewind versions from terminal</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="scenario-panels">
+            <!-- SCENARIO 01: Graphical Desktop Client -->
+            <div
+              id="panel-desktop-drive"
+              role="tabpanel"
+              aria-labelledby="tab-desktop-drive"
+              class="scenario-panel"
+              data-scenario-panel="desktop-drive"
+            >
+              <div class="anim-stage-card anim-stage-card--incoming" data-anim-player>
+                <div class="anim-window-bar">
+                  <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <span class="anim-window-title">Magrathea Drive Desktop (...incoming)</span>
+                  <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
+                </div>
+
+                <div class="anim-canvas is-paused" data-anim-step="0">
+                  <div class="preview-viewport" aria-live="polite">
+                    <div class="anim-slide is-active" data-slide="0">
+                      <div class="ui-mock">
+                        <div class="ui-mock-header">
+                          <span class="ui-mock-title">Menu Bar / Tray · Native OS Integration</span>
+                          <span class="ui-pill">Step 1 / 4</span>
+                        </div>
+                        <div class="ui-field">
+                          <span class="ui-field-label">Local Workspace (macOS FileProvider · Windows CfApi)</span>
+                          <code>~/Magrathea/workspace  ↔  s3://workspace/</code>
+                        </div>
+                        <div class="ui-status-row">
+                          <span class="ui-dot ui-dot--live"></span>
+                          <span>Push stream connected (<code>cursor #1042</code>) · Zero background tree polling</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="anim-slide" data-slide="1">
+                      <div class="ui-mock">
+                        <div class="ui-mock-header">
+                          <span class="ui-mock-title">Files On-Demand &amp; Cross-Protocol Push</span>
+                          <span class="ui-pill">Step 2 / 4</span>
+                        </div>
+                        <div class="ui-snapshot-list">
+                          <div class="ui-snapshot is-current"><span>docs/report.pdf</span><small>Pinned offline · Synced</small></div>
+                          <div class="ui-snapshot"><span>Studio-Master.mov (18 GiB)</span><small>On-Demand (0 B local · streams via S3 Range GET)</small></div>
+                          <div class="ui-snapshot"><span>scans/invoice.pdf</span><small>Pushed in &lt; 1 s after SMB upload</small></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="anim-slide" data-slide="2">
+                      <div class="ui-mock">
+                        <div class="ui-mock-header">
+                          <span class="ui-mock-title">Offline Conflict Safety (If-Match ETag)</span>
+                          <span class="ui-pill">Step 3 / 4</span>
+                        </div>
+                        <div class="ui-kv-list">
+                          <div class="ui-kv"><span>Folder Rename</span><code>0 bytes re-uploaded (Sync Control atomic move)</code></div>
+                          <div class="ui-kv"><span>Dual Offline Edit</span><code>Both copies kept via S3 If-Match precondition</code></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="anim-slide" data-slide="3">
+                      <div class="ui-mock ui-mock--restore">
+                        <div class="ui-mock-header">
+                          <span class="ui-mock-title">Version History &amp; One-Click Rewind</span>
+                          <span class="ui-pill ui-pill--ok">Step 4 / 4 · Restored ✓</span>
+                        </div>
+                        <div class="ui-restore-banner">
+                          <code>docs/report.pdf (v3 · Today 09:40)</code>
+                          <span class="ui-arrow">→</span>
+                          <strong>Restored in Finder / Explorer</strong>
+                        </div>
+                        <div class="sim-progress sim-progress--ok"><span style="width: 100%"></span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="anim-stepper" role="group" aria-label="Walkthrough steps">
+                    <button type="button" class="step-dot is-active" data-goto-step="0">1. Connect Tray</button>
+                    <button type="button" class="step-dot" data-goto-step="1">2. On-Demand</button>
+                    <button type="button" class="step-dot" data-goto-step="2">3. Conflict Safe</button>
+                    <button type="button" class="step-dot" data-goto-step="3">4. Rewind</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="howto-card">
+                <div class="howto-header">
+                  <span class="badge badge--incoming">...incoming · Graphical Desktop Client</span>
+                  <h3>Magrathea Drive Desktop Workflow</h3>
+                </div>
+
+                <ol class="howto-steps howto-steps--synced" data-step-list>
+                  <li class="is-active" data-step-item="0">
+                    <strong>Sign in from the Menu Bar / System Tray app:</strong> enter <code>http://your-server:8080</code> and choose which buckets appear in Finder (<code>FileProvider</code>), Windows Explorer (<code>CfApi</code>), or Linux.
+                  </li>
+                  <li data-step-item="1">
+                    <strong>Work offline or open large files On-Demand:</strong> pin working folders for offline travel while multi-gigabyte archives take 0 bytes locally until opened; edits from SMB or WebDAV appear in under a second.
+                  </li>
+                  <li data-step-item="2">
+                    <strong>Instant folder moves &amp; safe conflict handling:</strong> moving a folder triggers a server-side rename; simultaneous offline edits preserve both versions via S3 conditional <code>If-Match</code> writes.
+                  </li>
+                  <li data-step-item="3">
+                    <strong>Rewind any file or folder:</strong> right-click a file → <em>Magrathea Version History</em> to inspect previous S3 versions and restore any point in time.
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <!-- SCENARIO 02: CLI & Headless Daemon -->
+            <div
+              id="panel-sync-cli"
+              role="tabpanel"
+              aria-labelledby="tab-sync-cli"
+              class="scenario-panel"
+              data-scenario-panel="sync-cli"
+              hidden
+            >
+              <div class="anim-stage-card anim-stage-card--incoming" data-anim-player>
+                <div class="anim-window-bar">
+                  <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <span class="anim-window-title">Terminal — magrathea-sync CLI (...incoming)</span>
+                  <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
+                </div>
+
+                <div class="anim-canvas is-paused" data-anim-step="0">
+                  <div class="preview-viewport" aria-live="polite">
+                    <div class="anim-slide is-active" data-slide="0">
+                      <div class="term-mock">
+                        <div class="term-line"><span class="term-prompt">$</span> magrathea-sync login http://your-server:8080 --access-key admin</div>
+                        <div class="term-out term-out--ok">Authenticated · S3 data plane + Sync Control stream ready.</div>
+                      </div>
+                    </div>
+
+                    <div class="anim-slide" data-slide="1">
+                      <div class="term-mock">
+                        <div class="term-line"><span class="term-prompt">$</span> magrathea-sync attach workspace ~/Magrathea/workspace</div>
+                        <div class="term-out">Initial index synced (418 objects) · Watching push cursor #1042</div>
+                      </div>
+                    </div>
+
+                    <div class="anim-slide" data-slide="2">
+                      <div class="term-mock">
+                        <div class="term-line"><span class="term-prompt">$</span> magrathea-sync status</div>
+                        <div class="term-out">workspace · CONNECTED · cursor #1048 · 0 pending · 0 conflicts</div>
+                        <div class="term-out">last event: + scans/invoice.pdf (source: smb-gateway, 140 ms ago)</div>
+                      </div>
+                    </div>
+
+                    <div class="anim-slide" data-slide="3">
+                      <div class="term-mock">
+                        <div class="term-line"><span class="term-prompt">$</span> magrathea-sync rewind workspace/docs/report.pdf --steps 1</div>
+                        <div class="term-out term-out--ok">Promoted previous S3 VersionId · Local &amp; remote state updated ✓</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="anim-stepper" role="group" aria-label="Walkthrough steps">
+                    <button type="button" class="step-dot is-active" data-goto-step="0">1. Login</button>
+                    <button type="button" class="step-dot" data-goto-step="1">2. Attach</button>
+                    <button type="button" class="step-dot" data-goto-step="2">3. Live Status</button>
+                    <button type="button" class="step-dot" data-goto-step="3">4. Rewind</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="howto-card">
+                <div class="howto-header">
+                  <span class="badge badge--incoming">...incoming · CLI &amp; Headless Daemon</span>
+                  <h3>Planned <code>magrathea-sync</code> CLI Commands</h3>
+                </div>
+
+                <ol class="howto-steps howto-steps--synced" data-step-list>
+                  <li class="is-active" data-step-item="0">
+                    <strong>Authenticate the local sync daemon against your server:</strong>
+                    <div class="cmd-line">
+                      <code>magrathea-sync login http://your-server:8080 --access-key admin</code>
+                      <button type="button" class="copy-btn" data-copy="magrathea-sync login http://your-server:8080 --access-key admin">Copy</button>
+                    </div>
+                  </li>
+                  <li data-step-item="1">
+                    <strong>Bind a bucket to a local folder with real-time push synchronization:</strong>
+                    <div class="cmd-line">
+                      <code>magrathea-sync attach workspace ~/Magrathea/workspace</code>
+                      <button type="button" class="copy-btn" data-copy="magrathea-sync attach workspace ~/Magrathea/workspace">Copy</button>
+                    </div>
+                  </li>
+                  <li data-step-item="2">
+                    <strong>Inspect stream health, cursor sequence, and recent cross-protocol events:</strong>
+                    <div class="cmd-line">
+                      <code>magrathea-sync status</code>
+                      <button type="button" class="copy-btn" data-copy="magrathea-sync status">Copy</button>
+                    </div>
+                  </li>
+                  <li data-step-item="3">
+                    <strong>Rewind a file to an earlier S3 version from the command line:</strong>
+                    <div class="cmd-line">
+                      <code>magrathea-sync rewind workspace/docs/report.pdf --steps 1</code>
+                      <button type="button" class="copy-btn" data-copy="magrathea-sync rewind workspace/docs/report.pdf --steps 1">Copy</button>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-bar">
+        <a class="footer-back" href="../">← Back to all Object Storage protocols</a>
+        <span class="footer-copy">© <span data-current-year>2026</span> Magrathea OSS</span>
+      </div>
+    </footer>
+  </body>
+</html>

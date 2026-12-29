@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Magrathea Object Storage — WebDAV Protocol (RFC 4918) scenarios: remote HTTP/HTTPS drive mounting, exclusive file locking, and zero-copy server-side moves."
+    />
+    <meta name="theme-color" content="#f5f8f7" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/webdav/" />
+    <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css?v=20261229a" />
+    <script src="../../assets/js/site.js?v=20261229a" defer></script>
+    <title>WebDAV Protocol Scenarios — Magrathea Object Storage</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to WebDAV protocol scenarios</a>
+
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-glow ambient-glow--primary"></div>
+      <div class="ambient-glow ambient-glow--secondary"></div>
+    </div>
+
+    <header class="site-header" data-site-header>
+      <div class="shell header-bar">
+        <a class="brand" href="../" aria-label="Return to Magrathea Object Storage protocols">
+          <span class="brand-mark">
+            <img src="../../assets/img/magrathea-orbit.svg" alt="" width="28" height="28" />
+          </span>
+          <span class="brand-text">
+            <strong>Magrathea</strong>
+            <span class="brand-tag">Object Storage</span>
+          </span>
+        </a>
+
+        <div class="header-controls">
+          <nav id="site-nav" class="site-nav" aria-label="Protocol page navigation">
+            <a href="../">← All Protocols</a>
+            <a href="#scenarios" aria-current="true">Scenarios</a>
+            <a href="../benchmarks/">Benchmarks</a>
+            <a
+              class="nav-pill"
+              href="https://github.com/Magrathea-oss/magrathea-objectstorage"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </nav>
+
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch color theme"
+            title="Switch light / dark theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.6" />
+              <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M16.4 12.6A6.8 6.8 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9Z" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-controls="site-nav"
+            aria-expanded="false"
+          >
+            <span>Menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero-strip hero-strip--compact" aria-labelledby="page-title">
+        <div class="shell hero-intro">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../../">Magrathea Suite</a>
+            <span aria-hidden="true">/</span>
+            <a href="../">Object Storage</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">WebDAV Protocol</span>
+          </nav>
+
+          <nav class="proto-switcher" aria-label="Switch protocol">
+            <a class="proto-pill" href="../s3/">S3 Protocol</a>
+            <a class="proto-pill" href="../smb/">SMB / CIFS</a>
+            <a class="proto-pill is-active" href="../webdav/" aria-current="page">WebDAV</a>
+            <a class="proto-pill proto-pill--incoming" href="../time-machine/">Time Machine · ...incoming</a>
+            <a class="proto-pill proto-pill--incoming" href="../sync/">Sync &amp; Drive · ...incoming</a>
+          </nav>
+
+          <div class="proto-title-row">
+            <h1 id="page-title">WebDAV Protocol (RFC 4918)</h1>
+            <span class="badge badge--active"><i aria-hidden="true"></i> Active · WebDAV Reactive API Adapter</span>
+          </div>
+          <p class="lead">
+            Built directly into port <code>:8080/webdav/&lt;bucket&gt;/</code> with no extra container
+            required. Supports RFC 4918 <code>PROPFIND</code>, <code>MKCOL</code>, exclusive write
+            locks (<code>LOCK</code>/<code>UNLOCK</code>), zero-copy server-side <code>MOVE</code>,
+            and transparent server-side multipart switching for large <code>PUT</code> streams.
+          </p>
+
+          <div class="proto-spec-strip">
+            <div><span>macOS Finder (⌘K)</span><code>http://your-server:8080/webdav/workspace/</code></div>
+            <div><span>Linux GNOME / KDE</span><code>dav://your-server:8080/webdav/workspace/</code></div>
+            <div><span>Windows Explorer</span><code>https://your-server/webdav/workspace/ (TLS required for Basic Auth)</code></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="scenarios" class="section section--panel" aria-labelledby="scenarios-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="scenarios-title">WebDAV scenario — mount, lock, rename &amp; download</h2>
+            <p class="section-note">
+              Steps <strong>1–4</strong> in the preview match steps <strong>1–4</strong> on the
+              right, including OS-specific URI schemes and <code>curl</code> verification commands.
+            </p>
+          </div>
+
+          <div class="scenario-panels">
+            <div class="scenario-panel" data-scenario-panel="webdav-drive">
+              <div class="anim-stage-card" data-anim-player>
+                <div class="anim-window-bar">
+                  <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <span class="anim-window-title">WebDAV Remote Drive — /webdav/workspace/</span>
+                  <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
+                </div>
+
+                <div class="anim-canvas is-paused" data-anim-step="0">
+                  <div class="preview-viewport" aria-live="polite">
+                    <div class="anim-slide is-active" data-slide="0">
+                      <div class="ui-mock">
+                        <div class="ui-mock-header">
+                          <span class="ui-mock-title">Mount Remote WebDAV Collection</span>
+                          <span class="ui-pill">Step 1 / 4</span>
+                        </div>
+                        <div class="ui-field">
+                          <span class="ui-field-label">Collection URL</span>
+                          <code>http://your-server:8080/webdav/workspace/</code>
+                        </div>
+                        <div class="ui-status-row">
+                          <span class="ui-dot ui-dot--live"></span>
+                          <span>Mounted over HTTP/HTTPS across LAN, VPN, or mobile document apps</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="anim-slide" data-slide="1">
+                      <div class="ui-mock">
+                        <div class="ui-mock-header">
+                          <span class="ui-mock-title">Upload &amp; Exclusive Write Lock (LOCK / PUT)</span>
+                          <span class="ui-pill">Step 2 / 4</span>
+                        </div>
+                        <div class="ui-snapshot-list">
+                          <div class="ui-snapshot is-current">
+                            <span>docs/report.pdf</span>
+                            <small>Write-locked while open · Large files auto-switch to S3 multipart</small>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="anim-slide" data-slide="2">
+                      <div class="ui-mock">
+                        <div class="ui-mock-header">
+                          <span class="ui-mock-title">Server-Side Rename (RFC 4918 MOVE)</span>
+                          <span class="ui-pill">Step 3 / 4</span>
+                        </div>
+                        <div class="ui-kv-list">
+                          <div class="ui-kv"><span>Operation</span><code>docs/report-draft.pdf → docs/report.pdf</code></div>
+                          <div class="ui-kv"><span>Network Payload</span><code>0 bytes re-uploaded (server-side rename)</code></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="anim-slide" data-slide="3">
+                      <div class="ui-mock ui-mock--restore">
+                        <div class="ui-mock-header">
+                          <span class="ui-mock-title">Byte-Range Stream &amp; Download</span>
+                          <span class="ui-pill ui-pill--ok">Step 4 / 4 · Verified ✓</span>
+                        </div>
+                        <div class="ui-restore-banner">
+                          <code>/webdav/workspace/docs/report.pdf</code>
+                          <span class="ui-arrow">→</span>
+                          <strong>Workstation / Mobile App</strong>
+                        </div>
+                        <div class="sim-progress sim-progress--ok"><span style="width: 100%"></span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="anim-stepper" role="group" aria-label="Walkthrough steps">
+                    <button type="button" class="step-dot is-active" data-goto-step="0">1. Mount Drive</button>
+                    <button type="button" class="step-dot" data-goto-step="1">2. Upload &amp; Lock</button>
+                    <button type="button" class="step-dot" data-goto-step="2">3. Server Move</button>
+                    <button type="button" class="step-dot" data-goto-step="3">4. Download</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="howto-card">
+                <div class="howto-header">
+                  <span class="badge badge--active"><i aria-hidden="true"></i> RFC 4918 · WebDAV</span>
+                  <h3>Mount as Remote Drive or Operate via HTTP</h3>
+                </div>
+
+                <ol class="howto-steps howto-steps--synced" data-step-list>
+                  <li class="is-active" data-step-item="0">
+                    <strong>Mount in your OS file manager (use <code>dav://</code> on Linux GNOME/KDE, <code>https://</code> on Windows):</strong>
+                    <div class="cmd-line">
+                      <code>http://your-server:8080/webdav/workspace/</code>
+                      <button type="button" class="copy-btn" data-copy="http://your-server:8080/webdav/workspace/">Copy</button>
+                    </div>
+                    <div class="cmd-line">
+                      <code>dav://your-server:8080/webdav/workspace/</code>
+                      <button type="button" class="copy-btn" data-copy="dav://your-server:8080/webdav/workspace/">Copy</button>
+                    </div>
+                  </li>
+                  <li data-step-item="1">
+                    <strong>Upload any file (streams &gt; 64 MiB switch automatically to S3 multipart):</strong>
+                    <div class="cmd-line">
+                      <code>curl -u admin:change-me-local -T report.pdf http://your-server:8080/webdav/workspace/report-draft.pdf</code>
+                      <button type="button" class="copy-btn" data-copy="curl -u admin:change-me-local -T report.pdf http://your-server:8080/webdav/workspace/report-draft.pdf">Copy</button>
+                    </div>
+                  </li>
+                  <li data-step-item="2">
+                    <strong>Rename or move directly on the server without re-uploading bytes:</strong>
+                    <div class="cmd-line">
+                      <code>curl -u admin:change-me-local -X MOVE -H "Destination: http://your-server:8080/webdav/workspace/report.pdf" http://your-server:8080/webdav/workspace/report-draft.pdf</code>
+                      <button type="button" class="copy-btn" data-copy='curl -u admin:change-me-local -X MOVE -H "Destination: http://your-server:8080/webdav/workspace/report.pdf" http://your-server:8080/webdav/workspace/report-draft.pdf'>Copy</button>
+                    </div>
+                  </li>
+                  <li data-step-item="3">
+                    <strong>Stream or download the file back to any device:</strong>
+                    <div class="cmd-line">
+                      <code>curl -u admin:change-me-local -o report.pdf http://your-server:8080/webdav/workspace/report.pdf</code>
+                      <button type="button" class="copy-btn" data-copy="curl -u admin:change-me-local -o report.pdf http://your-server:8080/webdav/workspace/report.pdf">Copy</button>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-bar">
+        <a class="footer-back" href="../">← Back to all Object Storage protocols</a>
+        <span class="footer-copy">© <span data-current-year>2026</span> Magrathea OSS</span>
+      </div>
+    </footer>
+  </body>
+</html>

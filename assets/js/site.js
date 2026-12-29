@@ -61,12 +61,10 @@
     });
   }
 
-  // Guided Scenarios Tabs, Walkthrough Step Player (paused by default for distraction-free reading),
-  // and direct jump buttons from the Supported Access table.
+  // Protocol Scenario Tabs & 1:1 Step-Synchronized Walkthrough Player
+  // (paused by default so reading commands is never interrupted unless Play is pressed).
   const scenarioTabContainer = document.querySelector("[data-scenario-tabs]");
   const scenarioPanels = [...document.querySelectorAll("[data-scenario-panel]")];
-  const scenariosSection = document.querySelector("#scenarios");
-  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const initAnimPlayer = (panel) => {
     const player = panel.querySelector("[data-anim-player]");
@@ -76,6 +74,7 @@
     const canvas = player.querySelector(".anim-canvas");
     const slides = [...player.querySelectorAll("[data-slide]")];
     const dots = [...player.querySelectorAll("[data-goto-step]")];
+    const stepItems = [...panel.querySelectorAll("[data-step-item]")];
     const toggleBtn = player.querySelector("[data-anim-toggle]");
     let currentStep = 0;
     let paused = true;
@@ -88,6 +87,9 @@
       });
       dots.forEach((dot, idx) => {
         dot.classList.toggle("is-active", idx === currentStep);
+      });
+      stepItems.forEach((item, idx) => {
+        item.classList.toggle("is-active", idx === currentStep);
       });
     };
 
@@ -107,6 +109,14 @@
       });
     });
 
+    stepItems.forEach((item) => {
+      item.addEventListener("click", () => {
+        paused = true;
+        updatePauseState();
+        renderStep(Number(item.dataset.stepItem || 0));
+      });
+    });
+
     toggleBtn?.addEventListener("click", () => {
       paused = !paused;
       updatePauseState();
@@ -119,11 +129,12 @@
     }, 3200);
   };
 
+  scenarioPanels.forEach(initAnimPlayer);
+
   if (scenarioTabContainer && scenarioPanels.length) {
     const tabs = [...scenarioTabContainer.querySelectorAll("[data-scenario-tab]")];
-    scenarioPanels.forEach(initAnimPlayer);
 
-    const activateScenario = (key, { scroll = false } = {}) => {
+    const activateScenario = (key) => {
       if (!key) return;
       const matchingTab = tabs.find((tab) => tab.dataset.scenarioTab === key);
       if (!matchingTab) return;
@@ -137,24 +148,11 @@
       scenarioPanels.forEach((panel) => {
         panel.hidden = panel.dataset.scenarioPanel !== key;
       });
-
-      if (scroll && scenariosSection) {
-        scenariosSection.scrollIntoView({
-          behavior: reducedMotionQuery.matches ? "auto" : "smooth",
-          block: "start",
-        });
-      }
     };
 
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => {
         activateScenario(tab.dataset.scenarioTab);
-      });
-    });
-
-    document.querySelectorAll("[data-open-scenario]").forEach((button) => {
-      button.addEventListener("click", () => {
-        activateScenario(button.getAttribute("data-open-scenario"), { scroll: true });
       });
     });
   }

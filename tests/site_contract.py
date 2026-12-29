@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dependency-free structural contract for the user-focused Magrathea OSS GitHub Pages portal."""
+"""Dependency-free structural contract for the protocol-centric Magrathea OSS GitHub Pages portal."""
 
 from html.parser import HTMLParser
 from pathlib import Path
@@ -64,9 +64,18 @@ def parse(path):
     return document
 
 
+PROTOCOL_SUBPAGES = (
+    "object-storage/s3/index.html",
+    "object-storage/smb/index.html",
+    "object-storage/webdav/index.html",
+    "object-storage/time-machine/index.html",
+    "object-storage/sync/index.html",
+)
+
 required_files = [
     "index.html",
     "object-storage/index.html",
+    *PROTOCOL_SUBPAGES,
     "object-storage/benchmarks/index.html",
     "404.html",
     "assets/css/site.css",
@@ -86,6 +95,7 @@ for filename in required_files:
 
 index = parse(ROOT / "index.html")
 obj_page = parse(ROOT / "object-storage/index.html")
+proto_docs = {rel: parse(ROOT / rel) for rel in PROTOCOL_SUBPAGES}
 bench_page = parse(ROOT / "object-storage/benchmarks/index.html")
 not_found = parse(ROOT / "404.html")
 
@@ -107,7 +117,7 @@ def validate_links(doc, base_dir):
                 require(resolved.exists(), f"local link in {base_dir} does not resolve: {href}")
 
 
-# Internal developer jargon must never leak onto the end-user portal
+# Internal developer jargon must never leak onto the public portal
 DEVELOPER_JARGON = (
     "object-store-reactive-application",
     "s3-reactive-api-adapter",
@@ -120,7 +130,7 @@ DEVELOPER_JARGON = (
     "persistence acl",
 )
 
-# Strictly zero unannounced internal requirements across all pages
+# Strictly zero unannounced internal storage engine requirements across all pages
 UNANNOUNCED_REQUIREMENTS = (
     "erasure coding",
     "reed-solomon",
@@ -137,16 +147,26 @@ UNANNOUNCED_REQUIREMENTS = (
     "selectobjectcontent",
 )
 
-if index:
-    lower = index.text.lower()
-    html_tags = [attrs for tag, attrs in index.attrs if tag == "html"]
-    require(html_tags and html_tags[0].get("lang") == "en", "home page must declare lang=en")
-    for landmark in ("header", "nav", "main", "footer"):
-        require(landmark in index.tags, f"home page is missing <{landmark}>")
-    require(sum(1 for tag, _ in index.headings if tag == "h1") == 1, "home page must contain exactly one h1")
-    require(any("skip-link" in a.get("class", "") for a in index.links), "home page needs a skip link")
 
-    # All 6 generic Magrathea suite products announced on home page
+def validate_common_hygiene(doc, label):
+    lower = doc.text.lower()
+    html_tags = [attrs for tag, attrs in doc.attrs if tag == "html"]
+    require(html_tags and html_tags[0].get("lang") == "en", f"{label} must declare lang=en")
+    for landmark in ("header", "nav", "main", "footer"):
+        require(landmark in doc.tags, f"{label} is missing <{landmark}>")
+    require(sum(1 for tag, _ in doc.headings if tag == "h1") == 1, f"{label} must contain exactly one h1")
+    require(any("skip-link" in a.get("class", "") for a in doc.links), f"{label} needs a skip link")
+
+    for unannounced in UNANNOUNCED_REQUIREMENTS:
+        require(unannounced not in lower, f"{label} must not announce requirement: {unannounced}")
+    for jargon in DEVELOPER_JARGON:
+        require(jargon not in lower, f"{label} must stay free of internal module jargon: {jargon}")
+
+
+if index:
+    validate_common_hygiene(index, "home page")
+    lower = index.text.lower()
+
     for product_id, product_heading in (
         ("object-storage", "Magrathea Object Storage"),
         ("git", "Magrathea Git"),
@@ -161,7 +181,6 @@ if index:
             f"home page is missing product heading: {product_heading}",
         )
 
-    # Strictly ONLY Object Storage has a product-link on the home page
     product_links = [a.get("href") for a in index.links if "product-link" in a.get("class", "")]
     require(
         product_links == ["object-storage/"],
@@ -170,7 +189,6 @@ if index:
     for other_repo in ("magrathea-git", "magrathea-pki", "magrathea-registry", "magrathea-cicd", "magrathea-identity"):
         require(other_repo not in lower, f"home page must not link to non-ObjectStorage product repo: {other_repo}")
 
-    # Promotional slogans and internal developer jargon removed
     for marketing_phrase in (
         "worlds, made to measure",
         "software made to measure",
@@ -180,51 +198,50 @@ if index:
     ):
         require(marketing_phrase not in lower, f"promotional copy must be removed: {marketing_phrase}")
 
-    for unannounced in UNANNOUNCED_REQUIREMENTS:
-        require(unannounced not in lower, f"home page must not announce requirement: {unannounced}")
-
-    for jargon in DEVELOPER_JARGON:
-        require(jargon not in lower, f"home page must stay user-facing (remove developer jargon: {jargon})")
-
     validate_links(index, ROOT)
 
 if obj_page:
+    validate_common_hygiene(obj_page, "object-storage hub")
     obj_lower = obj_page.text.lower()
-    require(sum(1 for tag, _ in obj_page.headings if tag == "h1") == 1, "object-storage page must contain one h1")
-    for section_id in ("quickstart", "requirements", "scenarios"):
+    for section_id in ("protocols", "namespace", "requirements", "quickstart"):
         require(section_id in obj_page.ids, f"object-storage page must expose #{section_id}")
 
-    # Strictly the 3 active adapters and the 4th marked ...incoming
-    for row_id in ("adapter-s3", "adapter-webdav", "adapter-samba", "adapter-timemachine"):
-        require(row_id in obj_page.ids, f"object-storage page missing requirement row #{row_id}")
+    for row_id in ("adapter-s3", "adapter-webdav", "adapter-samba", "adapter-timemachine", "adapter-sync"):
+        require(row_id in obj_page.ids, f"object-storage page missing protocol row #{row_id}")
     for token in (
         "s3 reactive api adapter",
         "webdav reactive api adapter",
         "samba vfs gateway adapter",
         "apple time machine adapter",
+        "sync control adapter",
         "...incoming",
     ):
-        require(token in obj_lower, f"object-storage page missing adapter requirement token: {token}")
+        require(token in obj_lower, f"object-storage page missing protocol adapter token: {token}")
 
-    require(
-        any(a.get("href") == "benchmarks/" for a in obj_page.links),
-        "object-storage page must link to dedicated benchmarks/ subpage",
-    )
-
-    for unannounced in UNANNOUNCED_REQUIREMENTS:
-        require(unannounced not in obj_lower, f"object-storage page must not announce requirement: {unannounced}")
-
-    for jargon in DEVELOPER_JARGON:
-        require(jargon not in obj_lower, f"object-storage page must stay user-facing (remove developer jargon: {jargon})")
+    for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "benchmarks/"):
+        require(
+            any(a.get("href") == target_href for a in obj_page.links),
+            f"object-storage hub must link to dedicated subpage: {target_href}",
+        )
 
     validate_links(obj_page, ROOT / "object-storage")
 
+for rel, doc in proto_docs.items():
+    if not doc:
+        continue
+    validate_common_hygiene(doc, rel)
+    require("scenarios" in doc.ids, f"{rel} must expose #scenarios")
+    slides = [attrs for tag, attrs in doc.attrs if "data-slide" in attrs]
+    step_items = [attrs for tag, attrs in doc.attrs if "data-step-item" in attrs]
+    require(len(slides) >= 4, f"{rel} must contain at least 4 visual preview slides")
+    require(
+        len(slides) == len(step_items),
+        f"{rel} must keep 1:1 parity between visual slides ({len(slides)}) and instruction steps ({len(step_items)})",
+    )
+    validate_links(doc, (ROOT / rel).parent)
+
 if bench_page:
-    bench_lower = bench_page.text.lower()
-    for landmark in ("header", "nav", "main", "footer"):
-        require(landmark in bench_page.tags, f"benchmarks page is missing <{landmark}>")
-    require(sum(1 for tag, _ in bench_page.headings if tag == "h1") == 1, "benchmarks page must contain one h1")
-    require(any("skip-link" in a.get("class", "") for a in bench_page.links), "benchmarks page needs a skip link")
+    validate_common_hygiene(bench_page, "benchmarks page")
     for section_id in ("methodology", "measurements", "reproduce"):
         require(section_id in bench_page.ids, f"benchmarks page must expose #{section_id}")
 
@@ -235,12 +252,6 @@ if bench_page:
     ):
         require(minio_doc_url in bench_page.text, f"benchmarks page missing MinIO source citation: {minio_doc_url}")
 
-    for unannounced in UNANNOUNCED_REQUIREMENTS:
-        require(unannounced not in bench_lower, f"benchmarks page must not announce requirement: {unannounced}")
-
-    for jargon in DEVELOPER_JARGON:
-        require(jargon not in bench_lower, f"benchmarks page must stay user-facing (remove developer jargon: {jargon})")
-
     validate_links(bench_page, ROOT / "object-storage/benchmarks")
 
 if not_found:
@@ -249,7 +260,7 @@ if not_found:
 css_path = ROOT / "assets/css/site.css"
 if css_path.is_file():
     css = css_path.read_text(encoding="utf-8")
-    for token in (":focus-visible", "prefers-reduced-motion", "forced-colors", ".product-grid", ".req-table"):
+    for token in (":focus-visible", "prefers-reduced-motion", "forced-colors", ".product-grid", ".protocol-grid", ".req-table"):
         require(token in css, f"CSS missing required functional/accessibility token: {token}")
     require("100svh" not in css, "full-screen 100svh marketing hero must not be present in CSS")
 

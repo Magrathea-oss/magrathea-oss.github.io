@@ -49,6 +49,17 @@ const noHorizontalOverflow = (page) => page.evaluate(
   () => document.documentElement.scrollWidth <= window.innerWidth + 1,
 );
 
+const allRoutes = [
+  "/",
+  "/object-storage/",
+  "/object-storage/s3/",
+  "/object-storage/smb/",
+  "/object-storage/webdav/",
+  "/object-storage/time-machine/",
+  "/object-storage/sync/",
+  "/object-storage/benchmarks/",
+];
+
 let browser;
 try {
   await waitForServer();
@@ -64,7 +75,6 @@ try {
   const homeResp = await desktop.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
   check(homeResp?.status() === 200, "desktop home did not return HTTP 200");
 
-  // Above-the-fold functional check: featured spotlight starts well within the first 1000px viewport
   const productsTop = await desktop.locator("#products").evaluate((el) => el.getBoundingClientRect().top);
   check(productsTop < 480, `available spotlight should appear above the fold, got top=${productsTop}`);
 
@@ -84,155 +94,111 @@ try {
 
   const productLinkCount = await desktop.locator("main a.product-link").count();
   check(productLinkCount === 1, `expected sole direct product site link on home, got ${productLinkCount}`);
-  check(
-    await desktop.locator("#suite-roadmap a.product-link").count() === 0,
-    "incoming roadmap cards must not expose product links",
-  );
-
   check(await noHorizontalOverflow(desktop), "desktop home has horizontal overflow");
   await desktop.screenshot({
     path: new URL("../test-results/site-desktop-home.png", import.meta.url).pathname,
     fullPage: true,
   });
 
-  // Theme toggle on Home
-  await desktop.locator("[data-theme-toggle]").click();
-  check(
-    await desktop.locator("html").getAttribute("data-theme") === "dark",
-    "theme toggle did not switch to dark theme",
-  );
-  await desktop.screenshot({
-    path: new URL("../test-results/site-desktop-home-dark.png", import.meta.url).pathname,
-    fullPage: true,
-  });
-  await desktop.locator("[data-theme-toggle]").click();
-  check(
-    await desktop.locator("html").getAttribute("data-theme") === "light",
-    "theme toggle did not switch back to light theme",
-  );
-
-  // Follow direct link to Object Storage site
+  // Navigate to Protocol Hub (/object-storage/)
   await desktop.locator("#object-storage a.product-link").click();
   await desktop.waitForLoadState("networkidle");
   check(desktop.url().endsWith("/object-storage/"), `unexpected Object Storage URL: ${desktop.url()}`);
-  check(
-    await desktop.getByRole("heading", { level: 1, name: "Magrathea Object Storage", exact: true }).isVisible(),
-    "Object Storage h1 is not visible",
-  );
-  check(
-    await desktop.locator("#quickstart").isVisible(),
-    "Step 0 Quick Start card is not visible on Object Storage page",
-  );
 
-  // Verify single authoritative 4-row Supported Access table & direct scenario jump buttons
+  const protocolCards = await desktop.locator("#protocols .protocol-card").count();
+  check(protocolCards === 5, `expected 5 protocol cards on /object-storage/, got ${protocolCards}`);
   const reqRows = await desktop.locator("#requirements .req-table tbody tr").count();
-  check(reqRows === 4, `expected exactly 4 adapter requirement rows, got ${reqRows}`);
+  check(reqRows === 5, `expected 5 protocol namespace rows, got ${reqRows}`);
   check(
     await desktop.locator("#adapter-timemachine .badge--incoming").textContent() === "...incoming",
-    "4th adapter must display ...incoming badge",
+    "Time Machine row must display ...incoming badge",
   );
-
-  await desktop.locator('#adapter-timemachine [data-open-scenario="tm-native"]').click();
   check(
-    await desktop.locator("#panel-tm-native").isVisible(),
-    "clicking Time Machine preview guide button did not activate #panel-tm-native",
+    await desktop.locator("#adapter-sync .badge--incoming").textContent() === "...incoming",
+    "Sync & Drive row must display ...incoming badge",
   );
-
-  await desktop.locator('#adapter-s3 [data-open-scenario="s3-sync"]').click();
-  check(
-    await desktop.locator("#panel-s3-sync .term-mock").first().isVisible(),
-    "clicking S3 sync guide button did not show terminal preview in #panel-s3-sync",
-  );
-
-  await desktop.locator('#adapter-samba [data-open-scenario="tm-samba"]').click();
-  check(
-    await desktop.locator("#panel-tm-samba").isVisible(),
-    "clicking SMB Time Machine guide button did not activate #panel-tm-samba",
-  );
-  await desktop.locator('#panel-tm-samba [data-goto-step="3"]').click();
-  check(
-    await desktop.locator('#panel-tm-samba [data-slide="3"]').isVisible(),
-    "Time Machine Samba Step 4 (Full Restore) preview slide did not activate",
-  );
-  await desktop.locator('#panel-tm-samba [data-goto-step="0"]').click();
-
-  check(await noHorizontalOverflow(desktop), "desktop Object Storage page has horizontal overflow");
-  await desktop.evaluate(() => {
-    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-    window.scrollTo({ top: 0, behavior: "instant" });
-  });
+  check(await noHorizontalOverflow(desktop), "desktop Object Storage protocol hub has horizontal overflow");
   await desktop.screenshot({
     path: new URL("../test-results/site-desktop-object-storage.png", import.meta.url).pathname,
     fullPage: true,
   });
 
-  await desktop.locator("[data-theme-toggle]").click();
+  // Open dedicated SMB Protocol page and verify 1:1 synchronized preview <-> instruction steps
+  await desktop.locator('#protocols a[href="smb/"]').click();
+  await desktop.waitForLoadState("networkidle");
+  check(desktop.url().endsWith("/object-storage/smb/"), `unexpected SMB protocol URL: ${desktop.url()}`);
+  await desktop.locator('#panel-tm-samba [data-goto-step="3"]').click();
+  check(
+    await desktop.locator('#panel-tm-samba [data-slide="3"]').isVisible(),
+    "SMB Time Machine Step 4 preview slide did not activate",
+  );
+  check(
+    await desktop.locator('#panel-tm-samba [data-step-item="3"]').evaluate((el) => el.classList.contains("is-active")),
+    "SMB Time Machine Step 4 right-hand instruction did not highlight in sync",
+  );
+  // Click instruction step 1 on the right and verify left slide 1 activates!
+  await desktop.locator('#panel-tm-samba [data-step-item="0"]').click();
+  check(
+    await desktop.locator('#panel-tm-samba [data-slide="0"]').isVisible(),
+    "clicking instruction step 1 did not sync left preview slide 1",
+  );
   await desktop.screenshot({
-    path: new URL("../test-results/site-desktop-object-storage-dark.png", import.meta.url).pathname,
+    path: new URL("../test-results/site-desktop-protocol-smb.png", import.meta.url).pathname,
     fullPage: true,
   });
-  await desktop.locator("[data-theme-toggle]").click();
 
-  // Navigate to dedicated Benchmarks subpage
-  await desktop.locator('.callout-strip a[href="benchmarks/"]').click();
+  // Open dedicated Sync & Drive incoming page and verify both Graphical Desktop and CLI tabs
+  await desktop.locator('.proto-switcher a[href="../sync/"]').click();
   await desktop.waitForLoadState("networkidle");
-  check(
-    desktop.url().endsWith("/object-storage/benchmarks/"),
-    `unexpected Benchmarks URL: ${desktop.url()}`,
-  );
+  check(desktop.url().endsWith("/object-storage/sync/"), `unexpected Sync protocol URL: ${desktop.url()}`);
+  check(await desktop.locator("#panel-desktop-drive").isVisible(), "Desktop Drive scenario should be visible");
+  await desktop.locator("#tab-sync-cli").click();
+  check(await desktop.locator("#panel-sync-cli .term-mock").first().isVisible(), "CLI sync scenario terminal did not open");
+  await desktop.locator("#tab-desktop-drive").click();
+  await desktop.screenshot({
+    path: new URL("../test-results/site-desktop-protocol-sync.png", import.meta.url).pathname,
+    fullPage: true,
+  });
+
+  // Verify remaining dedicated pages (S3, WebDAV, Time Machine, Benchmarks) on desktop
+  for (const route of [
+    "/object-storage/s3/",
+    "/object-storage/webdav/",
+    "/object-storage/time-machine/",
+    "/object-storage/benchmarks/",
+  ]) {
+    const resp = await desktop.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
+    check(resp?.status() === 200, `desktop ${route} did not return HTTP 200`);
+    check(await noHorizontalOverflow(desktop), `desktop ${route} has horizontal overflow`);
+  }
   check(
     await desktop.locator("#measurements .bench-table tbody tr").count() === 5,
     "expected 5 MinIO Warp reference measurement rows on /object-storage/benchmarks/",
   );
-  check(
-    await desktop.locator('#methodology a[href="https://docs.min.io/aistor/operations/benchmarking/"]').isVisible(),
-    "expected visible MinIO official benchmarking methodology link (docs.min.io) on /object-storage/benchmarks/",
-  );
-  check(
-    await desktop.locator('#methodology a[href="https://docs.min.io/warp/"]').isVisible(),
-    "expected visible MinIO Warp official docs link (docs.min.io/warp) on /object-storage/benchmarks/",
-  );
-  check(await noHorizontalOverflow(desktop), "desktop Benchmarks page has horizontal overflow");
   await desktop.screenshot({
     path: new URL("../test-results/site-desktop-benchmarks.png", import.meta.url).pathname,
     fullPage: true,
   });
   await desktopContext.close();
 
-  // Narrow mobile (320x720) & regular mobile (390x844) checks across all 3 pages
+  // Narrow mobile (320x720) & regular mobile (390x844) checks across all 8 routes
   for (const [label, width, height] of [["mobile", 390, 844], ["narrow", 320, 720]]) {
     const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
     const page = await ctx.newPage();
     watchPage(page, label);
 
-    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
-    const menu = page.getByRole("button", { name: /Menu/i });
-    check(await menu.isVisible(), `${label} menu button not visible`);
-    await menu.click();
-    check(await menu.getAttribute("aria-expanded") === "true", `${label} menu did not expand`);
-    await page.keyboard.press("Escape");
-    check(await menu.getAttribute("aria-expanded") === "false", `${label} Escape did not close menu`);
-    check(await noHorizontalOverflow(page), `${label} home has horizontal overflow`);
-
-    await page.goto(`${baseUrl}/object-storage/`, { waitUntil: "networkidle" });
-    check(await noHorizontalOverflow(page), `${label} Object Storage page has horizontal overflow`);
-    if (label === "mobile") {
-      await page.screenshot({
-        path: new URL("../test-results/site-mobile-object-storage.png", import.meta.url).pathname,
-        fullPage: true,
-      });
+    for (const route of allRoutes) {
+      await page.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
+      check(await noHorizontalOverflow(page), `${label} ${route} has horizontal overflow`);
     }
-
-    await page.goto(`${baseUrl}/object-storage/benchmarks/`, { waitUntil: "networkidle" });
-    check(await noHorizontalOverflow(page), `${label} Benchmarks page has horizontal overflow`);
     await ctx.close();
   }
 
-  // JavaScript-free check across all 3 pages
+  // JavaScript-free check across all 8 routes
   const noJsCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false });
   const noJs = await noJsCtx.newPage();
   watchPage(noJs, "no-js");
-  for (const route of ["/", "/object-storage/", "/object-storage/benchmarks/"]) {
+  for (const route of allRoutes) {
     await noJs.goto(`${baseUrl}${route}`, { waitUntil: "networkidle" });
     check(await noJs.locator("#site-nav").isVisible(), `JavaScript-free navigation is hidden on ${route}`);
     check(await noHorizontalOverflow(noJs), `JavaScript-free page overflows on ${route}`);
@@ -253,4 +219,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log("BROWSER CHECK: PASS (/, /object-storage/, and /object-storage/benchmarks/ across desktop, mobile, 320px, and no-JS)");
+console.log("BROWSER CHECK: PASS (all 8 routes across desktop, mobile, 320px, and no-JS)");

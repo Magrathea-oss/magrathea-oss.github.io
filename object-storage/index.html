@@ -5,27 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Magrathea Object Storage: quick start, supported connection methods, and step-by-step animated guides for Time Machine backup & restore, SMB shares, WebDAV drives, and S3 sync."
+      content="Magrathea Object Storage protocols: native S3, SMB/Samba VFS, and WebDAV over a single unified S3 storage engine, with Apple Time Machine and Dropbox-style Sync &amp; Drive incoming."
     />
     <meta name="theme-color" content="#f5f8f7" />
     <meta name="color-scheme" content="light dark" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Magrathea OSS" />
-    <meta property="og:title" content="Magrathea Object Storage — Guides & Supported Access" />
+    <meta property="og:title" content="Magrathea Object Storage — Native Protocols &amp; Architecture" />
     <meta
       property="og:description"
-      content="One shared storage space for Mac Time Machine backups, Windows/macOS/Linux SMB folders, WebDAV remote drives, and S3 backup apps."
+      content="One S3 storage engine spoken natively through S3, SMB, WebDAV, Time Machine, and continuous Sync &amp; Drive—each with dedicated practical scenarios."
     />
     <meta property="og:url" content="https://magrathea-oss.github.io/object-storage/" />
     <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
     <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/" />
     <link rel="icon" href="../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../assets/css/site.css?v=20261227h" />
-    <script src="../assets/js/site.js?v=20261227h" defer></script>
-    <title>Magrathea Object Storage — Guides &amp; Supported Access</title>
+    <link rel="stylesheet" href="../assets/css/site.css?v=20261229a" />
+    <script src="../assets/js/site.js?v=20261229a" defer></script>
+    <title>Magrathea Object Storage — Native Protocols</title>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to quick start, access methods &amp; scenarios</a>
+    <a class="skip-link" href="#main-content">Skip to protocols &amp; quick start</a>
 
     <div class="ambient-backdrop" aria-hidden="true">
       <div class="ambient-glow ambient-glow--primary"></div>
@@ -46,10 +46,10 @@
 
         <div class="header-controls">
           <nav id="site-nav" class="site-nav" aria-label="Object Storage navigation">
-            <a href="../">← All Products</a>
+            <a href="../">← Suite</a>
+            <a href="#protocols" aria-current="true">Protocols</a>
+            <a href="#namespace">1:1 Namespace</a>
             <a href="#quickstart">Quick Start</a>
-            <a href="#requirements">Supported Access</a>
-            <a href="#scenarios" aria-current="true">Scenarios</a>
             <a href="benchmarks/">Benchmarks</a>
             <a
               class="nav-pill"
@@ -91,124 +91,228 @@
     </header>
 
     <main id="main-content">
-      <section class="hero-strip" aria-labelledby="product-title">
-        <div class="shell">
+      <section class="hero-strip hero-strip--compact" aria-labelledby="product-title">
+        <div class="shell hero-intro">
           <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="../">Magrathea Suite</a>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Object Storage</span>
           </nav>
 
-          <div class="hero-grid hero-grid--quickstart">
-            <div class="hero-copy">
-              <p class="pill-eyebrow">
-                <span class="pulse-dot" aria-hidden="true"></span>
-                One shared folder space · Every device
-              </p>
-              <h1 id="product-title">Magrathea Object Storage</h1>
-              <p class="lead">
-                Back up and restore your Mac with Time Machine, open shared network folders on
-                Windows, macOS, and Linux, mount remote WebDAV drives, or sync from S3 backup
-                apps—all reading and writing the exact same files without duplicating data.
-              </p>
-            </div>
+          <p class="pill-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            Single S3 Core · Native Multi-Protocol Ingress
+          </p>
+          <h1 id="product-title">Magrathea Object Storage</h1>
+          <p class="lead">
+            Every protocol below connects directly to the same internal S3 application core. Small
+            objects (<code>&lt;= 64 KiB</code>) are packed inline in a single write, while large streams
+            uploaded over non-multipart protocols (<strong>SMB</strong> and <strong>WebDAV</strong>)
+            switch automatically to server-side multipart storage without buffering files in RAM.
+          </p>
+        </div>
+      </section>
 
-            <aside id="quickstart" class="quickstart-card" aria-labelledby="quickstart-title">
-              <div class="quickstart-head">
-                <span class="step-kicker">Step 0 · Start your server</span>
-                <h2 id="quickstart-title">Run locally on your network</h2>
+      <section id="protocols" class="section" aria-labelledby="protocols-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="protocols-title">Protocols &amp; dedicated scenario guides</h2>
+            <p class="section-note">
+              Three active protocols and two incoming protocol extensions. Select any protocol to
+              open its dedicated page with interactive walkthroughs and step-by-step commands.
+            </p>
+          </div>
+
+          <div class="protocol-grid">
+            <article class="protocol-card">
+              <div class="protocol-card-top">
+                <div>
+                  <span class="proto-code">HTTP / HTTPS · :8080</span>
+                  <h3>S3 Protocol</h3>
+                </div>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
               </div>
-              <p class="quickstart-note">
-                Start Magrathea Object Storage pointing at a local data folder on your home server,
-                NAS, or Linux machine (<code>your-server</code> in the guides below):
+              <p class="protocol-summary">
+                Native AWS SigV4 REST/XML protocol with single-PUT inline packing, zero-copy
+                multipart assembly up to 5 TiB, byte-range streaming, object versioning, and
+                conditional <code>If-Match</code> / <code>If-None-Match</code> writes.
               </p>
-              <div class="cmd-line">
-                <code>docker run -d --name magrathea-storage -p 8080:8080 -p 445:445 -v ./magrathea-data:/data ghcr.io/magrathea-oss/magrathea-objectstorage:latest</code>
-                <button
-                  type="button"
-                  class="copy-btn"
-                  data-copy="docker run -d --name magrathea-storage -p 8080:8080 -p 445:445 -v ./magrathea-data:/data ghcr.io/magrathea-oss/magrathea-objectstorage:latest"
-                >
-                  Copy
-                </button>
+              <dl class="proto-meta">
+                <div><dt>Adapter</dt><dd>S3 Reactive API Adapter</dd></div>
+                <div><dt>Scenarios</dt><dd>Rclone folder sync &amp; restore · Restic snapshot repo</dd></div>
+              </dl>
+              <a class="product-link" href="s3/">
+                <span>Open S3 Scenarios</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </article>
+
+            <article class="protocol-card">
+              <div class="protocol-card-top">
+                <div>
+                  <span class="proto-code">TCP · :445 (smbd + VFS)</span>
+                  <h3>SMB / CIFS Protocol</h3>
+                </div>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
               </div>
-              <div class="quickstart-endpoints">
-                <span><strong>S3:</strong> <code>:8080</code></span>
-                <span><strong>WebDAV:</strong> <code>:8080/webdav/</code></span>
-                <span><strong>SMB:</strong> <code>smb://your-server/</code></span>
+              <p class="protocol-summary">
+                Exposes S3 buckets as standard SMB2/SMB3 shares through a Samba VFS module bridged
+                to Magrathea. Supports POSIX directory operations, macOS Time Machine
+                <code>.sparsebundle</code> bands, and automatic server-side multipart for large files.
+              </p>
+              <dl class="proto-meta">
+                <div><dt>Adapter</dt><dd>Samba VFS Gateway Adapter</dd></div>
+                <div><dt>Scenarios</dt><dd>macOS Time Machine over SMB · Windows/Mac/Linux shares</dd></div>
+              </dl>
+              <a class="product-link" href="smb/">
+                <span>Open SMB Scenarios</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </article>
+
+            <article class="protocol-card">
+              <div class="protocol-card-top">
+                <div>
+                  <span class="proto-code">HTTP / HTTPS · :8080/webdav/</span>
+                  <h3>WebDAV Protocol (RFC 4918)</h3>
+                </div>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
               </div>
-            </aside>
+              <p class="protocol-summary">
+                Mountable HTTP/HTTPS drive protocol built into the main server port—no extra daemon
+                required. Provides cursor-paginated <code>PROPFIND</code>, exclusive write locks
+                (<code>LOCK</code>/<code>UNLOCK</code>), zero-copy <code>MOVE</code>, and auto-multipart.
+              </p>
+              <dl class="proto-meta">
+                <div><dt>Adapter</dt><dd>WebDAV Reactive API Adapter</dd></div>
+                <div><dt>Scenarios</dt><dd>Finder / Linux / Explorer mount, file lock &amp; server rename</dd></div>
+              </dl>
+              <a class="product-link" href="webdav/">
+                <span>Open WebDAV Scenarios</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </article>
+
+            <article class="protocol-card protocol-card--incoming">
+              <div class="protocol-card-top">
+                <div>
+                  <span class="proto-code">LAN mDNS + Sparsebundle</span>
+                  <h3>Apple Time Machine Protocol</h3>
+                </div>
+                <span class="badge badge--incoming">...incoming</span>
+              </div>
+              <p class="protocol-summary">
+                Eliminates the external Samba C daemon requirement for Mac backups: advertises the
+                backup target automatically on your LAN so macOS discovers it in System Settings,
+                storing the exact same <code>.sparsebundle</code> layout on S3.
+              </p>
+              <dl class="proto-meta">
+                <div><dt>Adapter</dt><dd>Apple Time Machine Adapter</dd></div>
+                <div><dt>Scenarios</dt><dd>Zero-setup Mac auto-discovery &amp; Migration Assistant restore</dd></div>
+              </dl>
+              <a class="product-link product-link--incoming" href="time-machine/">
+                <span>Preview Time Machine Scenarios</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </article>
+
+            <article class="protocol-card protocol-card--incoming">
+              <div class="protocol-card-top">
+                <div>
+                  <span class="proto-code">S3 Data Plane + HTTP/2 Sync Stream</span>
+                  <h3>Sync &amp; Drive Protocol + Client</h3>
+                </div>
+                <span class="badge badge--incoming">...incoming</span>
+              </div>
+              <p class="protocol-summary">
+                Combines the S3 data plane (inline/multipart transfers, <code>Range GET</code>
+                on-demand hydration, <code>If-Match</code> conflict detection, S3 Versioning rewind)
+                with a push delta-cursor stream for the <strong>Magrathea Drive</strong> desktop app &amp; CLI.
+              </p>
+              <dl class="proto-meta">
+                <div><dt>Adapter &amp; Client</dt><dd>Sync Control Adapter + Graphical Desktop &amp; CLI</dd></div>
+                <div><dt>Scenarios</dt><dd>Dropbox-style offline/on-demand folder sync &amp; version rewind</dd></div>
+              </dl>
+              <a class="product-link product-link--incoming" href="sync/">
+                <span>Preview Sync &amp; Drive Scenarios</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </article>
           </div>
         </div>
       </section>
 
-      <section id="requirements" class="section" aria-labelledby="requirements-title">
+      <section id="namespace" class="section section--panel" aria-labelledby="namespace-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="requirements-title">Supported access methods</h2>
+            <h2 id="namespace-title">How one bucket maps 1:1 across every protocol</h2>
             <p class="section-note">
-              Three active connection methods and one incoming Mac backup connector, all opening the
-              exact same folders. Select any row to jump directly to its step-by-step guide.
+              There is no background synchronization job between protocols. Creating a bucket named
+              <code>workspace</code> makes the exact same objects immediately addressable everywhere:
             </p>
           </div>
 
-          <div class="table-wrap">
-            <table class="req-table req-table--interactive">
+          <div id="requirements" class="table-wrap">
+            <table class="req-table">
               <thead>
                 <tr>
-                  <th scope="col">Connection Method</th>
-                  <th scope="col">Devices &amp; Apps</th>
+                  <th scope="col">Protocol &amp; Adapter</th>
+                  <th scope="col">Address for the Same File (<code>docs/report.pdf</code>)</th>
+                  <th scope="col">Large-File &amp; Concurrency Behavior</th>
                   <th scope="col">Status</th>
-                  <th scope="col">Practical Guide</th>
+                  <th scope="col">Scenarios</th>
                 </tr>
               </thead>
               <tbody>
+                <tr id="adapter-s3">
+                  <td>
+                    <strong>S3 Protocol</strong>
+                    <span class="req-sub">S3 Reactive API Adapter</span>
+                  </td>
+                  <td><code>s3://workspace/docs/report.pdf</code></td>
+                  <td>Client single PUT (inline <code>&lt;= 64 KiB</code>) or zero-copy Multipart up to 5 TiB; <code>If-Match</code> ETag</td>
+                  <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
+                  <td><a class="table-action-btn" href="s3/">S3 scenarios →</a></td>
+                </tr>
                 <tr id="adapter-samba">
                   <td>
-                    <strong>SMB Local Network Share</strong>
+                    <strong>SMB / CIFS Protocol</strong>
                     <span class="req-sub">Samba VFS Gateway Adapter</span>
                   </td>
-                  <td>Windows Explorer, macOS Finder (incl. Time Machine over SMB), Linux network folders</td>
+                  <td><code>smb://your-server/workspace/docs/report.pdf</code></td>
+                  <td>Transparent server-side switch to S3 Multipart above 64 MiB; zero-copy rename</td>
                   <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
-                  <td>
-                    <div class="row-actions">
-                      <button type="button" class="table-action-btn" data-open-scenario="tm-samba">Time Machine guide ↓</button>
-                      <button type="button" class="table-action-btn table-action-btn--ghost" data-open-scenario="smb-folder">Shared folder ↓</button>
-                    </div>
-                  </td>
-                </tr>
-                <tr id="adapter-timemachine" class="row--incoming">
-                  <td>
-                    <strong>Mac Automatic Backup</strong>
-                    <span class="req-sub">Apple Time Machine Adapter</span>
-                  </td>
-                  <td>macOS System Settings → Time Machine &amp; Migration Assistant (auto-discovered on LAN)</td>
-                  <td><span class="badge badge--incoming">...incoming</span></td>
-                  <td>
-                    <button type="button" class="table-action-btn" data-open-scenario="tm-native">Preview guide ↓</button>
-                  </td>
+                  <td><a class="table-action-btn" href="smb/">SMB scenarios →</a></td>
                 </tr>
                 <tr id="adapter-webdav">
                   <td>
-                    <strong>WebDAV Remote Drive</strong>
+                    <strong>WebDAV Protocol</strong>
                     <span class="req-sub">WebDAV Reactive API Adapter</span>
                   </td>
-                  <td>macOS Finder, Windows Explorer, Linux &amp; mobile document apps over HTTP/HTTPS</td>
+                  <td><code>http://your-server:8080/webdav/workspace/docs/report.pdf</code></td>
+                  <td>Transparent server-side switch to S3 Multipart above 64 MiB; RFC 4918 <code>LOCK</code> &amp; <code>MOVE</code></td>
                   <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
-                  <td>
-                    <button type="button" class="table-action-btn" data-open-scenario="webdav-drive">Remote drive guide ↓</button>
-                  </td>
+                  <td><a class="table-action-btn" href="webdav/">WebDAV scenarios →</a></td>
                 </tr>
-                <tr id="adapter-s3">
+                <tr id="adapter-timemachine" class="row--incoming">
                   <td>
-                    <strong>S3 Compatible Apps</strong>
-                    <span class="req-sub">S3 Reactive API Adapter</span>
+                    <strong>Apple Time Machine</strong>
+                    <span class="req-sub">Apple Time Machine Adapter</span>
                   </td>
-                  <td>Rclone, Cyberduck, Restic, backup tools, and S3 media/archive clients</td>
-                  <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
+                  <td><code>tm-backups/MacBookPro.sparsebundle/bands/*</code></td>
+                  <td>8 MiB sparsebundle bands stored as S3 objects; LAN auto-discovery without Samba</td>
+                  <td><span class="badge badge--incoming">...incoming</span></td>
+                  <td><a class="table-action-btn" href="time-machine/">Time Machine →</a></td>
+                </tr>
+                <tr id="adapter-sync" class="row--incoming">
                   <td>
-                    <button type="button" class="table-action-btn" data-open-scenario="s3-sync">Sync &amp; restore guide ↓</button>
+                    <strong>Sync &amp; Drive</strong>
+                    <span class="req-sub">Sync Control Adapter · Desktop GUI &amp; CLI</span>
                   </td>
+                  <td><code>~/Magrathea/workspace/docs/report.pdf</code></td>
+                  <td>S3 Data Plane + real-time push cursor (<code>&lt; 1 s</code> cross-protocol events) &amp; Files On-Demand</td>
+                  <td><span class="badge badge--incoming">...incoming</span></td>
+                  <td><a class="table-action-btn" href="sync/">Sync &amp; Drive →</a></td>
                 </tr>
               </tbody>
             </table>
@@ -216,697 +320,74 @@
         </div>
       </section>
 
-      <section id="scenarios" class="section section--panel" aria-labelledby="scenarios-title">
+      <section id="quickstart" class="section" aria-labelledby="quickstart-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="scenarios-title">Step-by-step scenarios — visual walkthrough &amp; instructions</h2>
+            <h2 id="quickstart-title">Quick Start — standalone LAN server, credentials &amp; first bucket</h2>
             <p class="section-note">
-              Pick a scenario below, click through steps <strong>1–4</strong> (or press
-              <strong>Play</strong>) to preview what happens on screen, and copy the commands on the
-              right to run both backup and restore.
+              In standalone LAN mode (<code>developer</code> profile), Magrathea runs with zero
+              external dependencies, accepts explicit initial root credentials, and serves both
+              <strong>S3</strong> and <strong>WebDAV</strong> on port <code>:8080</code>. Adding
+              <strong>SMB (<code>:445</code>)</strong> pairs the server with the Samba VFS gateway
+              container via Docker Compose.
             </p>
           </div>
 
-          <div class="scenario-tabs" role="tablist" aria-label="Everyday user scenarios" data-scenario-tabs>
-            <button
-              type="button"
-              role="tab"
-              id="tab-tm-samba"
-              class="scenario-tab is-selected"
-              aria-selected="true"
-              aria-controls="panel-tm-samba"
-              data-scenario-tab="tm-samba"
-            >
-              <span class="scenario-tab-num">01</span>
-              <span class="scenario-tab-label">
-                <strong>Time Machine Backup &amp; Restore</strong>
-                <small>Via SMB / Samba · Active</small>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              id="tab-tm-native"
-              class="scenario-tab"
-              aria-selected="false"
-              aria-controls="panel-tm-native"
-              data-scenario-tab="tm-native"
-            >
-              <span class="scenario-tab-num">02</span>
-              <span class="scenario-tab-label">
-                <strong>Time Machine Backup &amp; Restore</strong>
-                <small>Dedicated Adapter · ...incoming</small>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              id="tab-smb-folder"
-              class="scenario-tab"
-              aria-selected="false"
-              aria-controls="panel-smb-folder"
-              data-scenario-tab="smb-folder"
-            >
-              <span class="scenario-tab-num">03</span>
-              <span class="scenario-tab-label">
-                <strong>Shared Network Folder</strong>
-                <small>Windows, Mac &amp; Linux · Active</small>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              id="tab-webdav-drive"
-              class="scenario-tab"
-              aria-selected="false"
-              aria-controls="panel-webdav-drive"
-              data-scenario-tab="webdav-drive"
-            >
-              <span class="scenario-tab-num">04</span>
-              <span class="scenario-tab-label">
-                <strong>Mount as Remote Drive</strong>
-                <small>WebDAV Finder / Explorer · Active</small>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              id="tab-s3-sync"
-              class="scenario-tab"
-              aria-selected="false"
-              aria-controls="panel-s3-sync"
-              data-scenario-tab="s3-sync"
-            >
-              <span class="scenario-tab-num">05</span>
-              <span class="scenario-tab-label">
-                <strong>Folder Sync &amp; Full Restore</strong>
-                <small>Rclone &amp; S3 Apps · Active</small>
-              </span>
-            </button>
-          </div>
-
-          <div class="scenario-panels">
-            <!-- SCENARIO 01: Time Machine Backup & Restore via SMB / Samba -->
-            <div
-              id="panel-tm-samba"
-              role="tabpanel"
-              aria-labelledby="tab-tm-samba"
-              class="scenario-panel"
-              data-scenario-panel="tm-samba"
-            >
-              <div class="anim-stage-card" data-anim-player>
-                <div class="anim-window-bar">
-                  <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                  <span class="anim-window-title">macOS Finder &amp; Time Machine — SMB Share</span>
-                  <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
-                </div>
-
-                <div class="anim-canvas" data-anim-step="0">
-                  <div class="preview-viewport" aria-live="polite">
-                    <div class="anim-slide is-active" data-slide="0">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Finder · Connect to Server (⌘K)</span>
-                          <span class="ui-pill">Step 1 / 4</span>
-                        </div>
-                        <div class="ui-field">
-                          <span class="ui-field-label">Server Address</span>
-                          <code>smb://your-server/tm-backups</code>
-                        </div>
-                        <div class="ui-status-row">
-                          <span class="ui-dot ui-dot--live"></span>
-                          <span>Mounted at <code>/Volumes/tm-backups</code> · Ready for Time Machine</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="1">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Time Machine · Backing Up</span>
-                          <span class="ui-pill">Step 2 / 4</span>
-                        </div>
-                        <div class="ui-kv-list">
-                          <div class="ui-kv"><span>Bundle</span><code>MacBookPro.sparsebundle</code></div>
-                          <div class="ui-kv"><span>Active write</span><code>bands/0 .. bands/4 (8 MiB slices)</code></div>
-                        </div>
-                        <div class="sim-progress sim-progress--animated"><span style="width: 68%"></span></div>
-                        <p class="ui-caption">Initial backup creates sparsebundle bands and plist metadata directly in shared storage.</p>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="2">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Time Machine · Hourly Snapshots</span>
-                          <span class="ui-pill">Step 3 / 4</span>
-                        </div>
-                        <div class="ui-snapshot-list">
-                          <div class="ui-snapshot"><span>Today, 09:00</span><small>Baseline completed</small></div>
-                          <div class="ui-snapshot"><span>Today, 10:00</span><small>Updated changed bands only</small></div>
-                          <div class="ui-snapshot is-current"><span>Today, 11:00 (Latest)</span><small>Unused bands compacted</small></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="3">
-                      <div class="ui-mock ui-mock--restore">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Time Machine / Migration Assistant · Restore</span>
-                          <span class="ui-pill ui-pill--ok">Step 4 / 4 · Restore ✓</span>
-                        </div>
-                        <div class="ui-restore-banner">
-                          <code>tm-backups/MacBookPro.sparsebundle</code>
-                          <span class="ui-arrow">→</span>
-                          <strong>Your Mac</strong>
-                        </div>
-                        <div class="sim-progress sim-progress--ok"><span style="width: 100%"></span></div>
-                        <p class="ui-caption">Pick any snapshot date to restore individual files, or recover the entire Mac bit-for-bit.</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="anim-stepper" role="group" aria-label="Walkthrough steps">
-                    <button type="button" class="step-dot is-active" data-goto-step="0">1. Mount SMB</button>
-                    <button type="button" class="step-dot" data-goto-step="1">2. Initial Backup</button>
-                    <button type="button" class="step-dot" data-goto-step="2">3. Hourly Update</button>
-                    <button type="button" class="step-dot" data-goto-step="3">4. Full Restore</button>
-                  </div>
-                </div>
+          <div class="quickstart-split">
+            <div class="quickstart-card">
+              <div class="quickstart-head">
+                <span class="step-kicker">Option A · Single Container (S3 + WebDAV on :8080)</span>
+                <h3>1. Start server with explicit LAN credentials</h3>
               </div>
-
-              <div class="howto-card">
-                <div class="howto-header">
-                  <span class="badge badge--active"><i aria-hidden="true"></i> Active · Samba VFS Gateway Adapter</span>
-                  <h3>Run Time Machine Backup &amp; Restore via SMB</h3>
-                </div>
-
-                <div class="howto-block">
-                  <h4>A. Configure &amp; run backup on your Mac</h4>
-                  <ol class="howto-steps">
-                    <li>
-                      In macOS Finder press <kbd>⌘</kbd>+<kbd>K</kbd> and connect to your SMB backup folder:
-                      <div class="cmd-line">
-                        <code>smb://your-server/tm-backups</code>
-                        <button type="button" class="copy-btn" data-copy="smb://your-server/tm-backups">Copy</button>
-                      </div>
-                    </li>
-                    <li>
-                      Set the mounted volume as your Time Machine destination and start automatic backups:
-                      <div class="cmd-line">
-                        <code>sudo tmutil setdestination /Volumes/tm-backups &amp;&amp; tmutil startbackup --auto</code>
-                        <button type="button" class="copy-btn" data-copy="sudo tmutil setdestination /Volumes/tm-backups && tmutil startbackup --auto">Copy</button>
-                      </div>
-                    </li>
-                  </ol>
-                </div>
-
-                <div class="howto-block">
-                  <h4>B. Restore single files or an entire Mac</h4>
-                  <ol class="howto-steps">
-                    <li><strong>Single file or folder:</strong> click the Time Machine icon in the macOS menu bar → <em>Browse Time Machine Backups</em>, select a snapshot time, and click <strong>Restore</strong>.</li>
-                    <li><strong>Full Mac recovery:</strong> open <em>Migration Assistant</em> (or macOS Recovery) → <em>From a Time Machine backup</em> → connect to <code>smb://your-server/tm-backups</code> and select <code>MacBookPro.sparsebundle</code>.</li>
-                  </ol>
-                </div>
+              <p class="quickstart-note">
+                Sets your initial Access Key / Username (<code>admin</code>) and Secret Key /
+                Password (<code>change-me-local</code>) and persists data under <code>./magrathea-data</code>:
+              </p>
+              <div class="cmd-line">
+                <code>docker run -d --name magrathea-storage -p 8080:8080 -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e WEBDAV_API_ENABLED=true -e MAGRATHEA_ROOT_ACCESS_KEY=admin -e MAGRATHEA_ROOT_SECRET_KEY=change-me-local -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest</code>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy="docker run -d --name magrathea-storage -p 8080:8080 -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e WEBDAV_API_ENABLED=true -e MAGRATHEA_ROOT_ACCESS_KEY=admin -e MAGRATHEA_ROOT_SECRET_KEY=change-me-local -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest"
+                >
+                  Copy
+                </button>
               </div>
             </div>
 
-            <!-- SCENARIO 02: Time Machine Backup & Restore via Dedicated Adapter (...incoming) -->
-            <div
-              id="panel-tm-native"
-              role="tabpanel"
-              aria-labelledby="tab-tm-native"
-              class="scenario-panel"
-              data-scenario-panel="tm-native"
-              hidden
-            >
-              <div class="anim-stage-card" data-anim-player>
-                <div class="anim-window-bar">
-                  <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                  <span class="anim-window-title">macOS System Settings → Time Machine (...incoming)</span>
-                  <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
-                </div>
-
-                <div class="anim-canvas" data-anim-step="0">
-                  <div class="preview-viewport" aria-live="polite">
-                    <div class="anim-slide is-active" data-slide="0">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">System Settings · Add Backup Disk</span>
-                          <span class="ui-pill">Step 1 / 4</span>
-                        </div>
-                        <div class="ui-snapshot-list">
-                          <div class="ui-snapshot is-current">
-                            <span>Magrathea Time Machine Disk</span>
-                            <small>Auto-discovered on local Wi-Fi / LAN</small>
-                          </div>
-                        </div>
-                        <p class="ui-caption">Appears automatically in macOS System Settings without typing server URLs or terminal commands.</p>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="1">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Wireless Hourly Backup</span>
-                          <span class="ui-pill">Step 2 / 4</span>
-                        </div>
-                        <div class="ui-kv-list">
-                          <div class="ui-kv"><span>Bundle</span><code>iMacStudio.sparsebundle</code></div>
-                          <div class="ui-kv"><span>Schedule</span><code>Automatic hourly snapshots</code></div>
-                        </div>
-                        <div class="sim-progress sim-progress--animated"><span style="width: 74%"></span></div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="2">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Shared Storage Verification</span>
-                          <span class="ui-pill">Step 3 / 4</span>
-                        </div>
-                        <div class="ui-kv-list">
-                          <div class="ui-kv"><span>Bucket</span><code>tm-apple-native/iMacStudio.sparsebundle/</code></div>
-                          <div class="ui-kv"><span>Off-site sync</span><code>Readable directly by S3 backup tools</code></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="3">
-                      <div class="ui-mock ui-mock--restore">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">macOS Migration Assistant · Full Restore</span>
-                          <span class="ui-pill ui-pill--ok">Step 4 / 4 · Restore ✓</span>
-                        </div>
-                        <div class="ui-restore-banner">
-                          <code>Magrathea Time Machine Disk</code>
-                          <span class="ui-arrow">→</span>
-                          <strong>New or Reset Mac</strong>
-                        </div>
-                        <div class="sim-progress sim-progress--ok"><span style="width: 100%"></span></div>
-                        <p class="ui-caption">Select the discovered network backup disk in Migration Assistant to restore accounts, apps, and files.</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="anim-stepper" role="group" aria-label="Walkthrough steps">
-                    <button type="button" class="step-dot is-active" data-goto-step="0">1. Auto-Discover</button>
-                    <button type="button" class="step-dot" data-goto-step="1">2. Back Up</button>
-                    <button type="button" class="step-dot" data-goto-step="2">3. Verify</button>
-                    <button type="button" class="step-dot" data-goto-step="3">4. Restore</button>
-                  </div>
-                </div>
+            <div class="quickstart-card">
+              <div class="quickstart-head">
+                <span class="step-kicker">Option B · Full Multi-Protocol Stack (+ SMB :445)</span>
+                <h3>2. Create your first shared bucket (<code>workspace</code>)</h3>
               </div>
-
-              <div class="howto-card">
-                <div class="howto-header">
-                  <span class="badge badge--incoming">...incoming · Apple Time Machine Adapter</span>
-                  <h3>Zero-Setup Mac Time Machine Backup &amp; Restore</h3>
-                </div>
-
-                <div class="howto-block">
-                  <h4>A. Select disk in macOS System Settings</h4>
-                  <ol class="howto-steps">
-                    <li>Open <strong>System Settings → General → Time Machine</strong> on your Mac.</li>
-                    <li>Click <strong>Add Backup Disk…</strong>, pick your <strong>Magrathea Time Machine</strong> share from the local network list, and sign in.</li>
-                  </ol>
-                </div>
-
-                <div class="howto-block">
-                  <h4>B. Restore files or migrate to a new Mac</h4>
-                  <ol class="howto-steps">
-                    <li><strong>Browse &amp; restore files:</strong> open <strong>Time Machine</strong> from Applications, scroll to any snapshot timestamp, and click <strong>Restore</strong>.</li>
-                    <li><strong>Full system restore:</strong> launch <strong>Migration Assistant</strong> on a fresh Mac, choose <em>From a Time Machine backup</em>, and select the discovered Magrathea disk.</li>
-                  </ol>
-                </div>
+              <p class="quickstart-note">
+                For SMB shares on port <code>:445</code>, run the repository Compose stack (which pairs
+                <code>magrathea-storage</code> with the <code>samba-vfs</code> daemon), then create the
+                <code>workspace</code> bucket once so every protocol can mount it:
+              </p>
+              <div class="cmd-line">
+                <code>rclone mkdir magrathea:workspace</code>
+                <button type="button" class="copy-btn" data-copy="rclone mkdir magrathea:workspace">Copy</button>
               </div>
-            </div>
-
-            <!-- SCENARIO 03: Shared Network Folder (SMB) -->
-            <div
-              id="panel-smb-folder"
-              role="tabpanel"
-              aria-labelledby="tab-smb-folder"
-              class="scenario-panel"
-              data-scenario-panel="smb-folder"
-              hidden
-            >
-              <div class="anim-stage-card" data-anim-player>
-                <div class="anim-window-bar">
-                  <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                  <span class="anim-window-title">Network Folder — Windows Explorer &amp; macOS Finder</span>
-                  <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
-                </div>
-
-                <div class="anim-canvas" data-anim-step="0">
-                  <div class="preview-viewport" aria-live="polite">
-                    <div class="anim-slide is-active" data-slide="0">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Map Network Drive</span>
-                          <span class="ui-pill">Step 1 / 4</span>
-                        </div>
-                        <div class="ui-field">
-                          <span class="ui-field-label">Windows / macOS / Linux Path</span>
-                          <code>\\your-server\my-files  ·  smb://your-server/my-files</code>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="1">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">my-files — Copying Folder</span>
-                          <span class="ui-pill">Step 2 / 4</span>
-                        </div>
-                        <div class="ui-snapshot-list">
-                          <div class="ui-snapshot"><span>Documents/</span><small>Folder</small></div>
-                          <div class="ui-snapshot"><span>Family-Photos/</span><small>Folder</small></div>
-                          <div class="ui-snapshot is-current"><span>Studio-Archive.zip</span><small>Uploading…</small></div>
-                        </div>
-                        <div class="sim-progress sim-progress--animated"><span style="width: 62%"></span></div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="2">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Unified Folder Visibility</span>
-                          <span class="ui-pill">Step 3 / 4</span>
-                        </div>
-                        <div class="ui-kv-list">
-                          <div class="ui-kv"><span>SMB Share</span><code>smb://your-server/my-files/Studio-Archive.zip</code></div>
-                          <div class="ui-kv"><span>WebDAV &amp; S3</span><code>Visible immediately without re-syncing</code></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="3">
-                      <div class="ui-mock ui-mock--restore">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Copy Back to Any Computer</span>
-                          <span class="ui-pill ui-pill--ok">Step 4 / 4 · Ready ✓</span>
-                        </div>
-                        <div class="ui-restore-banner">
-                          <code>\\your-server\my-files</code>
-                          <span class="ui-arrow">→</span>
-                          <strong>Desktop / Laptop</strong>
-                        </div>
-                        <div class="sim-progress sim-progress--ok"><span style="width: 100%"></span></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="anim-stepper" role="group" aria-label="Walkthrough steps">
-                    <button type="button" class="step-dot is-active" data-goto-step="0">1. Connect</button>
-                    <button type="button" class="step-dot" data-goto-step="1">2. Copy In</button>
-                    <button type="button" class="step-dot" data-goto-step="2">3. Shared View</button>
-                    <button type="button" class="step-dot" data-goto-step="3">4. Copy Back</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="howto-card">
-                <div class="howto-header">
-                  <span class="badge badge--active"><i aria-hidden="true"></i> Active · Samba VFS Gateway Adapter</span>
-                  <h3>Open Shared Folders on Windows, macOS &amp; Linux</h3>
-                </div>
-
-                <div class="howto-block">
-                  <h4>A. Windows File Explorer</h4>
-                  <ol class="howto-steps">
-                    <li>
-                      Open <strong>File Explorer → Map network drive</strong> and enter:
-                      <div class="cmd-line">
-                        <code>\\your-server\my-files</code>
-                        <button type="button" class="copy-btn" data-copy="\\your-server\my-files">Copy</button>
-                      </div>
-                    </li>
-                  </ol>
-                </div>
-
-                <div class="howto-block">
-                  <h4>B. macOS Finder &amp; Linux Files</h4>
-                  <ol class="howto-steps">
-                    <li>
-                      Press <kbd>⌘</kbd>+<kbd>K</kbd> in Finder (or open <em>Other Locations</em> in Linux GNOME/KDE Files) and connect to:
-                      <div class="cmd-line">
-                        <code>smb://your-server/my-files</code>
-                        <button type="button" class="copy-btn" data-copy="smb://your-server/my-files">Copy</button>
-                      </div>
-                    </li>
-                    <li>Drag files in to store them on the server, or drag them back out to recover them on any computer.</li>
-                  </ol>
-                </div>
-              </div>
-            </div>
-
-            <!-- SCENARIO 04: Mount as Remote Drive (WebDAV) -->
-            <div
-              id="panel-webdav-drive"
-              role="tabpanel"
-              aria-labelledby="tab-webdav-drive"
-              class="scenario-panel"
-              data-scenario-panel="webdav-drive"
-              hidden
-            >
-              <div class="anim-stage-card" data-anim-player>
-                <div class="anim-window-bar">
-                  <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                  <span class="anim-window-title">Mounted Remote Drive — WebDAV over HTTP/HTTPS</span>
-                  <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
-                </div>
-
-                <div class="anim-canvas" data-anim-step="0">
-                  <div class="preview-viewport" aria-live="polite">
-                    <div class="anim-slide is-active" data-slide="0">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Mount Remote WebDAV URL</span>
-                          <span class="ui-pill">Step 1 / 4</span>
-                        </div>
-                        <div class="ui-field">
-                          <span class="ui-field-label">Drive URL</span>
-                          <code>http://your-server:8080/webdav/my-files/</code>
-                        </div>
-                        <div class="ui-status-row">
-                          <span class="ui-dot ui-dot--live"></span>
-                          <span>Mounted across LAN, VPN, or mobile document apps</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="1">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">In-Place Editing with File Lock</span>
-                          <span class="ui-pill">Step 2 / 4</span>
-                        </div>
-                        <div class="ui-snapshot-list">
-                          <div class="ui-snapshot is-current">
-                            <span>Quarterly-Budget.xlsx</span>
-                            <small>Locked while open · Prevents conflicting edits</small>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="2">
-                      <div class="ui-mock">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Server-Side Folder Move</span>
-                          <span class="ui-pill">Step 3 / 4</span>
-                        </div>
-                        <div class="ui-kv-list">
-                          <div class="ui-kv"><span>Rename</span><code>project-draft/ → project-final/</code></div>
-                          <div class="ui-kv"><span>Transfer</span><code>0 bytes re-uploaded (instant server move)</code></div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="3">
-                      <div class="ui-mock ui-mock--restore">
-                        <div class="ui-mock-header">
-                          <span class="ui-mock-title">Stream &amp; Download Back</span>
-                          <span class="ui-pill ui-pill--ok">Step 4 / 4 · Ready ✓</span>
-                        </div>
-                        <div class="ui-restore-banner">
-                          <code>/webdav/my-files/</code>
-                          <span class="ui-arrow">→</span>
-                          <strong>Laptop / Tablet</strong>
-                        </div>
-                        <div class="sim-progress sim-progress--ok"><span style="width: 100%"></span></div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="anim-stepper" role="group" aria-label="Walkthrough steps">
-                    <button type="button" class="step-dot is-active" data-goto-step="0">1. Mount</button>
-                    <button type="button" class="step-dot" data-goto-step="1">2. Lock &amp; Edit</button>
-                    <button type="button" class="step-dot" data-goto-step="2">3. Rename</button>
-                    <button type="button" class="step-dot" data-goto-step="3">4. Download</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="howto-card">
-                <div class="howto-header">
-                  <span class="badge badge--active"><i aria-hidden="true"></i> Active · WebDAV Reactive API Adapter</span>
-                  <h3>Mount as a Remote Drive or Upload via HTTP</h3>
-                </div>
-
-                <div class="howto-block">
-                  <h4>A. Mount in Finder, Windows Explorer, or Linux</h4>
-                  <ol class="howto-steps">
-                    <li>
-                      Open <em>Connect to Server</em> (<kbd>⌘</kbd>+<kbd>K</kbd> on macOS), <em>Map Network Drive</em> on Windows, or <code>dav://</code> in Linux Files:
-                      <div class="cmd-line">
-                        <code>http://your-server:8080/webdav/my-files/</code>
-                        <button type="button" class="copy-btn" data-copy="http://your-server:8080/webdav/my-files/">Copy</button>
-                      </div>
-                    </li>
-                  </ol>
-                </div>
-
-                <div class="howto-block">
-                  <h4>B. Upload &amp; download from terminal</h4>
-                  <ol class="howto-steps">
-                    <li>
-                      Upload a local file:
-                      <div class="cmd-line">
-                        <code>curl -u USER:PASS -T report.pdf http://your-server:8080/webdav/my-files/report.pdf</code>
-                        <button type="button" class="copy-btn" data-copy="curl -u USER:PASS -T report.pdf http://your-server:8080/webdav/my-files/report.pdf">Copy</button>
-                      </div>
-                    </li>
-                    <li>
-                      Download it back:
-                      <div class="cmd-line">
-                        <code>curl -u USER:PASS -o report.pdf http://your-server:8080/webdav/my-files/report.pdf</code>
-                        <button type="button" class="copy-btn" data-copy="curl -u USER:PASS -o report.pdf http://your-server:8080/webdav/my-files/report.pdf">Copy</button>
-                      </div>
-                    </li>
-                  </ol>
-                </div>
-              </div>
-            </div>
-
-            <!-- SCENARIO 05: Folder Sync & Full Restore (S3 Apps / Rclone) -->
-            <div
-              id="panel-s3-sync"
-              role="tabpanel"
-              aria-labelledby="tab-s3-sync"
-              class="scenario-panel"
-              data-scenario-panel="s3-sync"
-              hidden
-            >
-              <div class="anim-stage-card" data-anim-player>
-                <div class="anim-window-bar">
-                  <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                  <span class="anim-window-title">Terminal — Rclone &amp; S3 Backup Sync</span>
-                  <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
-                </div>
-
-                <div class="anim-canvas" data-anim-step="0">
-                  <div class="preview-viewport" aria-live="polite">
-                    <div class="anim-slide is-active" data-slide="0">
-                      <div class="term-mock">
-                        <div class="term-line"><span class="term-prompt">$</span> rclone config create magrathea s3 endpoint=http://your-server:8080</div>
-                        <div class="term-out">[magrathea] type = s3 · provider = Other · endpoint = http://your-server:8080</div>
-                        <div class="term-line"><span class="term-prompt">$</span> rclone mkdir magrathea:my-backups</div>
-                        <div class="term-out term-out--ok">Bucket "my-backups" ready.</div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="1">
-                      <div class="term-mock">
-                        <div class="term-line"><span class="term-prompt">$</span> rclone sync ~/Documents magrathea:my-backups/documents --progress</div>
-                        <div class="term-out">Transferred:   1.42 GiB / 1.42 GiB, 100%, 485 MiB/s</div>
-                        <div class="term-out term-out--ok">Checks: 418 / 418 · Transferred: 64 / 64 · Errors: 0</div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="2">
-                      <div class="term-mock">
-                        <div class="term-line"><span class="term-prompt">$</span> rclone lsd magrathea:my-backups</div>
-                        <div class="term-out">          -1 2026-12-27 10:15:00        -1 documents</div>
-                        <div class="term-out">Also accessible immediately at smb://your-server/my-backups/documents</div>
-                      </div>
-                    </div>
-
-                    <div class="anim-slide" data-slide="3">
-                      <div class="term-mock">
-                        <div class="term-line"><span class="term-prompt">$</span> rclone copy magrathea:my-backups/documents ~/Restored-Documents --progress</div>
-                        <div class="term-out">Transferred:   1.42 GiB / 1.42 GiB, 100%, 612 MiB/s</div>
-                        <div class="term-out term-out--ok">Full restore verified · 0 errors ✓</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="anim-stepper" role="group" aria-label="Walkthrough steps">
-                    <button type="button" class="step-dot is-active" data-goto-step="0">1. Configure</button>
-                    <button type="button" class="step-dot" data-goto-step="1">2. Sync Backup</button>
-                    <button type="button" class="step-dot" data-goto-step="2">3. Inspect</button>
-                    <button type="button" class="step-dot" data-goto-step="3">4. Restore</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="howto-card">
-                <div class="howto-header">
-                  <span class="badge badge--active"><i aria-hidden="true"></i> Active · S3 Reactive API Adapter</span>
-                  <h3>Sync &amp; Restore Folders with Rclone or S3 Tools</h3>
-                </div>
-
-                <div class="howto-block">
-                  <h4>A. Point Rclone, Cyberduck, or any S3 app to your server</h4>
-                  <ol class="howto-steps">
-                    <li>
-                      Use your server's S3 endpoint with your access key and secret key:
-                      <div class="cmd-line">
-                        <code>http://your-server:8080</code>
-                        <button type="button" class="copy-btn" data-copy="http://your-server:8080">Copy</button>
-                      </div>
-                    </li>
-                    <li>
-                      Back up a local folder:
-                      <div class="cmd-line">
-                        <code>rclone sync ~/Documents magrathea:my-backups/documents --progress</code>
-                        <button type="button" class="copy-btn" data-copy="rclone sync ~/Documents magrathea:my-backups/documents --progress">Copy</button>
-                      </div>
-                    </li>
-                  </ol>
-                </div>
-
-                <div class="howto-block">
-                  <h4>B. Restore the folder</h4>
-                  <ol class="howto-steps">
-                    <li>
-                      Copy the folder back to any local destination:
-                      <div class="cmd-line">
-                        <code>rclone copy magrathea:my-backups/documents ~/Restored-Documents --progress</code>
-                        <button type="button" class="copy-btn" data-copy="rclone copy magrathea:my-backups/documents ~/Restored-Documents --progress">Copy</button>
-                      </div>
-                    </li>
-                  </ol>
-                </div>
+              <div class="quickstart-endpoints">
+                <span><strong>S3:</strong> <code>http://your-server:8080</code></span>
+                <span><strong>WebDAV:</strong> <code>http://your-server:8080/webdav/workspace/</code></span>
+                <span><strong>SMB:</strong> <code>smb://your-server/workspace</code></span>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section class="section section--compact" aria-labelledby="bench-callout-title">
+      <section class="section section--compact section--panel" aria-labelledby="bench-callout-title">
         <div class="shell">
           <div class="callout-strip">
             <div>
-              <h2 id="bench-callout-title">Performance &amp; reference measurements</h2>
+              <h2 id="bench-callout-title">S3 reference measurements (MinIO Warp methodology)</h2>
               <p>
-                Reproducible S3 measurements recorded against MinIO on the same NVMe hardware using
-                MinIO's official <code>warp</code> benchmark methodology and parameters.
+                Reproducible head-to-head S3 benchmarks against MinIO on identical single-NVMe
+                hardware using MinIO's official <code>warp</code> profiles, server flags, and
+                methodology citations.
               </p>
             </div>
             <a class="product-link" href="benchmarks/">
@@ -922,7 +403,7 @@
 
     <footer class="site-footer">
       <div class="shell footer-bar">
-        <a class="footer-back" href="../">← Back to all Magrathea products</a>
+        <a class="footer-back" href="../">← Back to Magrathea Suite</a>
         <span class="footer-copy">© <span data-current-year>2026</span> Magrathea OSS</span>
       </div>
     </footer>

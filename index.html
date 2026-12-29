@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Magrathea OSS: self-hosted services for your files, backups, code, packages, certificates, and sign-in—running privately on your own hardware."
+      content="Magrathea OSS: standalone self-hosted services for your local network, led by Magrathea Object Storage with native S3, SMB, WebDAV, Time Machine, and continuous desktop sync protocols."
     />
     <meta name="theme-color" content="#f5f8f7" />
     <meta name="color-scheme" content="light dark" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Magrathea OSS" />
-    <meta property="og:title" content="Magrathea OSS — Private Self-Hosted Suite" />
+    <meta property="og:title" content="Magrathea OSS — Self-Hosted Suite &amp; Multi-Protocol Object Storage" />
     <meta
       property="og:description"
-      content="Run your own file storage, repositories, packages, certificates, automation, and single sign-on at home or in your organization."
+      content="Standalone services that run offline on your own LAN without external cloud dependencies—starting with multi-protocol Object Storage (S3, SMB, WebDAV, Time Machine, Sync)."
     />
     <meta property="og:url" content="https://magrathea-oss.github.io/" />
     <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
@@ -24,9 +24,9 @@
     <link rel="canonical" href="https://magrathea-oss.github.io/" />
     <link rel="icon" href="assets/img/magrathea-orbit.svg" type="image/svg+xml" />
     <link rel="manifest" href="site.webmanifest" />
-    <link rel="stylesheet" href="assets/css/site.css?v=20261227h" />
-    <script src="assets/js/site.js?v=20261227h" defer></script>
-    <title>Magrathea OSS — Private Self-Hosted Suite</title>
+    <link rel="stylesheet" href="assets/css/site.css?v=20261229a" />
+    <script src="assets/js/site.js?v=20261229a" defer></script>
+    <title>Magrathea OSS — Self-Hosted Suite</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to products</a>
@@ -96,12 +96,13 @@
         <div class="shell hero-intro">
           <p class="pill-eyebrow">
             <span class="pulse-dot" aria-hidden="true"></span>
-            Self-hosted · Local-first
+            Self-hosted · Standalone in LAN · Optional Suite Integration
           </p>
-          <h1 id="page-title">Private services for your files, projects, and network—on your own hardware.</h1>
+          <h1 id="page-title">Self-hosted infrastructure services that run independently on your own hardware.</h1>
           <p class="lead">
-            Install a single service on a home computer or combine the suite for your team. Everything
-            works offline on your local network without mandatory cloud accounts.
+            Every Magrathea service is designed to work 100% standalone on a local homelab or LAN
+            without requiring an external login server or cloud account, and can connect with the
+            rest of the suite as your setup grows.
           </p>
         </div>
       </section>
@@ -109,7 +110,7 @@
       <section id="products" class="section" aria-labelledby="available-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="available-title">Available today</h2>
+            <h2 id="available-title">Available now</h2>
           </div>
 
           <article id="object-storage" class="spotlight-card">
@@ -120,19 +121,22 @@
                     <path d="M3.5 7.5A2.5 2.5 0 0 1 6 5h4l2 2h6a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 18 19H6a2.5 2.5 0 0 1-2.5-2.5v-9Z" stroke-linejoin="round"/>
                   </svg>
                 </div>
-                <span class="badge badge--active"><i aria-hidden="true"></i> Product site open</span>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Multi-Protocol Engine · v0.1</span>
               </div>
 
               <h3>Magrathea Object Storage</h3>
               <p class="spotlight-desc">
-                One shared place for your files, network folders, and backups. Save a folder from
-                Windows Explorer or macOS Finder, back up your Mac with Time Machine, or sync from
-                S3 backup tools—all seeing the exact same files without duplicate copies.
+                A unified S3 object storage engine exposed simultaneously through standard network
+                and backup protocols. One bucket on disk is directly addressable via
+                <strong>S3</strong>, <strong>SMB / CIFS</strong>, and <strong>WebDAV</strong> today—with
+                dedicated <strong>Apple Time Machine</strong> discovery and a Dropbox-style
+                <strong>Sync &amp; Drive</strong> protocol + desktop/CLI client incoming—without
+                duplicating files or running fragile FUSE mounts.
               </p>
 
               <div class="spotlight-actions">
                 <a class="product-link" href="object-storage/">
-                  <span>Open Object Storage</span>
+                  <span>Explore Protocols &amp; Scenarios</span>
                   <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                     <path d="M3.5 8h9M8.5 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
@@ -140,33 +144,40 @@
               </div>
             </div>
 
-            <div class="spotlight-ways" aria-label="Supported connection ways">
+            <div class="spotlight-ways" aria-label="Object Storage protocols">
               <div class="way-item">
                 <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
                 <div>
-                  <strong>SMB Local Network Shares</strong>
-                  <span>Windows, macOS (incl. Time Machine over SMB), and Linux folders</span>
+                  <strong>S3 Protocol (HTTP/HTTPS)</strong>
+                  <span>AWS SigV4, zero-copy multipart up to 5 TiB, versioning &amp; conditional writes</span>
                 </div>
               </div>
               <div class="way-item">
                 <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
                 <div>
-                  <strong>WebDAV Remote Drives</strong>
-                  <span>Mount over HTTP/HTTPS in Finder, Explorer, Linux &amp; mobile apps</span>
+                  <strong>SMB / CIFS Protocol (Samba VFS)</strong>
+                  <span>Native LAN shares &amp; macOS Time Machine sparsebundles with auto-multipart</span>
                 </div>
               </div>
               <div class="way-item">
                 <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
                 <div>
-                  <strong>S3 Compatible Apps</strong>
-                  <span>Rclone, Cyberduck, Restic, and standard S3 backup tools</span>
+                  <strong>WebDAV Protocol (RFC 4918)</strong>
+                  <span>HTTP/HTTPS remote mounts, exclusive file locks &amp; zero-copy folder moves</span>
                 </div>
               </div>
               <div class="way-item way-item--incoming">
                 <span class="badge badge--incoming">...incoming</span>
                 <div>
-                  <strong>Apple Time Machine</strong>
-                  <span>Dedicated automatic Mac backup discovery on your network</span>
+                  <strong>Apple Time Machine Protocol</strong>
+                  <span>Zero-Samba LAN auto-discovery writing standard sparsebundles on S3</span>
+                </div>
+              </div>
+              <div class="way-item way-item--incoming">
+                <span class="badge badge--incoming">...incoming</span>
+                <div>
+                  <strong>Sync Control + Desktop &amp; CLI Client</strong>
+                  <span>Real-time push cursor + S3 data plane with graphical tray app &amp; CLI</span>
                 </div>
               </div>
             </div>
@@ -179,8 +190,8 @@
           <div class="section-heading">
             <h2 id="roadmap-title">Incoming in the Magrathea Suite</h2>
             <p class="section-note">
-              Standalone services that run independently on a home server or connect together as
-              your setup grows. Dedicated product pages open as each service is released.
+              Independent services that work on their own in a single-server homelab or integrate
+              optionally (local HTTPS certificates, shared sign-in, artifact storage) for teams.
             </p>
           </div>
 
@@ -199,8 +210,8 @@
               </div>
               <h3>Magrathea Git</h3>
               <p>
-                Host private code projects, track version history, and review changes with teammates
-                on your own server.
+                Self-hosted Git repositories, pull requests, and code review running privately on
+                your own hardware.
               </p>
             </article>
 
@@ -217,8 +228,8 @@
               </div>
               <h3>Magrathea Registry</h3>
               <p>
-                Store container images and software packages locally for fast, offline-ready
-                installations across your machines.
+                OCI container images and software package registries backed by local storage for
+                offline-ready deployments.
               </p>
             </article>
 
@@ -234,8 +245,8 @@
               </div>
               <h3>Magrathea PKI &amp; KMS</h3>
               <p>
-                Issue trusted local HTTPS certificates and protect encryption keys—eliminating
-                browser warnings on your LAN.
+                Local Certificate Authority and key management for trusted LAN HTTPS and encryption
+                without browser warnings.
               </p>
             </article>
 
@@ -252,8 +263,8 @@
               </div>
               <h3>Magrathea CI/CD</h3>
               <p>
-                Automate builds, tests, and deployments privately on your own hardware without
-                per-minute cloud limits.
+                Declarative build, test, and release pipelines running on your own runners without
+                per-minute cloud quotas.
               </p>
             </article>
 
@@ -269,8 +280,8 @@
               </div>
               <h3>Magrathea Identity / OIDC</h3>
               <p>
-                Manage accounts, family or team sign-ins, and app permissions from one central
-                local login service.
+                Optional central OpenID Connect sign-in and access policies when scaling from a
+                single homelab server to a multi-user team.
               </p>
             </article>
           </div>

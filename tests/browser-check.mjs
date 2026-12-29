@@ -52,7 +52,7 @@ const noHorizontalOverflow = (page) => page.evaluate(
 const allRoutes = [
   "/",
   "/object-storage/",
-  "/object-storage/ui/",
+  "/object-storage/manual/",
   "/object-storage/s3/",
   "/object-storage/smb/",
   "/object-storage/webdav/",
@@ -163,7 +163,7 @@ try {
 
   // Verify remaining dedicated pages (S3, WebDAV, Time Machine, Benchmarks) on desktop
   for (const route of [
-    "/object-storage/ui/",
+    "/object-storage/manual/",
     "/object-storage/s3/",
     "/object-storage/webdav/",
     "/object-storage/time-machine/",

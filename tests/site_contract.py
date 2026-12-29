@@ -75,7 +75,7 @@ PROTOCOL_SUBPAGES = (
 required_files = [
     "index.html",
     "object-storage/index.html",
-    "object-storage/ui/index.html",
+    "object-storage/manual/index.html",
     *PROTOCOL_SUBPAGES,
     "object-storage/benchmarks/index.html",
     "404.html",
@@ -96,7 +96,7 @@ for filename in required_files:
 
 index = parse(ROOT / "index.html")
 obj_page = parse(ROOT / "object-storage/index.html")
-ui_page = parse(ROOT / "object-storage/ui/index.html")
+manual_page = parse(ROOT / "object-storage/manual/index.html")
 proto_docs = {rel: parse(ROOT / rel) for rel in PROTOCOL_SUBPAGES}
 bench_page = parse(ROOT / "object-storage/benchmarks/index.html")
 not_found = parse(ROOT / "404.html")
@@ -220,7 +220,7 @@ if obj_page:
     ):
         require(token in obj_lower, f"object-storage page missing protocol adapter token: {token}")
 
-    for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "ui/", "benchmarks/"):
+    for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "manual/", "benchmarks/"):
         require(
             any(a.get("href") == target_href for a in obj_page.links),
             f"object-storage hub must link to dedicated subpage: {target_href}",
@@ -228,18 +228,26 @@ if obj_page:
 
     validate_links(obj_page, ROOT / "object-storage")
 
-if ui_page:
-    validate_common_hygiene(ui_page, "object-storage ui guide")
-    for section_id in ("surfaces", "admin-scenarios", "workspace-scenarios"):
-        require(section_id in ui_page.ids, f"ui guide must expose #{section_id}")
-    require(len(ui_page.images) >= 8, f"ui guide must embed live UI screenshots, got {len(ui_page.images)}")
-    for img in ui_page.images:
+if manual_page:
+    validate_common_hygiene(manual_page, "object-storage user manual")
+    for section_id in (
+        "quickstart",
+        "interface",
+        "files",
+        "sharing-recovery",
+        "devices",
+        "administration",
+        "scenarios",
+    ):
+        require(section_id in manual_page.ids, f"user manual must expose #{section_id}")
+    require(len(manual_page.images) >= 9, f"user manual must embed all 9 live UI screenshots, got {len(manual_page.images)}")
+    for img in manual_page.images:
         src = img.get("src", "")
         if "assets/img/ui/" in src:
-            resolved = (ROOT / "object-storage/ui" / src).resolve()
+            resolved = (ROOT / "object-storage/manual" / src).resolve()
             require(resolved.is_file(), f"missing UI screenshot on disk: {src}")
             require(bool(img.get("alt", "").strip()), f"UI screenshot missing descriptive alt text: {src}")
-    validate_links(ui_page, ROOT / "object-storage/ui")
+    validate_links(manual_page, ROOT / "object-storage/manual")
 
 for rel, doc in proto_docs.items():
     if not doc:

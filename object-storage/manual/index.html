@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Complete Magrathea Object Storage User Manual: installation quickstart, web interface overview, managing buckets and files, temporary signed share links, version recovery, connecting devices, administration, and everyday practical scenarios."
+    />
+    <meta name="theme-color" content="#f5f8f7" />
+    <meta name="color-scheme" content="light dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Magrathea OSS" />
+    <meta property="og:title" content="User Manual — Magrathea Object Storage" />
+    <meta
+      property="og:description"
+      content="Step-by-step illustrated User Manual for installing, using, connecting devices to, and administering Magrathea Object Storage, with live Dark-mode Web UI captures and practical everyday recipes."
+    />
+    <meta property="og:url" content="https://magrathea-oss.github.io/object-storage/manual/" />
+    <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
+    <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/manual/" />
+    <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css?v=20261229c" />
+    <script src="../../assets/js/site.js?v=20261229c" defer></script>
+    <title>User Manual — Magrathea Object Storage</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to User Manual</a>
+
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-glow ambient-glow--primary"></div>
+      <div class="ambient-glow ambient-glow--secondary"></div>
+    </div>
+
+    <header class="site-header" data-site-header>
+      <div class="shell header-bar">
+        <a class="brand" href="../../" aria-label="Return to Magrathea OSS home">
+          <span class="brand-mark">
+            <img src="../../assets/img/magrathea-orbit.svg" alt="" width="28" height="28" />
+          </span>
+          <span class="brand-text">
+            <strong>Magrathea</strong>
+            <span class="brand-tag">Object Storage</span>
+          </span>
+        </a>
+
+        <div class="header-controls">
+          <nav id="site-nav" class="site-nav" aria-label="Object Storage navigation">
+            <a href="../">← Protocols</a>
+            <a href="#quickstart">1. Quickstart</a>
+            <a href="#files">3. Files</a>
+            <a href="#sharing-recovery">4. Share &amp; Restore</a>
+            <a href="#devices">5. Devices</a>
+            <a href="#administration">6. Admin</a>
+            <a href="#scenarios" aria-current="true">7. Scenarios</a>
+            <a
+              class="nav-pill"
+              href="https://github.com/Magrathea-oss/magrathea-objectstorage"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </nav>
+
+          <button
+            class="theme-toggle"
+            type="button"
+            data-theme-toggle
+            aria-label="Switch color theme"
+            title="Switch light / dark theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.6" />
+              <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M16.4 12.6A6.8 6.8 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9Z" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-controls="site-nav"
+            aria-expanded="false"
+          >
+            <span>Menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero-strip hero-strip--compact" aria-labelledby="manual-title">
+        <div class="shell hero-intro">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../../">Magrathea Suite</a>
+            <span aria-hidden="true">/</span>
+            <a href="../">Object Storage</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">User Manual</span>
+          </nav>
+
+          <p class="pill-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            User Manual · Quickstart, Daily Use, Device Mounts &amp; Practical Scenarios
+          </p>
+          <h1 id="manual-title">Magrathea Object Storage — User Manual</h1>
+          <p class="lead">
+            Everything you need to start your own storage server in two minutes, create versioned
+            storage spaces, upload and preview files in the browser, share time-limited download or
+            upload links, mount folders on Mac, Windows, and Linux, set space limits, and follow
+            everyday recipes—illustrated with live captures from the built-in Web UI (shown in
+            <strong>Dark</strong> appearance).
+          </p>
+
+          <nav class="manual-toc" aria-label="User Manual chapters">
+            <a class="manual-toc-link" href="#quickstart"><span>Ch. 1</span><strong>Installation &amp; Quickstart</strong></a>
+            <a class="manual-toc-link" href="#interface"><span>Ch. 2</span><strong>Understanding the Web UI</strong></a>
+            <a class="manual-toc-link" href="#files"><span>Ch. 3</span><strong>Buckets, Folders &amp; Files</strong></a>
+            <a class="manual-toc-link" href="#sharing-recovery"><span>Ch. 4</span><strong>Sharing &amp; Version Recovery</strong></a>
+            <a class="manual-toc-link" href="#devices"><span>Ch. 5</span><strong>Connecting Devices &amp; Backups</strong></a>
+            <a class="manual-toc-link" href="#administration"><span>Ch. 6</span><strong>Administration &amp; Quotas</strong></a>
+            <a class="manual-toc-link manual-toc-link--corollary" href="#scenarios"><span>Ch. 7 · Corollary</span><strong>Practical Everyday Scenarios</strong></a>
+          </nav>
+        </div>
+      </section>
+
+      <!-- CHAPTER 1 -->
+      <section id="quickstart" class="section" aria-labelledby="ch1-title">
+        <div class="shell">
+          <div class="section-heading">
+            <span class="step-kicker">Chapter 1 · Getting Started</span>
+            <h2 id="ch1-title">Installation &amp; Quickstart</h2>
+            <p class="section-note">
+              Magrathea runs on any Linux host, NAS, or Mac/Windows machine with Docker. One server
+              exposes two ports by default—<code>:8081</code> for the Web UI and <code>:8080</code>
+              for S3 apps and WebDAV network drives—plus optional port <code>:445</code> when paired
+              with the Samba gateway for local SMB network shares.
+            </p>
+          </div>
+
+          <div class="quickstart-split">
+            <div class="quickstart-card">
+              <div class="quickstart-head">
+                <span class="step-kicker">Option A · Single Container (2 minutes)</span>
+                <h3>Start Web UI (<code>:8081</code>) + S3 &amp; WebDAV (<code>:8080</code>)</h3>
+              </div>
+              <p class="quickstart-note">
+                Starts a standalone LAN server with zero external dependencies, creates your initial
+                administrator Access Key (<code>admin</code>) and Secret Key
+                (<code>change-me-local</code>), and stores all data in <code>./magrathea-data</code>:
+              </p>
+              <div class="cmd-line">
+                <code>docker run -d --name magrathea-storage -p 8080:8080 -p 8081:8081 -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e WEBDAV_API_ENABLED=true -e MAGRATHEA_ROOT_ACCESS_KEY=admin -e MAGRATHEA_ROOT_SECRET_KEY=change-me-local -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest</code>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy="docker run -d --name magrathea-storage -p 8080:8080 -p 8081:8081 -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e WEBDAV_API_ENABLED=true -e MAGRATHEA_ROOT_ACCESS_KEY=admin -e MAGRATHEA_ROOT_SECRET_KEY=change-me-local -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div class="quickstart-card">
+              <div class="quickstart-head">
+                <span class="step-kicker">Option B · Full Home &amp; Office Stack (+ SMB :445)</span>
+                <h3>Add native SMB / Finder / Windows Explorer &amp; Time Machine</h3>
+              </div>
+              <p class="quickstart-note">
+                If you also want local SMB network shares on port <code>:445</code> (for Windows
+                drive letters or macOS Time Machine over SMB), start the repository Compose stack
+                pairing Magrathea with the Samba gateway container:
+              </p>
+              <div class="cmd-line">
+                <code>MAGRATHEA_ROOT_ACCESS_KEY=admin MAGRATHEA_ROOT_SECRET_KEY=change-me-local docker compose up -d</code>
+                <button
+                  type="button"
+                  class="copy-btn"
+                  data-copy="MAGRATHEA_ROOT_ACCESS_KEY=admin MAGRATHEA_ROOT_SECRET_KEY=change-me-local docker compose up -d"
+                >
+                  Copy
+                </button>
+              </div>
+              <div class="quickstart-endpoints">
+                <span><strong>Web UI:</strong> <code>http://127.0.0.1:8081</code></span>
+                <span><strong>S3:</strong> <code>http://127.0.0.1:8080</code></span>
+                <span><strong>WebDAV:</strong> <code>http://127.0.0.1:8080/webdav/</code></span>
+                <span><strong>SMB:</strong> <code>smb://127.0.0.1/</code></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ui-scenario-stack manual-figure-offset">
+            <article class="ui-scenario-card">
+              <div class="ui-scenario-copy">
+                <span class="step-kicker">First Browser Sign-In · Language &amp; Theme</span>
+                <h3>Open <code>http://127.0.0.1:8081</code> and check server readiness</h3>
+                <ol class="manual-steps">
+                  <li>Open <code>http://127.0.0.1:8081</code> (or your server's LAN IP on port <code>:8081</code>) in any modern browser.</li>
+                  <li>Verify the green <strong>Service is ready</strong> banner on the overview page.</li>
+                  <li>Choose your preferred language (<strong>English</strong>, <strong>Italiano</strong>, <strong>Español</strong>, <strong>Deutsch</strong>, or <strong>中文</strong>) and color theme (<strong>Light</strong>, <strong>Dark</strong>, or <strong>Auto</strong>) from the top bar.</li>
+                  <li>Click <strong>User Workspace</strong> in the top bar whenever you want to create buckets, upload files, or connect your devices.</li>
+                </ol>
+              </div>
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/01-console-overview.png"
+                  alt="Browser window on http://127.0.0.1:8081/admin in Dark appearance showing Service is ready, top-bar language and theme controls, and the User Workspace button"
+                  loading="lazy"
+                />
+                <figcaption>Figure 1.1 — Opening the Web UI on port <code>:8081</code> (shown in <em>Appearance: Dark</em>).</figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 2 -->
+      <section id="interface" class="section section--panel" aria-labelledby="ch2-title">
+        <div class="shell">
+          <div class="section-heading">
+            <span class="step-kicker">Chapter 2 · Navigating the Console</span>
+            <h2 id="ch2-title">Understanding the Web Interface</h2>
+            <p class="section-note">
+              To keep daily file work simple and administration safe, the web application on port
+              <code>:8081</code> is organized into two clearly separated areas linked by a 1-click
+              switcher in the top bar.
+            </p>
+          </div>
+
+          <div class="quickstart-split">
+            <div class="quickstart-card">
+              <div class="quickstart-head">
+                <span class="step-kicker">Daily File Work · <code>/workspace</code></span>
+                <h3>User Workspace</h3>
+              </div>
+              <p class="quickstart-note">
+                Made for everyone who stores and shares files: create storage spaces (buckets),
+                organize folders, drag-and-drop small or multi-gigabyte uploads, preview text and
+                images inline, send temporary download or upload links, restore earlier file
+                versions, and copy device connection instructions.
+              </p>
+            </div>
+
+            <div class="quickstart-card">
+              <div class="quickstart-head">
+                <span class="step-kicker">Server &amp; Access Control · <code>/admin</code></span>
+                <h3>Administration</h3>
+              </div>
+              <p class="quickstart-note">
+                Made for the homelab owner or team administrator: create or revoke per-user and
+                per-device access keys (<em>Read Only</em>, <em>Read &amp; Write</em>, or
+                <em>Owner</em>), set maximum space quotas per bucket, inspect disk health and data
+                maintenance reports, and read the built-in multilingual manual offline.
+              </p>
+            </div>
+          </div>
+
+          <div class="manual-note-box">
+            <strong>Privacy &amp; RAM-only browser sessions:</strong> When you sign in to
+            <strong>User Workspace</strong> (or transfer a newly created key from
+            <strong>Administration</strong> with <em>Open in User Workspace →</em>), your Secret Key
+            is kept exclusively in browser memory (RAM) for that tab—never written to cookies or
+            <code>localStorage</code>. Closing or refreshing the browser tab clears the session
+            immediately, and clicking <strong>Disconnect</strong> wipes it at any time.
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 3 -->
+      <section id="files" class="section" aria-labelledby="ch3-title">
+        <div class="shell">
+          <div class="section-heading">
+            <span class="step-kicker">Chapter 3 · Daily Storage Tasks</span>
+            <h2 id="ch3-title">Managing Storage Spaces (Buckets), Folders &amp; Files</h2>
+            <p class="section-note">
+              In Magrathea, a <strong>bucket</strong> is a top-level storage space—like a shared
+              network drive or backup volume. Every bucket you create in the browser is immediately
+              accessible over S3, WebDAV, and SMB without any synchronization job.
+            </p>
+          </div>
+
+          <div class="ui-scenario-stack">
+            <article class="ui-scenario-card">
+              <div class="ui-scenario-copy">
+                <span class="step-kicker">3.1 · Creating a Storage Space (Bucket)</span>
+                <h3>Create separate buckets for shared folders and backups, with Versioning enabled</h3>
+                <ol class="manual-steps">
+                  <li>Switch to <strong>User Workspace</strong> (<code>/workspace</code>) and enter your S3 endpoint (<code>http://127.0.0.1:8080</code>) and Access Key / Secret Key if not already connected.</li>
+                  <li>Under <strong>Create new bucket</strong>, enter a lowercase name such as <code>team-files</code> (for documents) or <code>macbook-backup</code> (for backups).</li>
+                  <li>Keep <strong>Enable Object Versioning</strong> ticked—this protects every file against accidental overwrites or deletions—and click <strong>Create bucket</strong>.</li>
+                </ol>
+              </div>
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/02-workspace-buckets.png"
+                  alt="User Workspace on http://127.0.0.1:8081/workspace showing active in-memory session and versioned buckets macbook-backup and team-files"
+                  loading="lazy"
+                />
+                <figcaption>Figure 3.1 — Creating versioned buckets (<code>team-files</code> and <code>macbook-backup</code>) in User Workspace.</figcaption>
+              </figure>
+            </article>
+
+            <article class="ui-scenario-card">
+              <div class="ui-scenario-copy">
+                <span class="step-kicker">3.2 · Folders, Drag-and-Drop Uploads, Preview &amp; Tags</span>
+                <h3>Upload files of any size, inspect content inline, and label files with tags</h3>
+                <ol class="manual-steps">
+                  <li>Click <strong>Open files</strong> on a bucket to enter its file browser.</li>
+                  <li>Type a folder name (for example <code>projects</code>) and click <strong>+ New folder</strong> to organize files hierarchically.</li>
+                  <li>Drag files into the dashed drop zone—or click <strong>Upload files</strong>. Tiny files (<code>&lt;= 64 KiB</code>) are written in a single compact step, while files larger than the <strong>Auto-multipart above</strong> selector (default <code>8 MiB</code>) stream automatically in parts so multi-gigabyte archives never stall your browser.</li>
+                  <li>Click <strong>Preview &amp; Tags</strong> on any file to read Markdown, text, JSON, CSV, or images right inside the page and add custom key/value labels (such as <code>department = operations</code>) before clicking <strong>Save tags</strong>.</li>
+                </ol>
+              </div>
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/03-workspace-files-preview.png"
+                  alt="Bucket browser for team-files showing projects/ folder, uploaded files, inline Markdown preview of welcome-guide.md, and custom object tags"
+                  loading="lazy"
+                />
+                <figcaption>Figure 3.2 — Browsing folders and files, previewing Markdown inline, and editing tags.</figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 4 -->
+      <section id="sharing-recovery" class="section section--panel" aria-labelledby="ch4-title">
+        <div class="shell">
+          <div class="section-heading">
+            <span class="step-kicker">Chapter 4 · Collaboration &amp; Safety Net</span>
+            <h2 id="ch4-title">External Sharing &amp; Version Recovery</h2>
+            <p class="section-note">
+              Share a single file—or receive an upload from someone outside your network—without
+              creating a user account, and undo accidental edits or deletions in one click.
+            </p>
+          </div>
+
+          <div class="ui-scenario-stack">
+            <article class="ui-scenario-card">
+              <div class="ui-scenario-copy">
+                <span class="step-kicker">4.1 · Time-Limited External Share Links</span>
+                <h3>Send a download link or collect a file drop with an automatic expiry</h3>
+                <ol class="manual-steps">
+                  <li>Click <strong>Share Link</strong> next to any file in your bucket.</li>
+                  <li>Select <strong>Permission</strong>: choose <em>Download (GET)</em> to let the recipient download the file in any browser, or <em>Single-file Upload (PUT)</em> to let an outside collaborator upload a file to that exact path.</li>
+                  <li>Pick how long the link remains valid (from <strong>15 minutes</strong> up to <strong>7 days</strong>). For upload links, you can optionally enter a <strong>Max upload size (bytes)</strong> ceiling so nobody can upload an oversized archive.</li>
+                  <li>Click <strong>Copy link</strong> (or copy the ready-to-run <code>curl</code> command) and send it—your own Access Key and Secret Key are never exposed.</li>
+                </ol>
+              </div>
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/04-workspace-share-link.png"
+                  alt="Temporary signed Share Link panel in Dark appearance showing Permission, Expires in 24 hours, Signed URL, and Ready-to-run curl command"
+                  loading="lazy"
+                />
+                <figcaption>Figure 4.1 — Generating a 24-hour temporary signed share link for <code>welcome-guide.md</code>.</figcaption>
+              </figure>
+            </article>
+
+            <article class="ui-scenario-card">
+              <div class="ui-scenario-copy">
+                <span class="step-kicker">4.2 · Version Timeline &amp; Deleted-File Recovery</span>
+                <h3>Rewind an overwritten file or bring back a deleted file in 1 click</h3>
+                <ol class="manual-steps">
+                  <li>Whenever a file in a versioned bucket is saved over, Magrathea keeps the earlier edition untouched alongside the new one. Click <strong>Versions</strong> on the file row to open its <strong>Version timeline &amp; Rewind</strong> panel.</li>
+                  <li>Compare timestamps and sizes between the green <strong>Latest live</strong> version and any <strong>Historical</strong> version, click <strong>Download</strong> to inspect an older copy, or click <strong>Rewind to this version</strong> to promote it back to the live file immediately on the server without re-uploading a single byte.</li>
+                  <li>If a file was deleted by mistake, tick <strong>Show deleted objects (Time-Travel)</strong> in the bucket toolbar and click <strong>Restore object</strong> on the deleted entry.</li>
+                </ol>
+              </div>
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/05-workspace-version-rewind.png"
+                  alt="Version timeline & Rewind panel for welcome-guide.md showing Latest live 109 B version, Historical 280 B version, and Rewind to this version button"
+                  loading="lazy"
+                />
+                <figcaption>Figure 4.2 — Comparing live and historical editions and rewinding a file in one click.</figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 5 -->
+      <section id="devices" class="section" aria-labelledby="ch5-title">
+        <div class="shell">
+          <div class="section-heading">
+            <span class="step-kicker">Chapter 5 · Native Desktop, Mobile &amp; Backup Access</span>
+            <h2 id="ch5-title">Connecting Computers, Phones &amp; Backups</h2>
+            <p class="section-note">
+              You never have to memorize URLs or mount flags: every bucket includes a built-in
+              <strong>Connect device</strong> assistant pre-filled with that bucket's exact address.
+            </p>
+          </div>
+
+          <div class="ui-scenario-stack">
+            <article class="ui-scenario-card">
+              <div class="ui-scenario-copy">
+                <span class="step-kicker">5.1 · Built-In Multi-Protocol Connection Assistant</span>
+                <h3>Mount the same bucket in Finder, Windows Explorer, Linux, Time Machine, or CLI tools</h3>
+                <ol class="manual-steps">
+                  <li>Click <strong>Connect device</strong> on any bucket card (or from the bucket toolbar) and switch across the protocol tabs:</li>
+                  <li><strong>SMB3 Network Share:</strong> open <code>smb://your-server/team-files</code> in macOS Finder (<code>Cmd + K</code>), map <code>\\your-server\team-files</code> to a drive letter in Windows File Explorer, or mount with <code>mount -t cifs</code> on Linux.</li>
+                  <li><strong>WebDAV Drive:</strong> mount <code>http://your-server:8080/webdav/team-files/</code> directly over HTTP/HTTPS in macOS Finder, Windows, Linux (<code>davfs2</code>), or mobile document apps—no Samba container required.</li>
+                  <li><strong>macOS Time Machine:</strong> point macOS System Settings → Time Machine at a dedicated versioned bucket (and preview upcoming zero-Samba LAN auto-discovery).</li>
+                  <li><strong>S3 CLI &amp; rclone / Magrathea Drive:</strong> copy ready-to-paste <code>aws --endpoint-url</code> and <code>rclone</code> commands—or preview the upcoming <strong>Magrathea Drive</strong> desktop sync client.</li>
+                </ol>
+              </div>
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/06-workspace-connect-device.png"
+                  alt="Connect devices to team-files assistant showing protocol tabs and copyable macOS Finder, Windows Explorer, and Linux CIFS mount commands"
+                  loading="lazy"
+                />
+                <figcaption>Figure 5.1 — The <em>Connect device</em> assistant with ready-to-copy mount addresses for <code>team-files</code>.</figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 6 -->
+      <section id="administration" class="section section--panel" aria-labelledby="ch6-title">
+        <div class="shell">
+          <div class="section-heading">
+            <span class="step-kicker">Chapter 6 · Operator &amp; Homelab Owner Guide</span>
+            <h2 id="ch6-title">Administration: Access Keys, Space Quotas &amp; Health</h2>
+            <p class="section-note">
+              Avoid sharing your root credentials across laptops or backup scripts. Use
+              <strong>Administration</strong> (<code>/admin</code>) to hand out per-bucket keys,
+              cap backup disk usage, and monitor storage hygiene.
+            </p>
+          </div>
+
+          <div class="ui-scenario-stack">
+            <article class="ui-scenario-card">
+              <div class="ui-scenario-copy">
+                <span class="step-kicker">6.1 · Per-User &amp; Per-Device Access Keys</span>
+                <h3>Create scoped <em>Read Only</em>, <em>Read &amp; Write</em>, or <em>Owner</em> keys without JSON policies</h3>
+                <ol class="manual-steps">
+                  <li>Open <strong>Administration → Access keys &amp; grants</strong> (<code>/admin/security/access-keys</code>).</li>
+                  <li>Give the key a clear label (for example <code>Team Workspace User</code> or <code>MacBook Time Machine</code>), pick a permission preset (<strong>Read Only</strong>, <strong>Read &amp; Write</strong>, or <strong>Owner</strong>), and restrict it to a single bucket (or <code>*</code> for all buckets) and optional folder prefix.</li>
+                  <li>Click <strong>Create access key</strong>. Copy the Secret Key shown once in the green banner—or click <strong>Open in User Workspace →</strong> to switch immediately into <code>/workspace</code> using that key.</li>
+                  <li>If a laptop is retired or lost, click <strong>Revoke key</strong> next to its row to cut off access immediately without affecting other devices.</li>
+                </ol>
+              </div>
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/07-admin-access-keys.png"
+                  alt="Access keys & grants page on http://127.0.0.1:8081/admin/security/access-keys showing one-time Secret Key banner, Open in User Workspace button, and active grants table"
+                  loading="lazy"
+                />
+                <figcaption>Figure 6.1 — Creating a scoped access key in <code>/admin/security/access-keys</code>.</figcaption>
+              </figure>
+            </article>
+
+            <article class="ui-scenario-card">
+              <div class="ui-scenario-copy">
+                <span class="step-kicker">6.2 · Bucket Space Quotas</span>
+                <h3>Cap how much disk space a backup or team bucket can consume</h3>
+                <ol class="manual-steps">
+                  <li>Open <strong>Administration → Bucket capacity</strong> (<code>/admin/capacity</code>) and enter a bucket name such as <code>macbook-backup</code>.</li>
+                  <li>Enter the maximum allowed size in bytes (for example <code>53687091200</code> for <strong>50 GiB</strong>) and click <strong>Save quota</strong>.</li>
+                  <li>Automated backup tools (including macOS Time Machine) see and respect the ceiling so one machine's backup history can never exhaust your server's disks.</li>
+                </ol>
+              </div>
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/08-admin-bucket-quota.png"
+                  alt="Bucket capacity page on http://127.0.0.1:8081/admin/capacity/macbook-backup showing 53,687,091,200 bytes quota configured and stored byte usage"
+                  loading="lazy"
+                />
+                <figcaption>Figure 6.2 — Enforcing a 50 GiB space quota on <code>macbook-backup</code>.</figcaption>
+              </figure>
+            </article>
+
+            <article class="ui-scenario-card">
+              <div class="ui-scenario-copy">
+                <span class="step-kicker">6.3 · Disk Health, Data Hygiene &amp; Built-In Offline Docs</span>
+                <h3>Check background integrity reports, unfinished-upload cleanup, and offline manuals</h3>
+                <p>
+                  From the <strong>Administration</strong> sidebar you can also check:
+                </p>
+                <ul class="manual-steps">
+                  <li><strong>Data hygiene (<code>/admin/data-hygiene</code>):</strong> read-only status cards for background integrity verification (<em>Scrub</em>), interrupted-write cleanup (<em>Recovery</em>), and reclaimed storage blocks (<em>Garbage collection</em>).</li>
+                  <li><strong>Storage devices (<code>/admin/devices</code>) &amp; Multipart expiry (<code>/admin/expiry-policy</code>):</strong> inspect attached disk health and set how many hours unfinished multipart uploads wait before automatic cleanup.</li>
+                  <li><strong>Observability (<code>/admin/observability</code>), Local S3 keys (<code>/admin/s3-keys</code>), &amp; S3 diagnostics (<code>/admin/s3-diagnostics</code>):</strong> inspect audit/metrics summaries, rotate local encryption keys, and run a signed connectivity test against port <code>:8080</code>.</li>
+                  <li><strong>Documentation (<code>/admin/docs</code>):</strong> read this exact User Manual (in 5 languages) offline directly inside your running server.</li>
+                </ul>
+              </div>
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/09-admin-data-hygiene.png"
+                  alt="Data hygiene page on http://127.0.0.1:8081/admin/data-hygiene showing read-only operational cards for Scrub, Recovery, and Garbage collection"
+                  loading="lazy"
+                />
+                <figcaption>Figure 6.3 — Reviewing read-only <em>Data hygiene</em> maintenance snapshots on <code>/admin/data-hygiene</code>.</figcaption>
+              </figure>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 7: COROLLARY -->
+      <section id="scenarios" class="section" aria-labelledby="ch7-title">
+        <div class="shell">
+          <div class="section-heading">
+            <span class="step-kicker">Chapter 7 · Corollary to the User Manual</span>
+            <h2 id="ch7-title">Practical Everyday Scenarios</h2>
+            <p class="section-note">
+              Now that you know where every control lives, here are four complete everyday workflows
+              combining Chapters 1–6. For protocol-level command walkthroughs and animated terminal
+              previews, follow the linked protocol pages.
+            </p>
+          </div>
+
+          <div class="corollary-grid">
+            <article class="corollary-card">
+              <span class="scenario-step">Corollary A · Home &amp; Team Drive</span>
+              <h3>Shared folder across Mac, Windows &amp; Browser</h3>
+              <ol class="manual-steps">
+                <li>Create a versioned bucket named <code>team-files</code> (<a href="#files">Ch. 3.1</a>).</li>
+                <li>Issue a <strong>Read &amp; Write</strong> access key scoped strictly to <code>team-files</code> for each person (<a href="#administration">Ch. 6.1</a>).</li>
+                <li>Open <strong>Connect device</strong> (<a href="#devices">Ch. 5.1</a>) and mount via <strong>SMB</strong> on LAN or <strong>WebDAV</strong> over HTTP/HTTPS—files saved in Finder or Explorer appear immediately in the web browser and vice versa.</li>
+              </ol>
+              <div class="corollary-links">
+                <a class="table-action-btn" href="../smb/">SMB walkthrough →</a>
+                <a class="table-action-btn table-action-btn--ghost" href="../webdav/">WebDAV walkthrough →</a>
+              </div>
+            </article>
+
+            <article class="corollary-card">
+              <span class="scenario-step">Corollary B · Bounded Mac Backup</span>
+              <h3>Automatic macOS Time Machine backup with a 50 GiB cap</h3>
+              <ol class="manual-steps">
+                <li>Start the Compose stack with SMB enabled (<a href="#quickstart">Ch. 1, Option B</a>) and create a bucket named <code>macbook-backup</code> (<a href="#files">Ch. 3.1</a>).</li>
+                <li>Set a <code>50 GiB</code> (or <code>500 GiB</code>) ceiling on <code>macbook-backup</code> in <strong>Bucket capacity</strong> (<a href="#administration">Ch. 6.2</a>).</li>
+                <li>Create a dedicated <strong>Owner</strong> key limited to <code>macbook-backup</code> (<a href="#administration">Ch. 6.1</a>) and select <code>smb://your-server/macbook-backup</code> in macOS Time Machine (<a href="#devices">Ch. 5.1</a>).</li>
+              </ol>
+              <div class="corollary-links">
+                <a class="table-action-btn" href="../smb/">Time Machine over SMB →</a>
+                <a class="table-action-btn table-action-btn--ghost" href="../time-machine/">Native Time Machine (incoming) →</a>
+              </div>
+            </article>
+
+            <article class="corollary-card">
+              <span class="scenario-step">Corollary C · Account-Free File Exchange</span>
+              <h3>Send a large deliverable or collect a client upload</h3>
+              <ol class="manual-steps">
+                <li>Open the target folder inside <strong>User Workspace</strong> (<a href="#files">Ch. 3.2</a>).</li>
+                <li>To send a file: click <strong>Share Link</strong>, keep <em>Download (GET)</em>, set <strong>Expires in: 24 hours</strong>, and send the link (<a href="#sharing-recovery">Ch. 4.1</a>).</li>
+                <li>To receive a file without handing out an account: choose <em>Single-file Upload (PUT)</em>, set a maximum upload byte limit, and send the link or <code>curl</code> snippet.</li>
+              </ol>
+              <div class="corollary-links">
+                <a class="table-action-btn" href="#sharing-recovery">Review Ch. 4.1 Share Links ↑</a>
+              </div>
+            </article>
+
+            <article class="corollary-card">
+              <span class="scenario-step">Corollary D · Mistake &amp; Ransomware Recovery</span>
+              <h3>Undo a bad save or restore an accidentally deleted folder</h3>
+              <ol class="manual-steps">
+                <li>Open the affected versioned bucket in <strong>User Workspace</strong> (<a href="#files">Ch. 3</a>).</li>
+                <li>If a spreadsheet or document was overwritten with bad data—even from an SMB or WebDAV mount—click <strong>Versions</strong> and press <strong>Rewind to this version</strong> on the last clean timestamp (<a href="#sharing-recovery">Ch. 4.2</a>).</li>
+                <li>If files were deleted, tick <strong>Show deleted objects</strong> in the toolbar and click <strong>Restore object</strong>.</li>
+              </ol>
+              <div class="corollary-links">
+                <a class="table-action-btn" href="../s3/">S3 &amp; Restic backup recipes →</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-bar">
+        <a class="footer-back" href="../">← Back to Object Storage Protocols</a>
+        <span class="footer-copy">© <span data-current-year>2026</span> Magrathea OSS</span>
+      </div>
+    </footer>
+  </body>
+</html>

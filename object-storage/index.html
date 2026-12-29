@@ -20,8 +20,8 @@
     <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
     <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/" />
     <link rel="icon" href="../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../assets/css/site.css?v=20261229a" />
-    <script src="../assets/js/site.js?v=20261229a" defer></script>
+    <link rel="stylesheet" href="../assets/css/site.css?v=20261229b" />
+    <script src="../assets/js/site.js?v=20261229b" defer></script>
     <title>Magrathea Object Storage — Native Protocols</title>
   </head>
   <body>
@@ -49,6 +49,7 @@
             <a href="../">← Suite</a>
             <a href="#protocols" aria-current="true">Protocols</a>
             <a href="#namespace">1:1 Namespace</a>
+            <a href="ui/">Web UI</a>
             <a href="#quickstart">Quick Start</a>
             <a href="benchmarks/">Benchmarks</a>
             <a
@@ -344,11 +345,11 @@
                 Password (<code>change-me-local</code>) and persists data under <code>./magrathea-data</code>:
               </p>
               <div class="cmd-line">
-                <code>docker run -d --name magrathea-storage -p 8080:8080 -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e WEBDAV_API_ENABLED=true -e MAGRATHEA_ROOT_ACCESS_KEY=admin -e MAGRATHEA_ROOT_SECRET_KEY=change-me-local -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest</code>
+                <code>docker run -d --name magrathea-storage -p 8080:8080 -p 8081:8081 -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e WEBDAV_API_ENABLED=true -e MAGRATHEA_ROOT_ACCESS_KEY=admin -e MAGRATHEA_ROOT_SECRET_KEY=change-me-local -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest</code>
                 <button
                   type="button"
                   class="copy-btn"
-                  data-copy="docker run -d --name magrathea-storage -p 8080:8080 -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e WEBDAV_API_ENABLED=true -e MAGRATHEA_ROOT_ACCESS_KEY=admin -e MAGRATHEA_ROOT_SECRET_KEY=change-me-local -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest"
+                  data-copy="docker run -d --name magrathea-storage -p 8080:8080 -p 8081:8081 -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e WEBDAV_API_ENABLED=true -e MAGRATHEA_ROOT_ACCESS_KEY=admin -e MAGRATHEA_ROOT_SECRET_KEY=change-me-local -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest"
                 >
                   Copy
                 </button>
@@ -370,11 +371,31 @@
                 <button type="button" class="copy-btn" data-copy="rclone mkdir magrathea:workspace">Copy</button>
               </div>
               <div class="quickstart-endpoints">
+                <span><strong>Web UI:</strong> <code>http://your-server:8081</code></span>
                 <span><strong>S3:</strong> <code>http://your-server:8080</code></span>
                 <span><strong>WebDAV:</strong> <code>http://your-server:8080/webdav/workspace/</code></span>
                 <span><strong>SMB:</strong> <code>smb://your-server/workspace</code></span>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="web-ui" class="section section--compact section--panel" aria-labelledby="webui-callout-title">
+        <div class="shell">
+          <div class="callout-strip">
+            <div>
+              <h2 id="webui-callout-title">Built-in Web UI — Administration &amp; User Workspace</h2>
+              <p>
+                Explore the step-by-step illustrated guide covering scoped S3 access keys, versioned
+                buckets, temporary signed share links, 1-click version rewind, and the
+                multi-protocol device connection assistant on port <code>:8081</code>.
+              </p>
+            </div>
+            <a class="product-link" href="ui/">
+              <span>Open Web UI Guide</span>
+              <span aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
       </section>

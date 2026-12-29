@@ -75,6 +75,7 @@ PROTOCOL_SUBPAGES = (
 required_files = [
     "index.html",
     "object-storage/index.html",
+    "object-storage/ui/index.html",
     *PROTOCOL_SUBPAGES,
     "object-storage/benchmarks/index.html",
     "404.html",
@@ -95,6 +96,7 @@ for filename in required_files:
 
 index = parse(ROOT / "index.html")
 obj_page = parse(ROOT / "object-storage/index.html")
+ui_page = parse(ROOT / "object-storage/ui/index.html")
 proto_docs = {rel: parse(ROOT / rel) for rel in PROTOCOL_SUBPAGES}
 bench_page = parse(ROOT / "object-storage/benchmarks/index.html")
 not_found = parse(ROOT / "404.html")
@@ -218,13 +220,26 @@ if obj_page:
     ):
         require(token in obj_lower, f"object-storage page missing protocol adapter token: {token}")
 
-    for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "benchmarks/"):
+    for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "ui/", "benchmarks/"):
         require(
             any(a.get("href") == target_href for a in obj_page.links),
             f"object-storage hub must link to dedicated subpage: {target_href}",
         )
 
     validate_links(obj_page, ROOT / "object-storage")
+
+if ui_page:
+    validate_common_hygiene(ui_page, "object-storage ui guide")
+    for section_id in ("surfaces", "admin-scenarios", "workspace-scenarios"):
+        require(section_id in ui_page.ids, f"ui guide must expose #{section_id}")
+    require(len(ui_page.images) >= 8, f"ui guide must embed live UI screenshots, got {len(ui_page.images)}")
+    for img in ui_page.images:
+        src = img.get("src", "")
+        if "assets/img/ui/" in src:
+            resolved = (ROOT / "object-storage/ui" / src).resolve()
+            require(resolved.is_file(), f"missing UI screenshot on disk: {src}")
+            require(bool(img.get("alt", "").strip()), f"UI screenshot missing descriptive alt text: {src}")
+    validate_links(ui_page, ROOT / "object-storage/ui")
 
 for rel, doc in proto_docs.items():
     if not doc:

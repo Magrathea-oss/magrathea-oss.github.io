@@ -20,9 +20,9 @@
     <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
     <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/manual/" />
     <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../../assets/css/site.css?v=20261230p4" />
-    <script src="../../assets/js/api-catalog.js?v=20261230p4" defer></script>
-    <script src="../../assets/js/site.js?v=20261230p4" defer></script>
+    <link rel="stylesheet" href="../../assets/css/site.css?v=20261230p5" />
+    <script src="../../assets/js/api-catalog.js?v=20261230p5" defer></script>
+    <script src="../../assets/js/site.js?v=20261230p5" defer></script>
     <title>User Manual &amp; Complete API Reference — Magrathea Object Storage</title>
   </head>
   <body>
@@ -1494,9 +1494,15 @@ docker compose up -d</code></pre>
               <div class="protocol-grid">
                 <article class="protocol-card">
                   <h4>1. Unified <code>magrathea</code> CLI &amp; <code>curl</code></h4>
-                  <pre class="code-block"><code>magrathea table list --endpoint http://127.0.0.1:8080   --access-key "$AWS_ACCESS_KEY_ID" --secret-key "$AWS_SECRET_ACCESS_KEY"
+                  <pre class="code-block"><code>magrathea table list \
+  --endpoint http://127.0.0.1:8080 \
+  --access-key "$AWS_ACCESS_KEY_ID" \
+  --secret-key "$AWS_SECRET_ACCESS_KEY"
 
-curl -X PUT http://127.0.0.1:8080/tables   -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY"   -H "Content-Type: application/json" -d '{"name":"analytics-lake"}'</code></pre>
+curl -X PUT http://127.0.0.1:8080/tables \
+  -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"analytics-lake"}'</code></pre>
                 </article>
                 <article class="protocol-card">
                   <h4>2. DuckDB</h4>
@@ -1504,7 +1510,8 @@ curl -X PUT http://127.0.0.1:8080/tables   -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_AC
 
 CREATE SECRET magrathea_s3 (
   TYPE S3, KEY_ID 'AKIA...', SECRET 'your-secret',
-  ENDPOINT '127.0.0.1:8080', URL_STYLE 'path', USE_SSL false
+  ENDPOINT '127.0.0.1:8080',
+  URL_STYLE 'path', USE_SSL false
 );
 
 ATTACH 'analytics-lake' AS lake (
@@ -1514,7 +1521,9 @@ ATTACH 'analytics-lake' AS lake (
   TOKEN 'AKIA...:your-secret'
 );
 
-SELECT region, SUM(amount) FROM lake.sales.orders GROUP BY region;</code></pre>
+SELECT region, SUM(amount)
+FROM lake.sales.orders
+GROUP BY region;</code></pre>
                 </article>
                 <article class="protocol-card">
                   <h4>3. Python (<code>PyIceberg</code> &amp; <code>Polars</code>)</h4>
@@ -1526,14 +1535,28 @@ catalog = RestCatalog(
     uri="http://127.0.0.1:8080/iceberg/v1",
     warehouse="analytics-lake",
     credential="AKIA...:your-secret",
-    **{"s3.endpoint": "http://127.0.0.1:8080", "s3.path-style-access": "true"},
+    **{
+        "s3.endpoint": "http://127.0.0.1:8080",
+        "s3.path-style-access": "true",
+    },
 )
 tbl = catalog.load_table("sales.orders")
-print(pl.scan_iceberg(tbl).filter(pl.col("amount") &gt; 100).collect())</code></pre>
+df = pl.scan_iceberg(tbl).filter(
+    pl.col("amount") &gt; 100
+).collect()
+print(df)</code></pre>
                 </article>
                 <article class="protocol-card">
                   <h4>4. Apache Spark 3.5+ (Time-Travel SQL)</h4>
-                  <pre class="code-block"><code>spark-sql   --conf spark.sql.catalog.magrathea=org.apache.iceberg.spark.SparkCatalog   --conf spark.sql.catalog.magrathea.type=rest   --conf spark.sql.catalog.magrathea.uri=http://127.0.0.1:8080/iceberg/v1   --conf spark.sql.catalog.magrathea.warehouse=analytics-lake   --conf spark.sql.catalog.magrathea.credential=AKIA...:your-secret   --conf spark.sql.catalog.magrathea.s3.endpoint=http://127.0.0.1:8080   --conf spark.sql.catalog.magrathea.s3.path-style-access=true   -e "SELECT * FROM magrathea.sales.orders VERSION AS OF 1;"</code></pre>
+                  <pre class="code-block"><code>spark-sql \
+  --conf spark.sql.catalog.m=org.apache.iceberg.spark.SparkCatalog \
+  --conf spark.sql.catalog.m.type=rest \
+  --conf spark.sql.catalog.m.uri=http://127.0.0.1:8080/iceberg/v1 \
+  --conf spark.sql.catalog.m.warehouse=analytics-lake \
+  --conf spark.sql.catalog.m.credential=AKIA...:your-secret \
+  --conf spark.sql.catalog.m.s3.endpoint=http://127.0.0.1:8080 \
+  --conf spark.sql.catalog.m.s3.path-style-access=true \
+  -e "SELECT * FROM m.sales.orders VERSION AS OF 1;"</code></pre>
                 </article>
               </div>
             </section>
@@ -1801,24 +1824,8 @@ storage:
           <!-- CHAPTER 11: AWS-GRADE OPERATION-BY-OPERATION API REFERENCE -->
           <!-- ========================================================== -->
           <article id="api-reference-chapter" class="gitbook-chapter" data-chapter="api-reference-chapter" data-chapter-title="11. API Reference (208 Actions)">
-            <header class="gitbook-chapter-head">
-              <span class="gitbook-chapter-badge">Chapter 11 of 12 · Complete API Reference</span>
-              <h2>11. Complete Action-by-Action API Reference (208 Operations)</h2>
-              <p class="gitbook-chapter-lead">
-                Modeled directly after the AWS S3 &amp; S3 Tables API Reference: select or search
-                <strong>any individual operation</strong> below (covering all <strong>111 official
-                Amazon S3 actions</strong> + <code>SearchObjects</code>, <strong>27 AWS S3 Tables
-                <code>/tables</code> actions</strong>, <strong>16 Apache Iceberg REST Catalog v1
-                <code>/iceberg/v1</code> endpoints</strong>, <strong>11 Magrathea Drive
-                <code>/sync/v1</code> actions</strong>, <strong>12 WebDAV RFC 4918 methods</strong>,
-                and <strong>30 STS &amp; Admin Control Plane actions</strong>) to inspect its
-                exact HTTP Request Syntax, URI/Query/Header Parameters, XML/JSON Body Elements,
-                Response Syntax, Fail-Closed Error Codes, Required IAM Permissions, and CLI/Wire Examples.
-              </p>
-            </header>
-
-            <!-- Anchor targets for left-sidebar sub-links 11.1 .. 11.12 -->
-            <div aria-hidden="true">
+            <!-- Anchor targets for left-sidebar sub-links 11.1 .. 11.12 & cross-chapter deep links -->
+            <div aria-hidden="true" style="height:0;overflow:hidden;">
               <span id="api-group-s3-buckets"></span>
               <span id="api-group-s3-objects"></span>
               <span id="api-group-s3-multipart"></span>
@@ -1870,15 +1877,24 @@ storage:
               <span id="api-WebDavUnlock"></span>
             </div>
 
+            <header class="gitbook-chapter-head">
+              <span class="gitbook-chapter-badge">Chapter 11 of 12 · Complete API Reference</span>
+              <h2>11. Complete Action-by-Action API Reference (208 Operations)</h2>
+              <p class="gitbook-chapter-lead">
+                Modeled directly after the AWS S3 &amp; S3 Tables API Reference: select or search
+                <strong>any individual operation</strong> below (covering all <strong>111 official
+                Amazon S3 actions</strong> + <code>SearchObjects</code>, <strong>27 AWS S3 Tables
+                <code>/tables</code> actions</strong>, <strong>16 Apache Iceberg REST Catalog v1
+                <code>/iceberg/v1</code> endpoints</strong>, <strong>11 Magrathea Drive
+                <code>/sync/v1</code> actions</strong>, <strong>12 WebDAV RFC 4918 methods</strong>,
+                and <strong>30 STS &amp; Admin Control Plane actions</strong>) to inspect its
+                exact HTTP Request Syntax, URI/Query/Header Parameters, XML/JSON Body Elements,
+                Response Syntax, Fail-Closed Error Codes, Required IAM Permissions, and CLI/Wire Examples.
+              </p>
+            </header>
+
             <div class="aws-api-workbench" data-aws-api-workbench>
-              <aside class="aws-api-sidebar" aria-label="API Actions Index">
-                <input
-                  type="search"
-                  class="gitbook-filter"
-                  data-aws-api-search
-                  placeholder="Search 208 actions, URIs, IAM…"
-                  aria-label="Search 208 API operations"
-                />
+              <div class="aws-api-toolbar" role="region" aria-label="API family, operation selector, and search">
                 <select class="gitbook-filter" data-aws-api-group aria-label="Filter by API service or category">
                   <option value="all" selected>All 12 API Families (208 Actions)</option>
                   <option value="s3-buckets">11.1 S3 — Service &amp; Buckets (7)</option>
@@ -1894,12 +1910,41 @@ storage:
                   <option value="drive-webdav">11.11 Magrathea Drive (/sync/v1) &amp; WebDAV (23)</option>
                   <option value="admin-sts">11.12 STS Federation &amp; Admin Control Plane (30)</option>
                 </select>
-                <span class="badge badge--active" data-aws-api-count>208 of 208 operations</span>
+
+                <select class="gitbook-filter" data-aws-api-select aria-label="Select individual API operation"></select>
+
+                <input
+                  type="search"
+                  class="gitbook-filter"
+                  data-aws-api-search
+                  placeholder="Filter 208 actions, URIs, IAM, errors…"
+                  aria-label="Search 208 API operations"
+                />
+
+                <div class="aws-api-toolbar-actions">
+                  <div class="aws-api-toolbar-group">
+                    <button type="button" class="aws-api-nav-btn" data-aws-api-dir-toggle aria-expanded="false">
+                      Browse All Actions (208)
+                    </button>
+                    <span class="badge badge--active" data-aws-api-count>208 / 208</span>
+                  </div>
+                  <div class="aws-api-toolbar-group">
+                    <button type="button" class="aws-api-nav-btn" data-aws-api-prev title="Previous operation">
+                      ← Prev
+                    </button>
+                    <button type="button" class="aws-api-nav-btn" data-aws-api-next title="Next operation">
+                      Next →
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="aws-api-directory" data-aws-api-directory hidden>
                 <ul class="aws-api-list" data-aws-api-list></ul>
-              </aside>
+              </div>
 
               <div class="aws-api-detail" data-aws-api-detail aria-live="polite">
-                <p>Select any action from the API tree to view its full specification, or consult <code>docs/api-reference.adoc</code> in the repository for offline AsciiDoc/PDF rendering.</p>
+                <p>Select any action from the API selector above to view its full specification, or consult <code>docs/api-reference.adoc</code> in the repository for offline AsciiDoc/PDF rendering.</p>
               </div>
             </div>
 

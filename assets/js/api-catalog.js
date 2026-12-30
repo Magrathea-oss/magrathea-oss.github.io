@@ -12,7 +12,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the list of general-purpose buckets owned by or accessible to the authenticated sender.",
     "description": "Enumerates buckets in canonical lexicographical order from the durable bucket registry (or Ratis cluster state machine in HA3 mode). Supports optional pagination via max-buckets and continuation-token as well as prefix filtering, returning standard S3 ListAllMyBucketsResult XML (or JSON when Accept: application/json is requested).",
     "authNotes": "Requires s3:ListAllMyBuckets on arn:aws:s3:::*. Anonymous requests are rejected with 403 AccessDenied.",
-    "requestSyntax": "GET /?max-buckets=100&prefix=prod- HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /?max-buckets=100&prefix=prod- HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -160,7 +160,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Lists S3 Express One Zone directory buckets (--x-s3 suffix) registered on the node or cluster.",
     "description": "Dispatched when ?directory-buckets is present or when the Host header targets an s3express-* endpoint. Filters the durable bucket registry to directory buckets configured with DataRedundancy=SingleAvailabilityZone / Location Type=AvailabilityZone.",
     "authNotes": "Requires s3:ListAllMyBuckets (or s3express:ListAllMyDirectoryBuckets).",
-    "requestSyntax": "GET /?directory-buckets&max-directory-buckets=100 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /?directory-buckets&max-directory-buckets=100 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -285,7 +285,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Creates a new bucket in the unified namespace with optional Object Lock (WORM), Canned ACL, Object Ownership, and LocationConstraint.",
     "description": "Atomically registers a DNS-compliant bucket name (3..63 chars) in the durable BucketStore (or Ratis consensus log in Fixed-HA3 / dynamic cluster mode). Every created bucket is immediately visible 1:1 across S3, WebDAV, SMB, Native Apple Time Machine, and Magrathea Drive. Passing x-amz-bucket-object-lock-enabled: true permanently enables WORM Object Lock and automatically activates Object Versioning.",
     "authNotes": "Requires s3:CreateBucket on arn:aws:s3:::{Bucket}. Setting a public x-amz-acl fails closed if account/default PublicAccessBlock forbids public ACLs.",
-    "requestSyntax": "PUT /{Bucket} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-acl: private|public-read|public-read-write|authenticated-read\nx-amz-bucket-object-lock-enabled: true|false\nx-amz-object-ownership: BucketOwnerEnforced|BucketOwnerPreferred|ObjectWriter\nContent-Type: application/xml\nContent-Length: 199\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CreateBucketConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <LocationConstraint>eu-central-1</LocationConstraint>\n</CreateBucketConfiguration>",
+    "requestSyntax": "PUT /{Bucket} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-acl: private|public-read|public-read-write|authenticated-read\nx-amz-bucket-object-lock-enabled: true|false\nx-amz-object-ownership: BucketOwnerEnforced|BucketOwnerPreferred|ObjectWriter\nContent-Type: application/xml\nContent-Length: 199\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CreateBucketConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <LocationConstraint>eu-central-1</LocationConstraint>\n</CreateBucketConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -457,7 +457,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Determines whether a bucket exists and whether the caller has permission to access it.",
     "description": "Performs an O(1) metadata lookup against the bucket registry without scanning object references, returning x-amz-bucket-region on success.",
     "authNotes": "Requires s3:ListBucket on arn:aws:s3:::{Bucket}. Enforces x-amz-expected-bucket-owner when supplied.",
-    "requestSyntax": "HEAD /{Bucket} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-expected-bucket-owner: magrathea-owner",
+    "requestSyntax": "HEAD /{Bucket} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-expected-bucket-owner: magrathea-owner",
     "requestParams": [
       [
         "Host",
@@ -564,7 +564,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Deletes an empty bucket and its associated bucket-level metadata configurations.",
     "description": "Verifies in O(1) via the OrderedDiskReferenceIndex and S3ObjectVersionStore that zero live objects, historical versions, or delete markers remain in the bucket before removing its BucketConfig entry and quota ledger.",
     "authNotes": "Requires s3:DeleteBucket on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-expected-bucket-owner: magrathea-owner",
+    "requestSyntax": "DELETE /{Bucket} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-expected-bucket-owner: magrathea-owner",
     "requestParams": [
       [
         "Host",
@@ -680,7 +680,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the Region (LocationConstraint) configured when the bucket was created.",
     "description": "Reads the persisted LocationConstraint from BucketConfig. Per AWS S3 wire compatibility, buckets in us-east-1 return an empty <LocationConstraint/> element while non-default regions return their region string.",
     "authNotes": "Requires s3:GetBucketLocation on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?location HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?location HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -804,7 +804,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Issues short-lived S3 Express session credentials scoped to a specific bucket for low-latency data-plane requests.",
     "description": "Generates time-bounded session credentials (AccessKeyId, SecretAccessKey, SessionToken, Expiration) bound to either ReadOnly or ReadWrite mode as requested by x-amz-create-session-mode.",
     "authNotes": "Requires s3:CreateSession on arn:aws:s3:::{Bucket}. Resulting token is passed via x-amz-s3session-token or X-Amz-Security-Token.",
-    "requestSyntax": "GET /{Bucket}?session HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-create-session-mode: ReadOnly|ReadWrite",
+    "requestSyntax": "GET /{Bucket}?session HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-create-session-mode: ReadOnly|ReadWrite",
     "requestParams": [
       [
         "Host",
@@ -936,7 +936,7 @@ window.MAGRATHEA_API_CATALOG = [
         "x-amz-create-session-mode is neither ReadOnly nor ReadWrite."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api create-session --bucket hot-scratch--use1-az1--x-s3 --session-mode ReadWrite",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api create-session \\\n  --bucket hot-scratch--use1-az1--x-s3 --session-mode ReadWrite",
     "httpExample": "GET /hot-scratch--use1-az1--x-s3?session HTTP/1.1\nx-amz-create-session-mode: ReadOnly\n\nHTTP/1.1 200 OK\n<CreateSessionResult>...</CreateSessionResult>"
   },
   {
@@ -951,7 +951,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Streams an object through the selected YAML Storage Policy pipeline and commits an atomic immutable manifest.",
     "description": "Ingests an unsplit reactive Flux<DataBuffer> stream (zero upfront chunking when DEDUP and ERASURE_CODING are disabled), verifies single-pass SigV4 and all 5 flexible checksums (CRC32, CRC32C, CRC64NVME, SHA-1, SHA-256 + Content-MD5) fail-closed before commit, executes the bucket or x-amz-storage-class saving pipeline (DEDUP -> COMPRESS -> CRYPT/PQC -> Reed-Solomon EC), enforces per-key If-Match / If-None-Match preconditions and bucket byte quotas, assigns a durable versionId when Versioning is Enabled, and notifies WebDAV, SMB, Time Machine, Drive /sync/v1, Bucket Notifications, WAN Replication, and S3 Metadata Tables.",
     "authNotes": "Requires s3:PutObject on arn:aws:s3:::{Bucket}/{Key}. Additional headers x-amz-tagging, x-amz-acl, x-amz-object-lock-retain-until-date, or x-amz-object-lock-legal-hold require their corresponding IAM sub-permissions.",
-    "requestSyntax": "PUT /{Bucket}/{Key+} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/octet-stream\nContent-Length: 1048576\nx-amz-storage-class: STANDARD|PLAIN|ZSTD_ARCHIVE|ENCRYPTED_STANDARD|PARANOID_MODE|GLACIER\nx-amz-checksum-sha256: <base64-sha256>\nIf-None-Match: *\nx-amz-server-side-encryption: AES256|aws:kms\nx-amz-tagging: env=prod&team=core\nx-amz-meta-custom-key: custom-value\nx-amz-object-lock-mode: GOVERNANCE|COMPLIANCE\nx-amz-object-lock-retain-until-date: 2030-01-01T00:00:00Z\nx-amz-object-lock-legal-hold: ON|OFF\n\n<raw binary object stream>",
+    "requestSyntax": "PUT /{Bucket}/{Key+} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/octet-stream\nContent-Length: 1048576\nx-amz-storage-class: STANDARD|PLAIN|ZSTD_ARCHIVE|ENCRYPTED_STANDARD|PARANOID_MODE|GLACIER\nx-amz-checksum-sha256: <base64-sha256>\nIf-None-Match: *\nx-amz-server-side-encryption: AES256|aws:kms\nx-amz-tagging: env=prod&team=core\nx-amz-meta-custom-key: custom-value\nx-amz-object-lock-mode: GOVERNANCE|COMPLIANCE\nx-amz-object-lock-retain-until-date: 2030-01-01T00:00:00Z\nx-amz-object-lock-legal-hold: ON|OFF\n\n<raw binary object stream>",
     "requestParams": [
       [
         "Host",
@@ -1214,7 +1214,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Streams an object (or a stripe/window-targeted HTTP 206 byte range) in exact inverse pipeline order.",
     "description": "Resolves the latest reference (or historical versionId) in O(1), verifies manifest byte integrity via the checksum-keyed snapshot cache, executes the exact inverse transform plan recorded in the immutable manifest (Reed-Solomon healthy-read zero-parity fast-path or k-of-(k+m) reconstruction -> AEAD/ML-KEM decrypt -> streaming decompress -> window concat), and streams response-native Netty buffers directly to the socket. Supports targeted Range: bytes=start-end reads without decoding non-intersecting EC stripes or PQC windows.",
     "authNotes": "Requires s3:GetObject (or s3:GetObjectVersion) or public-read ACL / Bucket Policy when not blocked by PublicAccessBlock.",
-    "requestSyntax": "GET /{Bucket}/{Key+}?versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nRange: bytes=0-65535\nIf-Match: \"9e107d9d372bb6826bd81d3542a419d6\"\nx-amz-checksum-mode: ENABLED",
+    "requestSyntax": "GET /{Bucket}/{Key+}?versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nRange: bytes=0-65535\nIf-Match: \"9e107d9d372bb6826bd81d3542a419d6\"\nx-amz-checksum-mode: ENABLED",
     "requestParams": [
       [
         "Host",
@@ -1453,7 +1453,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Retrieves all committed object metadata, checksums, WORM state, and user headers without opening data shards.",
     "description": "Serves object metadata directly from the manifest parse cache and object-config store in O(1) without reading payload files or reconstructing EC shards.",
     "authNotes": "Requires s3:GetObject (or s3:GetObjectVersion when versionId is supplied).",
-    "requestSyntax": "HEAD /{Bucket}/{Key+}?versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-checksum-mode: ENABLED",
+    "requestSyntax": "HEAD /{Bucket}/{Key+}?versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-checksum-mode: ENABLED",
     "requestParams": [
       [
         "Host",
@@ -1597,7 +1597,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Conditional header did not match."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api head-object --bucket compliance-vault --key reports/2026-annual.pdf",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api head-object \\\n  --bucket compliance-vault --key reports/2026-annual.pdf",
     "httpExample": "HEAD /compliance-vault/reports/2026-annual.pdf HTTP/1.1\n\nHTTP/1.1 200 OK\nContent-Length: 4096\nx-amz-storage-class: PARANOID_MODE"
   },
   {
@@ -1612,7 +1612,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Inserts a Delete Marker on versioned buckets (when versionId is omitted) or permanently deletes an unlocked version.",
     "description": "On unversioned buckets, unlinks the latest reference and schedules fenced background artifact reclamation on the maintenance calendar. On versioned buckets without versionId, commits a non-destructive Delete Marker (even if historical versions are WORM-locked). When an explicit versionId is supplied, checks regulatory WORM LegalHold and Retention fail-closed before permanently removing that version.",
     "authNotes": "Permanent deletion (?versionId=) requires s3:DeleteObjectVersion. Active LegalHold=ON or unexpired COMPLIANCE retention cannot be bypassed by any user; GOVERNANCE retention requires x-amz-bypass-governance-retention: true AND s3:BypassGovernanceRetention.",
-    "requestSyntax": "DELETE /{Bucket}/{Key+}?versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-bypass-governance-retention: true|false\nIf-Match: \"9e107d9d372bb6826bd81d3542a419d6\"",
+    "requestSyntax": "DELETE /{Bucket}/{Key+}?versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-bypass-governance-retention: true|false\nIf-Match: \"9e107d9d372bb6826bd81d3542a419d6\"",
     "requestParams": [
       [
         "Host",
@@ -1758,7 +1758,7 @@ window.MAGRATHEA_API_CATALOG = [
         "If-Match ETag did not match."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api delete-object --bucket team-files --key drafts/old.txt",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api delete-object \\\n  --bucket team-files --key drafts/old.txt",
     "httpExample": "DELETE /team-files/drafts/old.txt HTTP/1.1\n\nHTTP/1.1 204 No Content\nx-amz-delete-marker: true\nx-amz-version-id: dm-0001"
   },
   {
@@ -1773,7 +1773,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Deletes up to 1,000 objects or specific object versions in a single atomic-per-item XML batch request.",
     "description": "Evaluates each <Object><Key/><VersionId/></Object> independently: WORM-protected or missing-version entries return per-key <Error> elements (even when <Quiet>true</Quiet>) without aborting valid sibling deletions in the same batch.",
     "authNotes": "Requires s3:DeleteObject per key and s3:DeleteObjectVersion when VersionId is specified.",
-    "requestSyntax": "POST /{Bucket}?delete HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-MD5: <base64-md5>\nx-amz-bypass-governance-retention: true|false\nContent-Type: application/xml\nContent-Length: 273\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Delete xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Quiet>false</Quiet>\n  <Object>\n    <Key>logs/2026-01.log</Key>\n  </Object>\n  <Object>\n    <Key>logs/2026-02.log</Key>\n    <VersionId>v-00042</VersionId>\n  </Object>\n</Delete>",
+    "requestSyntax": "POST /{Bucket}?delete HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-MD5: <base64-md5>\nx-amz-bypass-governance-retention: true|false\nContent-Type: application/xml\nContent-Length: 273\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Delete xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Quiet>false</Quiet>\n  <Object>\n    <Key>logs/2026-01.log</Key>\n  </Object>\n  <Object>\n    <Key>logs/2026-02.log</Key>\n    <VersionId>v-00042</VersionId>\n  </Object>\n</Delete>",
     "requestParams": [
       [
         "Host",
@@ -1953,7 +1953,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Creates a server-side copy of an existing object (or specific versionId) with conditional source guards and metadata/tag directives.",
     "description": "Executes entirely inside the server without transferring payload bytes over the client network. Supports URL-encoded x-amz-copy-source with optional ?versionId=, four conditional source headers (x-amz-copy-source-if-match, if-none-match, if-modified-since, if-unmodified-since), COPY vs REPLACE directives for user metadata and object tags, and storage-class / encryption transcoding.",
     "authNotes": "Requires s3:GetObject (or s3:GetObjectVersion) on the source object and s3:PutObject on the destination bucket/key.",
-    "requestSyntax": "PUT /{Bucket}/{Key+} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-copy-source: /source-bucket/source-key.parquet?versionId=v-0001\nx-amz-copy-source-if-match: \"9e107d9d372bb6826bd81d3542a419d6\"\nx-amz-metadata-directive: COPY|REPLACE\nx-amz-tagging-directive: COPY|REPLACE\nx-amz-storage-class: ZSTD_ARCHIVE",
+    "requestSyntax": "PUT /{Bucket}/{Key+} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-copy-source: /source-bucket/source-key.parquet?versionId=v-0001\nx-amz-copy-source-if-match: \"9e107d9d372bb6826bd81d3542a419d6\"\nx-amz-metadata-directive: COPY|REPLACE\nx-amz-tagging-directive: COPY|REPLACE\nx-amz-storage-class: ZSTD_ARCHIVE",
     "requestParams": [
       [
         "Host",
@@ -2133,7 +2133,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Atomically renames an object within the same bucket in O(1) metadata time without rewriting physical data shards.",
     "description": "Rebinds the committed manifest reference from x-amz-rename-source to the destination key inside the same bucket without touching or copying bulk payload files, EC shards, or PQC ciphertext.",
     "authNotes": "Requires s3:GetObject and s3:DeleteObject on the source key plus s3:PutObject on the destination key.",
-    "requestSyntax": "PUT /{Bucket}/{DestinationKey+}?rename HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-rename-source: /{Bucket}/{SourceKey}\nIf-None-Match: *",
+    "requestSyntax": "PUT /{Bucket}/{DestinationKey+}?rename HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-rename-source: /{Bucket}/{SourceKey}\nIf-None-Match: *",
     "requestParams": [
       [
         "Host",
@@ -2263,7 +2263,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns selected rich metadata (ETag, Checksum, ObjectParts, StorageClass, ObjectSize) in structured XML.",
     "description": "Projects only the attribute groups listed in x-amz-object-attributes from the committed manifest, including paginated multipart part boundaries and all 5 flexible checksums.",
     "authNotes": "Requires s3:GetObjectAttributes (and s3:GetObjectVersionAttributes when versionId is specified).",
-    "requestSyntax": "GET /{Bucket}/{Key+}?attributes HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-object-attributes: ETag,Checksum,ObjectParts,StorageClass,ObjectSize\nx-amz-max-parts: 1000\nx-amz-part-number-marker: 0",
+    "requestSyntax": "GET /{Bucket}/{Key+}?attributes HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-object-attributes: ETag,Checksum,ObjectParts,StorageClass,ObjectSize\nx-amz-max-parts: 1000\nx-amz-part-number-marker: 0",
     "requestParams": [
       [
         "Host",
@@ -2431,7 +2431,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Rehydrates an archived GLACIER / DEEP_ARCHIVE cold-tier stub back into readable NVMe storage for a bounded number of days.",
     "description": "Verifies the Ed25519 + ML-DSA-65 Post-Quantum integrity seal on the local 0-byte cold stub, fetches and SHA-256-verifies the offloaded payload from the configured cold tier (IlmRemoteColdTierEngine), restores readable status for <Days>, and populates x-amz-restore: ongoing-request=\"false\", expiry-date=\"...\".",
     "authNotes": "Requires s3:RestoreObject on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "POST /{Bucket}/{Key+}?restore HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 215\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<RestoreRequest xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Days>7</Days>\n  <GlacierJobParameters>\n    <Tier>Standard</Tier>\n  </GlacierJobParameters>\n</RestoreRequest>",
+    "requestSyntax": "POST /{Bucket}/{Key+}?restore HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 215\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<RestoreRequest xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Days>7</Days>\n  <GlacierJobParameters>\n    <Tier>Standard</Tier>\n  </GlacierJobParameters>\n</RestoreRequest>",
     "requestParams": [
       [
         "Host",
@@ -2579,7 +2579,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Executes streaming SQL projections and predicates over CSV or JSON Lines objects (including GZIP/ZSTD) using binary AWS EventStream framing.",
     "description": "Evaluates SELECT projections, WHERE predicates, and LIMIT clauses in bounded O(1) memory without buffering the whole object on heap, emitting authentic CRC32-framed binary application/vnd.amazon.eventstream messages (Records, Stats, End).",
     "authNotes": "Requires s3:GetObject on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "POST /{Bucket}/{Key+}?select&select-type=2 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 589\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<SelectObjectContentRequest xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Expression>SELECT s.region, s.amount FROM S3Object s WHERE CAST(s.amount AS FLOAT) &gt; 100.0 LIMIT 50</Expression>\n  <ExpressionType>SQL</ExpressionType>\n  <InputSerialization>\n    <CompressionType>NONE|GZIP</CompressionType>\n    <CSV><FileHeaderInfo>USE</FileHeaderInfo><FieldDelimiter>,</FieldDelimiter></CSV>\n  </InputSerialization>\n  <OutputSerialization>\n    <JSON><RecordDelimiter>\\n</RecordDelimiter></JSON>\n  </OutputSerialization>\n</SelectObjectContentRequest>",
+    "requestSyntax": "POST /{Bucket}/{Key+}?select&select-type=2 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 589\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<SelectObjectContentRequest xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Expression>SELECT s.region, s.amount FROM S3Object s WHERE CAST(s.amount AS FLOAT) &gt; 100.0 LIMIT 50</Expression>\n  <ExpressionType>SQL</ExpressionType>\n  <InputSerialization>\n    <CompressionType>NONE|GZIP</CompressionType>\n    <CSV><FileHeaderInfo>USE</FileHeaderInfo><FieldDelimiter>,</FieldDelimiter></CSV>\n  </InputSerialization>\n  <OutputSerialization>\n    <JSON><RecordDelimiter>\\n</RecordDelimiter></JSON>\n  </OutputSerialization>\n</SelectObjectContentRequest>",
     "requestParams": [
       [
         "Host",
@@ -2738,7 +2738,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Generates a valid Bencoded BitTorrent v1 metainfo (.torrent) descriptor with SHA-1 piece hashes for an object.",
     "description": "Streams the committed object to compute authentic 256 KiB SHA-1 piece digests and returns an application/x-bittorrent bencoded dictionary.",
     "authNotes": "Requires s3:GetObjectTorrent or s3:GetObject.",
-    "requestSyntax": "GET /{Bucket}/{Key+}?torrent HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}/{Key+}?torrent HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -2840,7 +2840,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Target object does not exist."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-torrent --bucket releases --key iso/linux.iso ./linux.iso.torrent",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-torrent \\\n  --bucket releases --key iso/linux.iso ./linux.iso.torrent",
     "httpExample": "GET /releases/iso/linux.iso?torrent HTTP/1.1\n\nHTTP/1.1 200 OK\nContent-Type: application/x-bittorrent"
   },
   {
@@ -2855,7 +2855,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Accepts transformed GetObject payloads and response metadata from S3 Object Lambda style compute workers.",
     "description": "Validates x-amz-request-route and x-amz-request-token headers and streams transformed bytes back to the awaiting caller exchange.",
     "authNotes": "Requires valid x-amz-request-route, x-amz-request-token, and SigV4 authentication.",
-    "requestSyntax": "POST /WriteGetObjectResponse HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-request-route: route-01\nx-amz-request-token: tok-99182\nx-amz-fwd-status: 200\nx-amz-fwd-header-Content-Type: application/json\n\n<transformed payload stream>",
+    "requestSyntax": "POST /WriteGetObjectResponse HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-request-route: route-01\nx-amz-request-token: tok-99182\nx-amz-fwd-status: 200\nx-amz-fwd-header-Content-Type: application/json\n\n<transformed payload stream>",
     "requestParams": [
       [
         "Host",
@@ -2980,7 +2980,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Rotates or upgrades an existing object's DEK envelope (including zero-copy classical-to-Post-Quantum ML-KEM-1024 header re-wrapping).",
     "description": "Re-wraps the object's Data Encryption Key header (e.g. upgrading AES-256 KEK wrapping to Hybrid ML-KEM-1024) in O(1) without decrypting or rewriting GiBs of bulk frame ciphertext on disk (ADR 0143).",
     "authNotes": "Requires s3:PutObject and encryption authority on the target object.",
-    "requestSyntax": "PUT /{Bucket}/{Key+}?encryption HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-server-side-encryption: AES256|aws:kms|ML_KEM_1024\nx-amz-server-side-encryption-aws-kms-key-id: pqc-sovereign-mlkem1024-key",
+    "requestSyntax": "PUT /{Bucket}/{Key+}?encryption HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-server-side-encryption: AES256|aws:kms|ML_KEM_1024\nx-amz-server-side-encryption-aws-kms-key-id: pqc-sovereign-mlkem1024-key",
     "requestParams": [
       [
         "Host",
@@ -3111,7 +3111,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Lists current live objects in unsigned UTF-8 key order using O(max-keys) LSM/SSTable cursor seeks.",
     "description": "Seeks directly into OrderedDiskReferenceIndex (O(1) heap RAM even above 1,000,000 keys), folds hierarchical prefixes via delimiter into <CommonPrefixes>, and issues bucket-bound HMAC-SHA256 NextContinuationToken cursors that reject cross-bucket token replay fail-closed.",
     "authNotes": "Requires s3:ListBucket on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?list-type=2&prefix=2026/&delimiter=/&max-keys=1000&fetch-owner=true HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?list-type=2&prefix=2026/&delimiter=/&max-keys=1000&fetch-owner=true HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -3301,7 +3301,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Legacy S3 ListObjects v1 marker-paginated bucket listing.",
     "description": "Walks OrderedDiskReferenceIndex starting strictly after marker in O(max-keys) bounded pages for legacy S3 v1 SDKs and tools.",
     "authNotes": "Requires s3:ListBucket on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?prefix=backups/&marker=backups/2026-01.tar&max-keys=500 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?prefix=backups/&marker=backups/2026-01.tar&max-keys=500 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -3438,7 +3438,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Lists every live version, historical noncurrent version, and Delete Marker in a bucket.",
     "description": "Paginates through S3ObjectVersionStore in O(max-keys) pages ordered by UTF-8 key and newest-first version chronology, enabling Time-Travel recovery of overwritten or deleted files.",
     "authNotes": "Requires s3:ListBucketVersions on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?versions&prefix=docs/&max-keys=500 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?versions&prefix=docs/&max-keys=500 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -3573,7 +3573,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Bucket does not exist."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api list-object-versions --bucket team-files --prefix docs/",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api list-object-versions \\\n  --bucket team-files --prefix docs/",
     "httpExample": "GET /team-files?versions HTTP/1.1\n\nHTTP/1.1 200 OK\n<ListVersionsResult>...</ListVersionsResult>"
   },
   {
@@ -3588,7 +3588,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Magrathea sub-20 ms secondary-index query filtering objects by tag, user metadata, content-type, byte size, and timestamp.",
     "description": "Queries SecondaryObjectMetadataIndex directly on disk without full bucket scans, supporting predicates on tag:<k>=<v>, meta:<k>=<v>, contentType=<mime>, minSize=<bytes>, maxSize=<bytes>, and modifiedAfter=<iso>.",
     "authNotes": "Requires s3:ListBucket on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?search=tag:department=finance&max-keys=100 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?search=tag:department=finance&max-keys=100 HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -3712,7 +3712,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Initiates a durable multipart upload session and returns an UploadId.",
     "description": "Persists a durable MultipartUploadState session (replicated via Ratis in HA3 cluster mode) capturing target Storage Class, SSE-S3/SSE-C/SSE-KMS settings, flexible checksum algorithm, user metadata, tags, and WORM Object Lock attributes.",
     "authNotes": "Requires s3:PutObject on arn:aws:s3:::{Bucket}/{Key} (or bucket ARN for ListMultipartUploads).",
-    "requestSyntax": "POST /{Bucket}/{Key+}?uploads HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/octet-stream\nx-amz-storage-class: STANDARD|PLAIN|ZSTD_ARCHIVE|PARANOID_MODE\nx-amz-checksum-algorithm: CRC32|CRC32C|CRC64NVME|SHA1|SHA256\nx-amz-server-side-encryption: AES256|aws:kms\nx-amz-tagging: project=lakehouse",
+    "requestSyntax": "POST /{Bucket}/{Key+}?uploads HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/octet-stream\nx-amz-storage-class: STANDARD|PLAIN|ZSTD_ARCHIVE|PARANOID_MODE\nx-amz-checksum-algorithm: CRC32|CRC32C|CRC64NVME|SHA1|SHA256\nx-amz-server-side-encryption: AES256|aws:kms\nx-amz-tagging: project=lakehouse",
     "requestParams": [
       [
         "Host",
@@ -3864,7 +3864,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Streams part 1..10000 of an active multipart upload with fail-closed digest verification.",
     "description": "Streams part bytes directly to bounded storage without heap aggregation, verifies Content-MD5 and/or x-amz-checksum-* incrementally, and records the durable part descriptor. Drains cleanly across SIGTERM so in-flight uploads remain completable after restart.",
     "authNotes": "Requires s3:PutObject on arn:aws:s3:::{Bucket}/{Key} (or bucket ARN for ListMultipartUploads).",
-    "requestSyntax": "PUT /{Bucket}/{Key+}?partNumber={PartNumber}&uploadId={UploadId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Length: 8388608\nx-amz-checksum-sha256: <base64-sha256>\n\n<binary part stream>",
+    "requestSyntax": "PUT /{Bucket}/{Key+}?partNumber={PartNumber}&uploadId={UploadId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Length: 8388608\nx-amz-checksum-sha256: <base64-sha256>\n\n<binary part stream>",
     "requestParams": [
       [
         "Host",
@@ -4019,7 +4019,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Populates a multipart part by copying a full existing object or an exact byte range server-side.",
     "description": "Reads the full source object or x-amz-copy-source-range: bytes=start-end slice directly inside the server (used heavily by delta band patching in macOS Time Machine sparsebundles and Iceberg compaction) while honoring x-amz-copy-source-if-* preconditions.",
     "authNotes": "Requires s3:GetObject (source) + s3:PutObject (destination) on arn:aws:s3:::{Bucket}/{Key} (or bucket ARN for ListMultipartUploads).",
-    "requestSyntax": "PUT /{Bucket}/{Key+}?partNumber={PartNumber}&uploadId={UploadId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-copy-source: /backups/base-disk.qcow2?versionId=v-0001\nx-amz-copy-source-range: bytes=0-8388607\nx-amz-copy-source-if-match: \"9e107d9d372bb6826bd81d3542a419d6\"",
+    "requestSyntax": "PUT /{Bucket}/{Key+}?partNumber={PartNumber}&uploadId={UploadId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-copy-source: /backups/base-disk.qcow2?versionId=v-0001\nx-amz-copy-source-range: bytes=0-8388607\nx-amz-copy-source-if-match: \"9e107d9d372bb6826bd81d3542a419d6\"",
     "requestParams": [
       [
         "Host",
@@ -4174,7 +4174,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates strictly ascending part numbers and ETags, stitches parts zero-copy for PLAIN or runs the policy pipeline, and commits the assembled object.",
     "description": "Verifies ascending PartNumber order, exact per-part ETag and checksum values, and minimum part size rules. For PLAIN policies (ADR 0132), links MULTIPART_PART artifacts into the committed manifest with zero payload copying; for transformed policies, commits through the configured reversible pipeline and computes the canonical composite ETag (<md5-of-part-md5s>-<N>).",
     "authNotes": "Requires s3:PutObject on arn:aws:s3:::{Bucket}/{Key} (or bucket ARN for ListMultipartUploads).",
-    "requestSyntax": "POST /{Bucket}/{Key+}?uploadId={UploadId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nIf-None-Match: *\nContent-Type: application/xml\nContent-Length: 343\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CompleteMultipartUpload xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Part>\n    <PartNumber>1</PartNumber>\n    <ETag>\"c8afdb36c52cf4727836669019e69222\"</ETag>\n  </Part>\n  <Part>\n    <PartNumber>2</PartNumber>\n    <ETag>\"d9bfdb36c52cf4727836669019e69333\"</ETag>\n  </Part>\n</CompleteMultipartUpload>",
+    "requestSyntax": "POST /{Bucket}/{Key+}?uploadId={UploadId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nIf-None-Match: *\nContent-Type: application/xml\nContent-Length: 343\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CompleteMultipartUpload xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Part>\n    <PartNumber>1</PartNumber>\n    <ETag>\"c8afdb36c52cf4727836669019e69222\"</ETag>\n  </Part>\n  <Part>\n    <PartNumber>2</PartNumber>\n    <ETag>\"d9bfdb36c52cf4727836669019e69333\"</ETag>\n  </Part>\n</CompleteMultipartUpload>",
     "requestParams": [
       [
         "Host",
@@ -4352,7 +4352,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Terminates an in-progress multipart upload and schedules fenced physical reclamation of all uploaded parts.",
     "description": "Transitions the multipart state to terminal ABORTED (so subsequent ListParts or CompleteMultipartUpload immediately return 404 NoSuchUpload) and reclaims uncommitted part artifacts via the non-waiting CAS cleanup fence.",
     "authNotes": "Requires s3:AbortMultipartUpload on arn:aws:s3:::{Bucket}/{Key} (or bucket ARN for ListMultipartUploads).",
-    "requestSyntax": "DELETE /{Bucket}/{Key+}?uploadId={UploadId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}/{Key+}?uploadId={UploadId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -4455,7 +4455,7 @@ window.MAGRATHEA_API_CATALOG = [
         "uploadId does not exist or was already completed."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api abort-multipart-upload --bucket backups --key vm-disk.qcow2 --upload-id \"$UPLOAD_ID\"",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api abort-multipart-upload \\\n  --bucket backups --key vm-disk.qcow2 --upload-id \"$UPLOAD_ID\"",
     "httpExample": "DELETE /{Bucket}/{Key+}?uploadId={UploadId} HTTP/1.1\n\nHTTP/1.1 204 No Content"
   },
   {
@@ -4470,7 +4470,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Lists committed parts (PartNumber, LastModified, ETag, Size, Checksums) for an active multipart upload.",
     "description": "Reads bounded pages from MultipartUploadStateStore (or Ratis consensus state in cluster mode). Returns 404 NoSuchUpload immediately if the upload has been aborted or expired.",
     "authNotes": "Requires s3:ListMultipartUploadParts on arn:aws:s3:::{Bucket}/{Key} (or bucket ARN for ListMultipartUploads).",
-    "requestSyntax": "GET /{Bucket}/{Key+}?uploadId={UploadId}&max-parts={MaxParts}&part-number-marker={Marker} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}/{Key+}?uploadId={UploadId}&max-parts={MaxParts}&part-number-marker={Marker} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -4593,7 +4593,7 @@ window.MAGRATHEA_API_CATALOG = [
         "uploadId does not exist or is in terminal aborted/completed state."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api list-parts --bucket backups --key vm-disk.qcow2 --upload-id \"$UPLOAD_ID\"",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api list-parts \\\n  --bucket backups --key vm-disk.qcow2 --upload-id \"$UPLOAD_ID\"",
     "httpExample": "GET /{Bucket}/{Key+}?uploadId={UploadId}&max-parts={MaxParts}&part-number-marker={Marker} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -4608,7 +4608,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Lists in-progress (uncompleted, non-aborted) multipart upload sessions in a bucket.",
     "description": "Returns active multipart sessions ordered by key and initiation time, supporting prefix/delimiter grouping and compound key-marker + upload-id-marker pagination.",
     "authNotes": "Requires s3:ListBucketMultipartUploads on arn:aws:s3:::{Bucket}/{Key} (or bucket ARN for ListMultipartUploads).",
-    "requestSyntax": "GET /{Bucket}?uploads&prefix={Prefix}&delimiter={Delimiter}&key-marker={KeyMarker}&upload-id-marker={IdMarker}&max-uploads={MaxUploads} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?uploads&prefix={Prefix}&delimiter={Delimiter}&key-marker={KeyMarker}&upload-id-marker={IdMarker}&max-uploads={MaxUploads} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -4746,7 +4746,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the AccessControlPolicy XML grants stored in the object version's YAML ACL sidecar.",
     "description": "Reads the durable .acl.yaml sidecar for the target object or version (synthesizing the canonical owner FULL_CONTROL policy when BucketOwnerEnforced is active).",
     "authNotes": "Requires s3:GetObjectAcl (or s3:GetObjectVersionAcl / READ_ACP ACL grant) on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "GET /{Bucket}/{Key+}?acl&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}/{Key+}?acl&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -4813,7 +4813,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccessControlPolicy xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Owner><ID>magrathea-owner</ID><DisplayName>magrathea</DisplayName></Owner>\n  <AccessControlList>\n    <Grant>\n      <Grantee xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"CanonicalUser\"><ID>magrathea-owner</ID></Grantee>\n      <Permission>FULL_CONTROL</Permission>\n    </Grant>\n  </AccessControlList>\n</AccessControlPolicy>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccessControlPolicy xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Owner><ID>magrathea-owner</ID><DisplayName>magrathea</DisplayName></Owner>\n  <AccessControlList>\n    <Grant>\n      <Grantee xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"CanonicalUser\">\n        <ID>magrathea-owner</ID>\n      </Grantee>\n      <Permission>FULL_CONTROL</Permission>\n    </Grant>\n  </AccessControlList>\n</AccessControlPolicy>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -4862,7 +4862,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Target object or version does not exist."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-acl --bucket team-files --key shared/readme.md",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-acl \\\n  --bucket team-files --key shared/readme.md",
     "httpExample": "GET /{Bucket}/{Key+}?acl&versionId={VersionId} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -4877,7 +4877,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Sets a Canned ACL (x-amz-acl) or explicit XML AccessControlPolicy on an object version and persists it as a .acl.yaml sidecar.",
     "description": "Validates grantees and permission tokens fail-closed, checks Bucket PublicAccessBlock (BlockPublicAcls) and ObjectOwnership (rejecting mutations with 400 AccessControlListNotSupported when BucketOwnerEnforced is active), and atomically writes the YAML ACL sidecar.",
     "authNotes": "Requires s3:PutObjectAcl (or s3:PutObjectVersionAcl / WRITE_ACP ACL grant) on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "PUT /{Bucket}/{Key+}?acl&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-acl: private|public-read|public-read-write|authenticated-read|bucket-owner-read|bucket-owner-full-control\nContent-Type: application/xml\nContent-Length: 410\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccessControlPolicy xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Owner><ID>magrathea-owner</ID></Owner>\n  <AccessControlList>\n    <Grant>\n      <Grantee xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"CanonicalUser\"><ID>auditor-principal</ID></Grantee>\n      <Permission>READ</Permission>\n    </Grant>\n  </AccessControlList>\n</AccessControlPolicy>",
+    "requestSyntax": "PUT /{Bucket}/{Key+}?acl&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-acl: private|public-read|public-read-write|authenticated-read|bucket-owner-read|bucket-owner-full-control\nContent-Type: application/xml\nContent-Length: 410\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccessControlPolicy xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Owner><ID>magrathea-owner</ID></Owner>\n  <AccessControlList>\n    <Grant>\n      <Grantee xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"CanonicalUser\">\n        <ID>auditor-principal</ID>\n      </Grantee>\n      <Permission>READ</Permission>\n    </Grant>\n  </AccessControlList>\n</AccessControlPolicy>",
     "requestParams": [
       [
         "Host",
@@ -5024,7 +5024,7 @@ window.MAGRATHEA_API_CATALOG = [
         "BlockPublicAcls=true and the requested ACL grants public AllUsers/AuthenticatedUsers access."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-object-acl --bucket legacy-share --key public/logo.png --acl public-read",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-object-acl \\\n  --bucket legacy-share --key public/logo.png --acl public-read",
     "httpExample": "PUT /{Bucket}/{Key+}?acl&versionId={VersionId} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -5039,7 +5039,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the TagSet associated with an object or specific historical versionId.",
     "description": "Reads version-isolated tags from durable metadata storage; unknown versionId or Delete Marker targets fail closed with 404 NoSuchVersion / 405 MethodNotAllowed.",
     "authNotes": "Requires s3:GetObjectTagging (or s3:GetObjectVersionTagging) on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "GET /{Bucket}/{Key+}?tagging&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}/{Key+}?tagging&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -5155,7 +5155,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Target object or version does not exist."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-tagging --bucket compliance-vault --key reports/2026-annual.pdf",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-tagging \\\n  --bucket compliance-vault --key reports/2026-annual.pdf",
     "httpExample": "GET /{Bucket}/{Key+}?tagging&versionId={VersionId} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -5170,7 +5170,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Replaces the entire TagSet on an object or specific versionId and updates SecondaryObjectMetadataIndex.",
     "description": "Enforces AWS S3 tag cardinality (<= 10 tags), unique keys, and Unicode length bounds (Key <= 128 chars, Value <= 256 chars), updates SecondaryObjectMetadataIndex for <20 ms ?search= queries, and emits s3:ObjectTagging:Put notifications.",
     "authNotes": "Requires s3:PutObjectTagging (or s3:PutObjectVersionTagging) on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "PUT /{Bucket}/{Key+}?tagging&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-MD5: <base64-md5>\nContent-Type: application/xml\nContent-Length: 189\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Tagging xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <TagSet>\n    <Tag><Key>department</Key><Value>finance</Value></Tag>\n  </TagSet>\n</Tagging>",
+    "requestSyntax": "PUT /{Bucket}/{Key+}?tagging&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-MD5: <base64-md5>\nContent-Type: application/xml\nContent-Length: 189\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Tagging xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <TagSet>\n    <Tag><Key>department</Key><Value>finance</Value></Tag>\n  </TagSet>\n</Tagging>",
     "requestParams": [
       [
         "Host",
@@ -5324,7 +5324,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Removes all tags from an object or specific historical versionId.",
     "description": "Clears the version's tag set, updates SecondaryObjectMetadataIndex, and emits s3:ObjectTagging:Delete event notifications.",
     "authNotes": "Requires s3:DeleteObjectTagging (or s3:DeleteObjectVersionTagging) on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "DELETE /{Bucket}/{Key+}?tagging&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}/{Key+}?tagging&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -5440,7 +5440,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Target object or versionId does not exist."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api delete-object-tagging --bucket compliance-vault --key reports/2026-annual.pdf",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api delete-object-tagging \\\n  --bucket compliance-vault --key reports/2026-annual.pdf",
     "httpExample": "DELETE /{Bucket}/{Key+}?tagging&versionId={VersionId} HTTP/1.1\n\nHTTP/1.1 204 No Content"
   },
   {
@@ -5455,7 +5455,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Retrieves the regulatory WORM Legal Hold status (ON or OFF) for an object version in an Object-Lock-enabled bucket.",
     "description": "Enforces validateDataPlaneAccess (s3:GetObjectLegalHold), verifies that the bucket has WORM Object Lock enabled, and returns the version's regulatory LegalHold XML. Strictly isolated from temporary cooperative WebDAV/SMB editing leases (ADR 0146).",
     "authNotes": "Requires s3:GetObjectLegalHold on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "GET /{Bucket}/{Key+}?legal-hold&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}/{Key+}?legal-hold&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -5576,7 +5576,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Target object or versionId does not exist."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-legal-hold --bucket compliance-vault --key reports/2026-annual.pdf",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-legal-hold \\\n  --bucket compliance-vault --key reports/2026-annual.pdf",
     "httpExample": "GET /{Bucket}/{Key+}?legal-hold&versionId={VersionId} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -5591,7 +5591,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Applies or releases an indefinite regulatory WORM Legal Hold (ON or OFF) on a specific object version.",
     "description": "Regulatory compliance control (SEC 17a-4 / FINRA / CFTC) strictly separated from cooperative WebDAV LOCK/UNLOCK and SMB file leases (ADR 0146). Enforces s3:PutObjectLegalHold via validateDataPlaneAccess, requires an Object-Lock-enabled bucket, and validates <Status> fail-closed: anything other than exact 'ON' or 'OFF' is rejected with 400 MalformedXML so malformed requests can never silently strip an active hold. While ON, permanent version deletion and WebDAV/SMB writes/unlocks are blocked even if retention has expired and even if x-amz-bypass-governance-retention is passed.",
     "authNotes": "Requires s3:PutObjectLegalHold on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "PUT /{Bucket}/{Key+}?legal-hold&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-MD5: <base64-md5>\nContent-Type: application/xml\nContent-Length: 133\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LegalHold xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Status>ON</Status>\n</LegalHold>",
+    "requestSyntax": "PUT /{Bucket}/{Key+}?legal-hold&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-MD5: <base64-md5>\nContent-Type: application/xml\nContent-Length: 133\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LegalHold xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Status>ON</Status>\n</LegalHold>",
     "requestParams": [
       [
         "Host",
@@ -5746,7 +5746,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Retrieves the WORM Object Lock Retention mode (GOVERNANCE or COMPLIANCE) and RetainUntilDate of an object version.",
     "description": "Returns the explicit per-version retention or the inherited bucket default retention persisted at commit time.",
     "authNotes": "Requires s3:GetObjectRetention on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "GET /{Bucket}/{Key+}?retention&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}/{Key+}?retention&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -5873,7 +5873,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Bucket does not have WORM Object Lock enabled."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-retention --bucket compliance-vault --key reports/2026-annual.pdf",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-retention \\\n  --bucket compliance-vault --key reports/2026-annual.pdf",
     "httpExample": "GET /{Bucket}/{Key+}?retention&versionId={VersionId} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -5888,7 +5888,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Sets or extends WORM GOVERNANCE or COMPLIANCE retention on an object version.",
     "description": "Enforces strict WORM monotonicity: COMPLIANCE retention can only be extended to a later RetainUntilDate and can NEVER be shortened, cleared, or downgraded even by the root principal. GOVERNANCE retention can only be shortened or cleared when x-amz-bypass-governance-retention: true is passed by a caller holding s3:BypassGovernanceRetention.",
     "authNotes": "Requires s3:PutObjectRetention (+ s3:BypassGovernanceRetention to shorten GOVERNANCE) on arn:aws:s3:::{Bucket}/{Key}.",
-    "requestSyntax": "PUT /{Bucket}/{Key+}?retention&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-bypass-governance-retention: true|false\nContent-Type: application/xml\nContent-Length: 195\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Retention xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Mode>COMPLIANCE</Mode>\n  <RetainUntilDate>2030-01-01T00:00:00Z</RetainUntilDate>\n</Retention>",
+    "requestSyntax": "PUT /{Bucket}/{Key+}?retention&versionId={VersionId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-bypass-governance-retention: true|false\nContent-Type: application/xml\nContent-Length: 195\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Retention xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Mode>COMPLIANCE</Mode>\n  <RetainUntilDate>2030-01-01T00:00:00Z</RetainUntilDate>\n</Retention>",
     "requestParams": [
       [
         "Host",
@@ -6038,7 +6038,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the bucket's AccessControlPolicy XML grants.",
     "description": "Reads the bucket's ACL grants from durable BucketConfig (or owner-only policy when BucketOwnerEnforced is active).",
     "authNotes": "Requires s3:GetBucketAcl on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?acl HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?acl HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -6098,7 +6098,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccessControlPolicy xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Owner><ID>magrathea-owner</ID></Owner>\n  <AccessControlList>\n    <Grant><Grantee xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"CanonicalUser\"><ID>magrathea-owner</ID></Grantee><Permission>FULL_CONTROL</Permission></Grant>\n  </AccessControlList>\n</AccessControlPolicy>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccessControlPolicy xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Owner><ID>magrathea-owner</ID></Owner>\n  <AccessControlList>\n    <Grant>\n      <Grantee xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"CanonicalUser\">\n        <ID>magrathea-owner</ID>\n      </Grantee>\n      <Permission>FULL_CONTROL</Permission>\n    </Grant>\n  </AccessControlList>\n</AccessControlPolicy>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -6162,7 +6162,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Replaces a bucket's ACL via Canned ACL header or explicit AccessControlPolicy XML.",
     "description": "Supports all bucket Canned ACLs (private, public-read, public-read-write, authenticated-read, log-delivery-write) and explicit XML grants. Rejected with 400 AccessControlListNotSupported when ObjectOwnership is BucketOwnerEnforced, and with 403 AccessDenied when BlockPublicAcls=true blocks a public grant.",
     "authNotes": "Requires s3:PutBucketAcl on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?acl HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-acl: private|public-read|public-read-write|authenticated-read|log-delivery-write\nContent-Type: application/xml\nContent-Length: 415\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccessControlPolicy xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Owner><ID>magrathea-owner</ID></Owner>\n  <AccessControlList>\n    <Grant><Grantee xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"Group\"><URI>http://acs.amazonaws.com/groups/s3/LogDelivery</URI></Grantee><Permission>WRITE</Permission></Grant>\n  </AccessControlList>\n</AccessControlPolicy>",
+    "requestSyntax": "PUT /{Bucket}?acl HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-acl: private|public-read|public-read-write|authenticated-read|log-delivery-write\nContent-Type: application/xml\nContent-Length: 415\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccessControlPolicy xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Owner><ID>magrathea-owner</ID></Owner>\n  <AccessControlList>\n    <Grant>\n      <Grantee xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" xsi:type=\"Group\">\n        <URI>http://acs.amazonaws.com/groups/s3/LogDelivery</URI>\n      </Grantee>\n      <Permission>WRITE</Permission>\n    </Grant>\n  </AccessControlList>\n</AccessControlPolicy>",
     "requestParams": [
       [
         "Host",
@@ -6277,7 +6277,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Invalid Grantee or Permission."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-acl --bucket access-logs --acl log-delivery-write",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-acl \\\n  --bucket access-logs --acl log-delivery-write",
     "httpExample": "PUT /{Bucket}?acl HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -6292,7 +6292,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the IAM resource-based JSON Bucket Policy attached to the bucket.",
     "description": "Returns the stored 2012-10-17 JSON policy document as application/json.",
     "authNotes": "Requires s3:GetBucketPolicy on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?policy HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?policy HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -6416,7 +6416,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and attaches an AWS IAM 2012-10-17 JSON Bucket Policy to the bucket.",
     "description": "Validates Policy Version ('2012-10-17' or '2008-10-17', ADR 0115), rejects unknown Principal types (ADR 0114) and partial Principal wildcards (ADR 0113), checks BlockPublicPolicy when x-amz-confirm-remove-self-bucket-access / public statements are submitted, and enforces Allow/Deny + Condition operators on every subsequent request.",
     "authNotes": "Requires s3:PutBucketPolicy on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?policy HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-confirm-remove-self-bucket-access: false\nContent-Type: application/xml\nContent-Length: 346\n\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"AWS\": \"arn:aws:iam::000000000000:user/analyst\"\n      },\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:ListBucket\"\n      ],\n      \"Resource\": [\n        \"arn:aws:s3:::analytics\",\n        \"arn:aws:s3:::analytics/*\"\n      ]\n    }\n  ]\n}",
+    "requestSyntax": "PUT /{Bucket}?policy HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nx-amz-confirm-remove-self-bucket-access: false\nContent-Type: application/xml\nContent-Length: 346\n\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Principal\": {\n        \"AWS\": \"arn:aws:iam::000000000000:user/analyst\"\n      },\n      \"Action\": [\n        \"s3:GetObject\",\n        \"s3:ListBucket\"\n      ],\n      \"Resource\": [\n        \"arn:aws:s3:::analytics\",\n        \"arn:aws:s3:::analytics/*\"\n      ]\n    }\n  ]\n}",
     "requestParams": [
       [
         "Host",
@@ -6537,7 +6537,7 @@ window.MAGRATHEA_API_CATALOG = [
         "BlockPublicPolicy=true rejected a public Principal: '*' Allow statement."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-policy --bucket analytics --policy file://bucket-policy.json",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-policy \\\n  --bucket analytics --policy file://bucket-policy.json",
     "httpExample": "PUT /{Bucket}?policy HTTP/1.1\n\nHTTP/1.1 204 No Content"
   },
   {
@@ -6552,7 +6552,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Removes the IAM JSON Bucket Policy from the bucket.",
     "description": "Atomically clears the stored bucket policy while preserving ACLs, OwnershipControls, and PublicAccessBlock.",
     "authNotes": "Requires s3:DeleteBucketPolicy on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?policy HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?policy HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -6670,7 +6670,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Evaluates whether the bucket's current policy and ACLs render the bucket public (<IsPublic>true|false</IsPublic>).",
     "description": "Analyzes stored Bucket Policy statements, Canned/XML ACL grants, and effective PublicAccessBlock flags to report truthful public exposure status.",
     "authNotes": "Requires s3:GetBucketPolicyStatus on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?policyStatus HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?policyStatus HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -6794,7 +6794,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the ObjectOwnership rule (BucketOwnerEnforced, BucketOwnerPreferred, or ObjectWriter) for the bucket.",
     "description": "Reads durable OwnershipControls from BucketConfig.",
     "authNotes": "Requires s3:GetBucketOwnershipControls on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?ownershipControls HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?ownershipControls HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -6903,7 +6903,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Explicit ownership controls were deleted or not set."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-bucket-ownership-controls --bucket compliance-vault",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-bucket-ownership-controls \\\n  --bucket compliance-vault",
     "httpExample": "GET /{Bucket}?ownershipControls HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -6918,7 +6918,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Sets ObjectOwnership (e.g. BucketOwnerEnforced to disable all legacy ACLs bucket-wide).",
     "description": "Setting BucketOwnerEnforced immediately disables bucket and object ACL mutations (returning 400 AccessControlListNotSupported on PutBucketAcl/PutObjectAcl) and makes the bucket owner the sole owner of every object.",
     "authNotes": "Requires s3:PutBucketOwnershipControls on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?ownershipControls HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 197\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OwnershipControls xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule><ObjectOwnership>BucketOwnerEnforced</ObjectOwnership></Rule>\n</OwnershipControls>",
+    "requestSyntax": "PUT /{Bucket}?ownershipControls HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 197\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<OwnershipControls xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule><ObjectOwnership>BucketOwnerEnforced</ObjectOwnership></Rule>\n</OwnershipControls>",
     "requestParams": [
       [
         "Host",
@@ -7043,7 +7043,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Removes explicit OwnershipControls from the bucket, reverting to ObjectWriter ACL-compatible mode.",
     "description": "Clears the OwnershipControls rule in durable BucketConfig.",
     "authNotes": "Requires s3:PutBucketOwnershipControls on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?ownershipControls HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?ownershipControls HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -7146,7 +7146,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Bucket does not exist."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api delete-bucket-ownership-controls --bucket legacy-share",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api delete-bucket-ownership-controls \\\n  --bucket legacy-share",
     "httpExample": "DELETE /{Bucket}?ownershipControls HTTP/1.1\n\nHTTP/1.1 204 No Content"
   },
   {
@@ -7161,7 +7161,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the four PublicAccessBlock guardrails configured on the bucket.",
     "description": "Returns BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, and RestrictPublicBuckets flags.",
     "authNotes": "Requires s3:GetBucketPublicAccessBlock on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?publicAccessBlock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?publicAccessBlock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -7285,7 +7285,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Enforces BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy, and RestrictPublicBuckets at runtime.",
     "description": "Persists and immediately enforces all four flags across PutBucketAcl, PutObjectAcl, PutObject, PutBucketPolicy, and anonymous/cross-account data-plane reads.",
     "authNotes": "Requires s3:PutBucketPublicAccessBlock on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?publicAccessBlock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 339\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicAccessBlockConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <BlockPublicAcls>true</BlockPublicAcls>\n  <IgnorePublicAcls>true</IgnorePublicAcls>\n  <BlockPublicPolicy>true</BlockPublicPolicy>\n  <RestrictPublicBuckets>true</RestrictPublicBuckets>\n</PublicAccessBlockConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?publicAccessBlock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 339\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<PublicAccessBlockConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <BlockPublicAcls>true</BlockPublicAcls>\n  <IgnorePublicAcls>true</IgnorePublicAcls>\n  <BlockPublicPolicy>true</BlockPublicPolicy>\n  <RestrictPublicBuckets>true</RestrictPublicBuckets>\n</PublicAccessBlockConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -7428,7 +7428,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Removes the bucket's PublicAccessBlock configuration.",
     "description": "Clears the bucket-level PublicAccessBlock document.",
     "authNotes": "Requires s3:PutBucketPublicAccessBlock on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?publicAccessBlock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?publicAccessBlock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -7546,7 +7546,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the Attribute-Based Access Control (ABAC) tag-matching policy configured on the bucket.",
     "description": "Reads the bucket's ABAC configuration governing required principal-to-object/bucket tag alignment.",
     "authNotes": "Requires s3:GetBucketAbac on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?abac HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?abac HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -7655,7 +7655,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Bucket does not exist."
       ]
     ],
-    "cliExample": "curl -s \"http://127.0.0.1:8080/compliance-vault?abac\" --aws-sigv4 \"aws:amz:us-east-1:s3\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\"",
+    "cliExample": "curl -s \"http://127.0.0.1:8080/compliance-vault?abac\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3\" \\\n  -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\"",
     "httpExample": "GET /{Bucket}?abac HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -7670,7 +7670,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Enables or updates dynamic tag-based Attribute-Based Access Control (ABAC) on the bucket.",
     "description": "When Enabled, S3ReactiveAuthorizationManager verifies at runtime that principal attribute tags match bucket/object tags for every listed TagKey.",
     "authNotes": "Requires s3:PutBucketAbac on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?abac HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 219\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AbacConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Status>Enabled</Status>\n  <RequiredTagKeys><TagKey>department</TagKey></RequiredTagKeys>\n</AbacConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?abac HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 219\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AbacConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Status>Enabled</Status>\n  <RequiredTagKeys><TagKey>department</TagKey></RequiredTagKeys>\n</AbacConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -7786,7 +7786,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Invalid ABAC XML payload."
       ]
     ],
-    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/compliance-vault?abac\" --aws-sigv4 \"aws:amz:us-east-1:s3\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" -d '<AbacConfiguration><Status>Enabled</Status><RequiredTagKeys><TagKey>department</TagKey></RequiredTagKeys></AbacConfiguration>'",
+    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/compliance-vault?abac\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3\" \\\n  -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -d '<AbacConfiguration><Status>Enabled</Status><RequiredTagKeys><TagKey>department</TagKey></RequiredTagKeys></AbacConfiguration>'",
     "httpExample": "PUT /{Bucket}?abac HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -7801,7 +7801,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the ordered CORSConfiguration rules for browser cross-origin requests.",
     "description": "Returns stored CORSRule entries (AllowedOrigin, AllowedMethod, AllowedHeader, ExposeHeader, MaxAgeSeconds) or 404 NoSuchCORSConfiguration when unset.",
     "authNotes": "Requires s3:GetBucketCORS on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?cors HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?cors HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -7925,7 +7925,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and installs ordered browser CORS rules on the bucket.",
     "description": "Validates allowed HTTP methods (GET, PUT, POST, DELETE, HEAD — rejecting unsupported verbs fail-closed while preserving prior configuration), single-wildcard subdomain/header rules, Vary header merging, and credential header boundaries (ADR 0128).",
     "authNotes": "Requires s3:PutBucketCORS on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?cors HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 404\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CORSConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <CORSRule>\n    <AllowedOrigin>https://*.example.com</AllowedOrigin>\n    <AllowedMethod>GET</AllowedMethod>\n    <AllowedMethod>PUT</AllowedMethod>\n    <AllowedHeader>*</AllowedHeader>\n    <ExposeHeader>ETag</ExposeHeader>\n    <MaxAgeSeconds>3600</MaxAgeSeconds>\n  </CORSRule>\n</CORSConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?cors HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 404\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<CORSConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <CORSRule>\n    <AllowedOrigin>https://*.example.com</AllowedOrigin>\n    <AllowedMethod>GET</AllowedMethod>\n    <AllowedMethod>PUT</AllowedMethod>\n    <AllowedHeader>*</AllowedHeader>\n    <ExposeHeader>ETag</ExposeHeader>\n    <MaxAgeSeconds>3600</MaxAgeSeconds>\n  </CORSRule>\n</CORSConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -8047,7 +8047,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Unsupported AllowedMethod (e.g. PATCH/TRACE) or >100 rules."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-cors --bucket web-assets --cors-configuration file://cors.json",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-cors \\\n  --bucket web-assets --cors-configuration file://cors.json",
     "httpExample": "PUT /{Bucket}?cors HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -8062,7 +8062,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Removes all CORS rules from the bucket.",
     "description": "Clears CORSConfiguration so subsequent browser preflight OPTIONS requests receive 403 AccessForbidden while normal S3 reads remain unaffected.",
     "authNotes": "Requires s3:PutBucketCORS on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?cors HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?cors HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -8180,7 +8180,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the versioning state (Unversioned empty XML, Enabled, or Suspended) of a bucket.",
     "description": "Reads VersioningConfiguration from BucketConfig. Unversioned buckets return an empty <VersioningConfiguration/> element per AWS S3 specification.",
     "authNotes": "Requires s3:GetBucketVersioning on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?versioning HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?versioning HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -8304,7 +8304,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Enables or suspends multi-versioning on a bucket.",
     "description": "Transitions the bucket to Enabled (assigning unique immutable versionIds on every PutObject/CopyObject/CompleteMultipartUpload) or Suspended. Fails closed with 409 InvalidBucketState if attempting to suspend versioning on a WORM Object-Lock-enabled bucket.",
     "authNotes": "Requires s3:PutBucketVersioning on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?versioning HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 166\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VersioningConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Status>Enabled</Status>\n</VersioningConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?versioning HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 166\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<VersioningConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Status>Enabled</Status>\n</VersioningConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -8419,7 +8419,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Status is not Enabled or Suspended."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-versioning --bucket team-files --versioning-configuration Status=Enabled",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-versioning \\\n  --bucket team-files --versioning-configuration Status=Enabled",
     "httpExample": "PUT /{Bucket}?versioning HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -8434,7 +8434,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the bucket-level WORM Object Lock enablement status and DefaultRetention rule.",
     "description": "Returns <ObjectLockConfiguration> or 404 ObjectLockConfigurationNotFoundError when Object Lock was never configured on the bucket.",
     "authNotes": "Requires s3:GetBucketObjectLockConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?object-lock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?object-lock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -8549,7 +8549,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Object Lock is not enabled on this bucket."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-lock-configuration --bucket compliance-vault",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-object-lock-configuration \\\n  --bucket compliance-vault",
     "httpExample": "GET /{Bucket}?object-lock HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -8564,7 +8564,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Enables WORM Object Lock and configures optional DefaultRetention (GOVERNANCE or COMPLIANCE, Days or Years) on a bucket.",
     "description": "Automatically ensures Versioning is Enabled and persists DefaultRetention applied to every subsequent object commit across S3, WebDAV, SMB, Time Machine, and Drive.",
     "authNotes": "Requires s3:PutBucketObjectLockConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?object-lock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 306\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ObjectLockConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <ObjectLockEnabled>Enabled</ObjectLockEnabled>\n  <Rule>\n    <DefaultRetention>\n      <Mode>GOVERNANCE</Mode>\n      <Days>90</Days>\n    </DefaultRetention>\n  </Rule>\n</ObjectLockConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?object-lock HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 306\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ObjectLockConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <ObjectLockEnabled>Enabled</ObjectLockEnabled>\n  <Rule>\n    <DefaultRetention>\n      <Mode>GOVERNANCE</Mode>\n      <Days>90</Days>\n    </DefaultRetention>\n  </Rule>\n</ObjectLockConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -8701,7 +8701,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the default ServerSideEncryptionConfiguration (AES256 or aws:kms) of a bucket.",
     "description": "Returns the stored default SSE rule or 404 ServerSideEncryptionConfigurationNotFoundError if default encryption is not configured.",
     "authNotes": "Requires s3:GetEncryptionConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?encryption HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?encryption HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -8825,7 +8825,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Configures automatic default at-rest encryption (SSE-S3 AES256 or SSE-KMS aws:kms) for all objects written to the bucket.",
     "description": "Every subsequent PutObject or CreateMultipartUpload without explicit SSE headers is automatically encrypted using 64 KiB streaming AES-256-GCM frames.",
     "authNotes": "Requires s3:PutEncryptionConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?encryption HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 303\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ServerSideEncryptionConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule>\n    <ApplyServerSideEncryptionByDefault>\n      <SSEAlgorithm>AES256</SSEAlgorithm>\n    </ApplyServerSideEncryptionByDefault>\n  </Rule>\n</ServerSideEncryptionConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?encryption HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 303\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ServerSideEncryptionConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule>\n    <ApplyServerSideEncryptionByDefault>\n      <SSEAlgorithm>AES256</SSEAlgorithm>\n    </ApplyServerSideEncryptionByDefault>\n  </Rule>\n</ServerSideEncryptionConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -8956,7 +8956,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Removes default bucket encryption (previously encrypted objects remain encrypted and readable).",
     "description": "Clears the default encryption rule in BucketConfig without modifying historical encrypted manifests.",
     "authNotes": "Requires s3:PutEncryptionConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?encryption HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?encryption HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -9074,7 +9074,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the active LifecycleConfiguration rules (Expiration, NoncurrentVersionExpiration, AbortIncompleteMultipartUpload, Transition).",
     "description": "Returns stored lifecycle rules or 404 NoSuchLifecycleConfiguration if no rules exist.",
     "authNotes": "Requires s3:GetLifecycleConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -9134,7 +9134,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LifecycleConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule>\n    <ID>expire-logs-30d</ID>\n    <Filter><Prefix>logs/</Prefix></Filter>\n    <Status>Enabled</Status>\n    <Expiration><Days>30</Days></Expiration>\n    <NoncurrentVersionExpiration><NoncurrentDays>7</NoncurrentDays></NoncurrentVersionExpiration>\n    <AbortIncompleteMultipartUpload><DaysAfterInitiation>1</DaysAfterInitiation></AbortIncompleteMultipartUpload>\n  </Rule>\n</LifecycleConfiguration>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LifecycleConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule>\n    <ID>expire-logs-30d</ID>\n    <Filter><Prefix>logs/</Prefix></Filter>\n    <Status>Enabled</Status>\n    <Expiration><Days>30</Days></Expiration>\n    <NoncurrentVersionExpiration><NoncurrentDays>7</NoncurrentDays></NoncurrentVersionExpiration>\n    <AbortIncompleteMultipartUpload>\n      <DaysAfterInitiation>1</DaysAfterInitiation>\n    </AbortIncompleteMultipartUpload>\n  </Rule>\n</LifecycleConfiguration>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -9183,7 +9183,7 @@ window.MAGRATHEA_API_CATALOG = [
         "No lifecycle configuration is attached to the bucket."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-bucket-lifecycle-configuration --bucket team-files",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api get-bucket-lifecycle-configuration \\\n  --bucket team-files",
     "httpExample": "GET /{Bucket}?lifecycle HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -9198,7 +9198,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Installs lifecycle rules executed on the request-isolated maintenance calendar (current/noncurrent expiration, delete-marker cleanup, multipart abort, and ILM cold tiering to GLACIER).",
     "description": "Evaluates Prefix/Tag filters, Days/Date current-version expiration, NoncurrentDays + NewerNoncurrentVersions retention, ExpiredObjectDeleteMarker cleanup, AbortIncompleteMultipartUpload, and <Transition><StorageClass>GLACIER|DEEP_ARCHIVE</StorageClass> offloading bulk bytes to verified PQC-sealed cold stubs.",
     "authNotes": "Requires s3:PutLifecycleConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 446\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LifecycleConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule>\n    <ID>tier-to-glacier-90d</ID>\n    <Filter><Prefix>archives/</Prefix></Filter>\n    <Status>Enabled</Status>\n    <Transition><Days>90</Days><StorageClass>GLACIER</StorageClass></Transition>\n    <NoncurrentVersionExpiration><NoncurrentDays>30</NoncurrentDays></NoncurrentVersionExpiration>\n  </Rule>\n</LifecycleConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 446\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LifecycleConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule>\n    <ID>tier-to-glacier-90d</ID>\n    <Filter><Prefix>archives/</Prefix></Filter>\n    <Status>Enabled</Status>\n    <Transition><Days>90</Days><StorageClass>GLACIER</StorageClass></Transition>\n    <NoncurrentVersionExpiration><NoncurrentDays>30</NoncurrentDays></NoncurrentVersionExpiration>\n  </Rule>\n</LifecycleConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -9332,7 +9332,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Conflicting Expiration fields or invalid XML."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-lifecycle-configuration --bucket team-files --lifecycle-configuration file://lifecycle.json",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-lifecycle-configuration \\\n  --bucket team-files --lifecycle-configuration file://lifecycle.json",
     "httpExample": "PUT /{Bucket}?lifecycle HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -9347,7 +9347,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Legacy S3 v1 alias for GetBucketLifecycleConfiguration reading the shared durable lifecycle rule model.",
     "description": "Returns the configured LifecycleConfiguration XML compatible with legacy S3 v1 SDK clients.",
     "authNotes": "Requires s3:GetLifecycleConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -9407,7 +9407,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LifecycleConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Rule><ID>r1</ID><Prefix>tmp/</Prefix><Status>Enabled</Status><Expiration><Days>7</Days></Expiration></Rule></LifecycleConfiguration>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LifecycleConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule>\n    <ID>r1</ID>\n    <Prefix>tmp/</Prefix>\n    <Status>Enabled</Status>\n    <Expiration>\n      <Days>7</Days>\n    </Expiration>\n  </Rule>\n</LifecycleConfiguration>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -9471,7 +9471,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Legacy S3 v1 alias for PutBucketLifecycleConfiguration accepting top-level <Prefix> lifecycle rules.",
     "description": "Stores rules into the unified lifecycle model readable through both GetBucketLifecycle and GetBucketLifecycleConfiguration.",
     "authNotes": "Requires s3:PutLifecycleConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 244\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LifecycleConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Rule><ID>r1</ID><Prefix>tmp/</Prefix><Status>Enabled</Status><Expiration><Days>7</Days></Expiration></Rule></LifecycleConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 244\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<LifecycleConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Rule>\n    <ID>r1</ID>\n    <Prefix>tmp/</Prefix>\n    <Status>Enabled</Status>\n    <Expiration>\n      <Days>7</Days>\n    </Expiration>\n  </Rule>\n</LifecycleConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -9581,7 +9581,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Invalid XML."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-lifecycle --bucket team-files --lifecycle-configuration file://lifecycle-v1.json",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-lifecycle \\\n  --bucket team-files --lifecycle-configuration file://lifecycle-v1.json",
     "httpExample": "PUT /{Bucket}?lifecycle HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -9596,7 +9596,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Removes all lifecycle expiration and cold-tiering rules from the bucket.",
     "description": "Clears stored lifecycle configuration so subsequent GetBucketLifecycleConfiguration returns 404 NoSuchLifecycleConfiguration.",
     "authNotes": "Requires s3:PutLifecycleConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?lifecycle HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -9714,7 +9714,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the local or multi-site WAN S3-to-S3 ReplicationConfiguration attached to a versioned bucket.",
     "description": "Returns the stored ReplicationConfiguration XML or 404 ReplicationConfigurationNotFoundError.",
     "authNotes": "Requires s3:GetReplicationConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?replication HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?replication HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -9838,7 +9838,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Configures local or crash-safe WAL-backed asynchronous multi-site WAN replication (Active-Passive or loop-free Active-Active).",
     "description": "Requires Versioning=Enabled on source and destination buckets. Queues mutations in DurableWanReplicationEngine with exponential backoff, post-blackout catch-up, quantum-safe X25519MLKEM768 transport, and x-amz-replication-status tracking (PENDING -> COMPLETED / REPLICA).",
     "authNotes": "Requires s3:PutReplicationConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?replication HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 382\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ReplicationConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Role>arn:aws:iam::000000000000:role/s3-replication</Role>\n  <Rule>\n    <ID>wan-dr-eu</ID>\n    <Status>Enabled</Status>\n    <Filter><Prefix></Prefix></Filter>\n    <Destination><Bucket>arn:aws:s3:::dr-vault</Bucket></Destination>\n  </Rule>\n</ReplicationConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?replication HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 382\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ReplicationConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Role>arn:aws:iam::000000000000:role/s3-replication</Role>\n  <Rule>\n    <ID>wan-dr-eu</ID>\n    <Status>Enabled</Status>\n    <Filter><Prefix></Prefix></Filter>\n    <Destination><Bucket>arn:aws:s3:::dr-vault</Bucket></Destination>\n  </Rule>\n</ReplicationConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -9959,7 +9959,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Invalid ReplicationConfiguration XML."
       ]
     ],
-    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-replication --bucket compliance-vault --replication-configuration file://replication.json",
+    "cliExample": "aws --endpoint-url http://127.0.0.1:8080 s3api put-bucket-replication \\\n  --bucket compliance-vault --replication-configuration file://replication.json",
     "httpExample": "PUT /{Bucket}?replication HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -9974,7 +9974,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Stops and removes the ReplicationConfiguration from the bucket.",
     "description": "Clears replication rules while leaving already-replicated destination objects intact.",
     "authNotes": "Requires s3:PutReplicationConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?replication HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?replication HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -10092,7 +10092,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the NotificationConfiguration (webhook endpoints and local event-sink buckets with prefix/suffix filters).",
     "description": "Returns configured TopicConfiguration / QueueConfiguration / Webhook targets; returns empty <NotificationConfiguration/> when unconfigured.",
     "authNotes": "Requires s3:GetBucketNotification on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?notification HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?notification HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -10216,7 +10216,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Configures real-time S3 Event v2.1 JSON notifications to local HTTP(S) webhooks or local event-sink buckets.",
     "description": "Delivers live s3:ObjectCreated:*, s3:ObjectRemoved:*, and s3:ObjectTagging:* JSON payloads matching optional prefix/suffix filters without external cloud dependencies.",
     "authNotes": "Requires s3:PutBucketNotification on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?notification HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 407\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<NotificationConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <TopicConfiguration>\n    <Id>ingest-hook</Id>\n    <Topic>http://127.0.0.1:9009/hooks/s3</Topic>\n    <Event>s3:ObjectCreated:*</Event>\n    <Filter><S3Key><FilterRule><Name>suffix</Name><Value>.parquet</Value></FilterRule></S3Key></Filter>\n  </TopicConfiguration>\n</NotificationConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?notification HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 407\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<NotificationConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <TopicConfiguration>\n    <Id>ingest-hook</Id>\n    <Topic>http://127.0.0.1:9009/hooks/s3</Topic>\n    <Event>s3:ObjectCreated:*</Event>\n    <Filter><S3Key><FilterRule><Name>suffix</Name><Value>.parquet</Value></FilterRule></S3Key></Filter>\n  </TopicConfiguration>\n</NotificationConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -10352,7 +10352,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Legacy S3 v1 alias for GetBucketNotificationConfiguration.",
     "description": "Reads the shared durable bucket notification configuration.",
     "authNotes": "Requires s3:GetBucketNotification on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?notification HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?notification HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -10470,7 +10470,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Legacy S3 v1 alias for PutBucketNotificationConfiguration.",
     "description": "Updates the shared durable bucket notification configuration.",
     "authNotes": "Requires s3:PutBucketNotification on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?notification HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 115\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<NotificationConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"/>",
+    "requestSyntax": "PUT /{Bucket}?notification HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 115\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<NotificationConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"/>",
     "requestParams": [
       [
         "Host",
@@ -10588,7 +10588,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the Static Website Hosting configuration (IndexDocument, ErrorDocument, RedirectAllRequestsTo, RoutingRules).",
     "description": "Returns stored WebsiteConfiguration or 404 NoSuchWebsiteConfiguration when unset (ADR 0127).",
     "authNotes": "Requires s3:GetBucketWebsite on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?website HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?website HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -10717,7 +10717,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Enables S3 Static Website Hosting on /_website/{Bucket}/* and virtual-hosted website endpoints.",
     "description": "Serves stored HTML assets, automatic subdirectory index resolution, custom 404 ErrorDocument payloads, object-level x-amz-website-redirect-location redirects, and bucket-wide RedirectAllRequestsTo.",
     "authNotes": "Requires s3:PutBucketWebsite on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?website HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 247\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<WebsiteConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <IndexDocument><Suffix>index.html</Suffix></IndexDocument>\n  <ErrorDocument><Key>404.html</Key></ErrorDocument>\n</WebsiteConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?website HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 247\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<WebsiteConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <IndexDocument><Suffix>index.html</Suffix></IndexDocument>\n  <ErrorDocument><Key>404.html</Key></ErrorDocument>\n</WebsiteConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -10859,7 +10859,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Disables Static Website Hosting and removes WebsiteConfiguration from the bucket.",
     "description": "Clears website hosting metadata while preserving stored HTML objects.",
     "authNotes": "Requires s3:DeleteBucketWebsite on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?website HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?website HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -10977,7 +10977,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the Server Access Logging configuration (<BucketLoggingStatus>) for the bucket.",
     "description": "Returns LoggingEnabled (TargetBucket, TargetPrefix) or empty <BucketLoggingStatus/> when disabled.",
     "authNotes": "Requires s3:GetBucketLogging on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?logging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?logging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -11037,7 +11037,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<BucketLoggingStatus xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <LoggingEnabled><TargetBucket>access-logs</TargetBucket><TargetPrefix>prod/</TargetPrefix></LoggingEnabled>\n</BucketLoggingStatus>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<BucketLoggingStatus xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <LoggingEnabled>\n    <TargetBucket>access-logs</TargetBucket>\n    <TargetPrefix>prod/</TargetPrefix>\n  </LoggingEnabled>\n</BucketLoggingStatus>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -11101,7 +11101,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Enables or disables real S3 Server Access Log delivery into a local TargetBucket.",
     "description": "Writes authentic S3 access-log records under TargetBucket/TargetPrefix for bucket operations; an empty <BucketLoggingStatus/> disables delivery.",
     "authNotes": "Requires s3:PutBucketLogging on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?logging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 241\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<BucketLoggingStatus xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <LoggingEnabled><TargetBucket>access-logs</TargetBucket><TargetPrefix>prod/</TargetPrefix></LoggingEnabled>\n</BucketLoggingStatus>",
+    "requestSyntax": "PUT /{Bucket}?logging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 241\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<BucketLoggingStatus xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <LoggingEnabled>\n    <TargetBucket>access-logs</TargetBucket>\n    <TargetPrefix>prod/</TargetPrefix>\n  </LoggingEnabled>\n</BucketLoggingStatus>",
     "requestParams": [
       [
         "Host",
@@ -11237,7 +11237,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the Requester Pays configuration (<Payer>BucketOwner|Requester</Payer>).",
     "description": "Reads RequestPaymentConfiguration from BucketConfig.",
     "authNotes": "Requires s3:GetBucketRequestPayment on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?requestPayment HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?requestPayment HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -11361,7 +11361,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Configures Requester Pays enforcement (requiring x-amz-request-payer: requester from non-owner callers when Payer=Requester).",
     "description": "When Payer=Requester, non-owner data-plane requests omitting x-amz-request-payer: requester fail closed with 403 AccessDenied.",
     "authNotes": "Requires s3:PutBucketRequestPayment on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?requestPayment HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 174\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<RequestPaymentConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Payer>Requester</Payer>\n</RequestPaymentConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?requestPayment HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 174\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<RequestPaymentConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Payer>Requester</Payer>\n</RequestPaymentConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -11491,7 +11491,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the TagSet associated with a bucket.",
     "description": "Returns stored bucket tags (used for cost attribution and ABAC evaluation) or 404 NoSuchTagSet if untagged.",
     "authNotes": "Requires s3:GetBucketTagging on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?tagging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?tagging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -11620,7 +11620,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Replaces the entire TagSet on a bucket (up to 50 validated UTF-8 tags).",
     "description": "Enforces S3 bucket-tag limits (<= 50 unique keys, Key <= 128 chars, Value <= 256 chars) atomically, preserving previous committed tags on validation failure.",
     "authNotes": "Requires s3:PutBucketTagging on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?tagging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 180\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Tagging xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <TagSet><Tag><Key>cost-center</Key><Value>cc-42</Value></Tag></TagSet>\n</Tagging>",
+    "requestSyntax": "PUT /{Bucket}?tagging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 180\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Tagging xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <TagSet><Tag><Key>cost-center</Key><Value>cc-42</Value></Tag></TagSet>\n</Tagging>",
     "requestParams": [
       [
         "Host",
@@ -11750,7 +11750,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Removes the TagSet from a bucket.",
     "description": "Clears all bucket tags so subsequent GetBucketTagging returns 404 NoSuchTagSet.",
     "authNotes": "Requires s3:PutBucketTagging on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?tagging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?tagging HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -11868,7 +11868,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns a specific Bucket Inventory configuration by id.",
     "description": "Reads the named InventoryConfiguration from durable BucketConfig.",
     "authNotes": "Requires s3:GetInventoryConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?inventory&id={InventoryId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?inventory&id={InventoryId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -11935,7 +11935,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<InventoryConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Id>daily-csv</Id>\n  <IsEnabled>true</IsEnabled>\n  <Destination><S3BucketDestination><Bucket>arn:aws:s3:::inventory-reports</Bucket><Format>CSV</Format></S3BucketDestination></Destination>\n  <Schedule><Frequency>Daily</Frequency></Schedule>\n  <IncludedObjectVersions>All</IncludedObjectVersions>\n</InventoryConfiguration>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<InventoryConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Id>daily-csv</Id>\n  <IsEnabled>true</IsEnabled>\n  <Destination>\n    <S3BucketDestination>\n      <Bucket>arn:aws:s3:::inventory-reports</Bucket>\n      <Format>CSV</Format>\n    </S3BucketDestination>\n  </Destination>\n  <Schedule><Frequency>Daily</Frequency></Schedule>\n  <IncludedObjectVersions>All</IncludedObjectVersions>\n</InventoryConfiguration>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -12004,7 +12004,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Configures local CSV or JSON Bucket Inventory report generation (complete with MD5-verified manifest.json and manifest.checksum).",
     "description": "Materializes scheduled or on-commit CSV/JSON inventory files plus manifest.json and manifest.checksum into the target local report bucket.",
     "authNotes": "Requires s3:PutInventoryConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?inventory&id={InventoryId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 435\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<InventoryConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Id>daily-csv</Id>\n  <IsEnabled>true</IsEnabled>\n  <Destination><S3BucketDestination><Bucket>arn:aws:s3:::inventory-reports</Bucket><Format>CSV</Format></S3BucketDestination></Destination>\n  <Schedule><Frequency>Daily</Frequency></Schedule>\n  <IncludedObjectVersions>All</IncludedObjectVersions>\n</InventoryConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?inventory&id={InventoryId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 435\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<InventoryConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Id>daily-csv</Id>\n  <IsEnabled>true</IsEnabled>\n  <Destination>\n    <S3BucketDestination>\n      <Bucket>arn:aws:s3:::inventory-reports</Bucket>\n      <Format>CSV</Format>\n    </S3BucketDestination>\n  </Destination>\n  <Schedule><Frequency>Daily</Frequency></Schedule>\n  <IncludedObjectVersions>All</IncludedObjectVersions>\n</InventoryConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -12153,7 +12153,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Lists all Bucket Inventory configurations attached to the bucket.",
     "description": "Returns <ListInventoryConfigurationsResult> containing every configured InventoryConfiguration.",
     "authNotes": "Requires s3:GetInventoryConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?inventory HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?inventory HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -12277,7 +12277,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Deletes a specific Bucket Inventory configuration by id.",
     "description": "Removes the named inventory configuration from BucketConfig.",
     "authNotes": "Requires s3:PutInventoryConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?inventory&id={InventoryId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?inventory&id={InventoryId} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -12407,7 +12407,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Enables S3 Metadata v2 (live Apache Parquet Iceberg v2 s3_metadata.journal and s3_metadata.inventory tables) for the bucket.",
     "description": "Bridges the general-purpose S3 bucket into the built-in S3 Tables / Apache Iceberg catalog, automatically materializing queryable PAR1 Parquet journal and inventory tables under namespace s3_metadata.",
     "authNotes": "Requires s3:CreateBucketMetadataTableConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "POST /{Bucket}?metadataConfiguration HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 387\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MetadataConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <JournalTableConfiguration><RecordExpiration><Expiration>ENABLED</Expiration><Days>30</Days></RecordExpiration></JournalTableConfiguration>\n  <InventoryTableConfiguration><ConfigurationState>ENABLED</ConfigurationState></InventoryTableConfiguration>\n</MetadataConfiguration>",
+    "requestSyntax": "POST /{Bucket}?metadataConfiguration HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 387\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MetadataConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <JournalTableConfiguration>\n    <RecordExpiration>\n      <Expiration>ENABLED</Expiration>\n      <Days>30</Days>\n    </RecordExpiration>\n  </JournalTableConfiguration>\n  <InventoryTableConfiguration>\n    <ConfigurationState>ENABLED</ConfigurationState>\n  </InventoryTableConfiguration>\n</MetadataConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -12543,7 +12543,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the S3 Metadata v2 configuration (journal + inventory Iceberg table bindings) of a bucket.",
     "description": "Returns GetBucketMetadataConfigurationResult containing table ARNs, namespace s3_metadata, and ACTIVE status.",
     "authNotes": "Requires s3:GetBucketMetadataTableConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?metadataConfiguration HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?metadataConfiguration HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -12603,7 +12603,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<GetBucketMetadataConfigurationResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <MetadataConfigurationResult>\n    <DestinationResult><TableBucketType>aws</TableBucketType><TableNamespace>s3_metadata</TableNamespace></DestinationResult>\n  </MetadataConfigurationResult>\n</GetBucketMetadataConfigurationResult>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<GetBucketMetadataConfigurationResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <MetadataConfigurationResult>\n    <DestinationResult>\n      <TableBucketType>aws</TableBucketType>\n      <TableNamespace>s3_metadata</TableNamespace>\n    </DestinationResult>\n  </MetadataConfigurationResult>\n</GetBucketMetadataConfigurationResult>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -12672,7 +12672,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Detaches S3 Metadata v2 configuration from the bucket.",
     "description": "Stops live journal and inventory Iceberg table updates for this bucket.",
     "authNotes": "Requires s3:DeleteBucketMetadataTableConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?metadataConfiguration HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?metadataConfiguration HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -12790,7 +12790,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Binds a bucket's live S3 Metadata Table stream to an explicit S3 Tables Table Bucket ARN and table name.",
     "description": "Creates and populates an Apache Iceberg Format v2 metadata table in the specified local Table Bucket.",
     "authNotes": "Requires s3:CreateBucketMetadataTableConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "POST /{Bucket}?metadataTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 339\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MetadataTableConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <S3TablesDestination>\n    <TableBucketArn>arn:aws:s3tables:us-east-1:000000000000:bucket/analytics-lake</TableBucketArn>\n    <TableName>team_files_journal</TableName>\n  </S3TablesDestination>\n</MetadataTableConfiguration>",
+    "requestSyntax": "POST /{Bucket}?metadataTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 339\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MetadataTableConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <S3TablesDestination>\n    <TableBucketArn>arn:aws:s3tables:us-east-1:000000000000:bucket/analytics-lake</TableBucketArn>\n    <TableName>team_files_journal</TableName>\n  </S3TablesDestination>\n</MetadataTableConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -12926,7 +12926,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Returns the S3TablesDestination and status of the bucket's bound S3 Metadata Table.",
     "description": "Reads the durable MetadataTableConfigurationResult.",
     "authNotes": "Requires s3:GetBucketMetadataTableConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?metadataTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?metadataTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -13055,7 +13055,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Removes the S3 Metadata Table binding from the bucket.",
     "description": "Stops publishing bucket mutations to the bound S3 Tables destination.",
     "authNotes": "Requires s3:DeleteBucketMetadataTableConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?metadataTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?metadataTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -13173,7 +13173,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Enables, disables, or updates encryption settings on the bucket's live Iceberg Inventory Metadata Table.",
     "description": "Updates InventoryTableConfiguration state (ENABLED | DISABLED) across restarts.",
     "authNotes": "Requires s3:UpdateBucketMetadataInventoryTableConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?metadataInventoryTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 212\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<InventoryTableConfigurationUpdates xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <ConfigurationState>ENABLED</ConfigurationState>\n</InventoryTableConfigurationUpdates>",
+    "requestSyntax": "PUT /{Bucket}?metadataInventoryTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 212\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<InventoryTableConfigurationUpdates xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <ConfigurationState>ENABLED</ConfigurationState>\n</InventoryTableConfigurationUpdates>",
     "requestParams": [
       [
         "Host",
@@ -13298,7 +13298,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Updates record-expiration retention days on the bucket's live Iceberg Journal Metadata Table.",
     "description": "Updates RecordExpiration (ENABLED|DISABLED and Days) for s3_metadata journal snapshots.",
     "authNotes": "Requires s3:UpdateBucketMetadataJournalTableConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?metadataJournalTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 244\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<JournalTableConfigurationUpdates xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <RecordExpiration><Expiration>ENABLED</Expiration><Days>14</Days></RecordExpiration>\n</JournalTableConfigurationUpdates>",
+    "requestSyntax": "PUT /{Bucket}?metadataJournalTable HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 244\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<JournalTableConfigurationUpdates xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <RecordExpiration><Expiration>ENABLED</Expiration><Days>14</Days></RecordExpiration>\n</JournalTableConfigurationUpdates>",
     "requestParams": [
       [
         "Host",
@@ -13423,7 +13423,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists AccelerateConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID AccelerateConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:GetAccelerateConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?accelerate HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?accelerate HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -13483,7 +13483,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccelerateConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Status>Suspended</Status></AccelerateConfiguration>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccelerateConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Status>Suspended</Status>\n</AccelerateConfiguration>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -13557,7 +13557,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists AccelerateConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID AccelerateConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:PutAccelerateConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?accelerate HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 162\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccelerateConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Status>Enabled</Status></AccelerateConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?accelerate HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 162\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AccelerateConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Status>Enabled</Status>\n</AccelerateConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -13692,7 +13692,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists AnalyticsConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID AnalyticsConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:GetAnalyticsConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?analytics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?analytics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -13759,7 +13759,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AnalyticsConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Id>a1</Id><StorageClassAnalysis/></AnalyticsConfiguration>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AnalyticsConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Id>a1</Id>\n  <StorageClassAnalysis/>\n</AnalyticsConfiguration>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -13833,7 +13833,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists AnalyticsConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID AnalyticsConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:PutAnalyticsConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?analytics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 170\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AnalyticsConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Id>a1</Id><StorageClassAnalysis/></AnalyticsConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?analytics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 170\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<AnalyticsConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Id>a1</Id>\n  <StorageClassAnalysis/>\n</AnalyticsConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -13975,7 +13975,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists ListBucketAnalyticsConfigurationResult XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID ListBucketAnalyticsConfigurationResult records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:GetAnalyticsConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?analytics HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?analytics HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -14035,7 +14035,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketAnalyticsConfigurationResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><IsTruncated>false</IsTruncated></ListBucketAnalyticsConfigurationResult>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketAnalyticsConfigurationResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <IsTruncated>false</IsTruncated>\n</ListBucketAnalyticsConfigurationResult>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -14109,7 +14109,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists AnalyticsConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID AnalyticsConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:PutAnalyticsConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?analytics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?analytics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -14244,7 +14244,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists MetricsConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID MetricsConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:GetMetricsConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?metrics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?metrics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -14385,7 +14385,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists MetricsConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID MetricsConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:PutMetricsConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?metrics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 143\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MetricsConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Id>m1</Id></MetricsConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?metrics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 143\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<MetricsConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Id>m1</Id></MetricsConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -14527,7 +14527,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists ListMetricsConfigurationsResult XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID ListMetricsConfigurationsResult records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:GetMetricsConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?metrics HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?metrics HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -14587,7 +14587,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListMetricsConfigurationsResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><IsTruncated>false</IsTruncated></ListMetricsConfigurationsResult>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListMetricsConfigurationsResult xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <IsTruncated>false</IsTruncated>\n</ListMetricsConfigurationsResult>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -14661,7 +14661,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists MetricsConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID MetricsConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:PutMetricsConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?metrics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?metrics&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -14796,7 +14796,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists IntelligentTieringConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID IntelligentTieringConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:GetIntelligentTieringConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?intelligent-tiering&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?intelligent-tiering&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -14863,7 +14863,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<IntelligentTieringConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Id>it1</Id><Status>Enabled</Status><Tiering><Days>90</Days><AccessTier>ARCHIVE_ACCESS</AccessTier></Tiering></IntelligentTieringConfiguration>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<IntelligentTieringConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Id>it1</Id>\n  <Status>Enabled</Status>\n  <Tiering>\n    <Days>90</Days>\n    <AccessTier>ARCHIVE_ACCESS</AccessTier>\n  </Tiering>\n</IntelligentTieringConfiguration>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -14937,7 +14937,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists IntelligentTieringConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID IntelligentTieringConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:PutIntelligentTieringConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "PUT /{Bucket}?intelligent-tiering&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 263\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<IntelligentTieringConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><Id>it1</Id><Status>Enabled</Status><Tiering><Days>90</Days><AccessTier>ARCHIVE_ACCESS</AccessTier></Tiering></IntelligentTieringConfiguration>",
+    "requestSyntax": "PUT /{Bucket}?intelligent-tiering&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>\nContent-Type: application/xml\nContent-Length: 263\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<IntelligentTieringConfiguration xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <Id>it1</Id>\n  <Status>Enabled</Status>\n  <Tiering>\n    <Days>90</Days>\n    <AccessTier>ARCHIVE_ACCESS</AccessTier>\n  </Tiering>\n</IntelligentTieringConfiguration>",
     "requestParams": [
       [
         "Host",
@@ -15079,7 +15079,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists ListBucketIntelligentTieringConfigurationsOutput XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID ListBucketIntelligentTieringConfigurationsOutput records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:GetIntelligentTieringConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "GET /{Bucket}?intelligent-tiering HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "GET /{Bucket}?intelligent-tiering HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -15139,7 +15139,7 @@ window.MAGRATHEA_API_CATALOG = [
       ]
     ],
     "requestBody": [],
-    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketIntelligentTieringConfigurationsOutput xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\"><IsTruncated>false</IsTruncated></ListBucketIntelligentTieringConfigurationsOutput>",
+    "responseSyntax": "HTTP/1.1 200 OK\nx-amz-request-id: 7F4A9C12B80E4D11\nx-amz-id-2: magrathea-node-a/storage-engine\nDate: Wed, 30 Dec 2026 12:00:00 GMT\nContent-Type: application/xml\n\n<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<ListBucketIntelligentTieringConfigurationsOutput xmlns=\"http://s3.amazonaws.com/doc/2006-03-01/\">\n  <IsTruncated>false</IsTruncated>\n</ListBucketIntelligentTieringConfigurationsOutput>",
     "responseElements": [
       [
         "x-amz-request-id",
@@ -15213,7 +15213,7 @@ window.MAGRATHEA_API_CATALOG = [
     "summary": "Validates and durably persists IntelligentTieringConfiguration XML across server restarts for Terraform/OpenTofu/Pulumi/SDK compatibility (config-only).",
     "description": "Honestly classified as config-only (ADR 0131): validates canonical botocore URI/query parameters and XML payloads and persists multi-ID IntelligentTieringConfiguration records durably across full process restarts so infrastructure-as-code stacks succeed cleanly, without claiming external AWS CloudFront edge acceleration or AWS CloudWatch billing pipelines.",
     "authNotes": "Requires s3:PutIntelligentTieringConfiguration on arn:aws:s3:::{Bucket}.",
-    "requestSyntax": "DELETE /{Bucket}?intelligent-tiering&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
+    "requestSyntax": "DELETE /{Bucket}?intelligent-tiering&id={Id} HTTP/1.1\nHost: s3.magrathea.local:8080\nAuthorization: AWS4-HMAC-SHA256 Credential=AKIA.../20261230/us-east-1/s3/aws4_request,\n  SignedHeaders=host;x-amz-content-sha256;x-amz-date,\n  Signature=<sig>\nx-amz-date: 20261230T120000Z\nx-amz-content-sha256: <sha256-hex>",
     "requestParams": [
       [
         "Host",
@@ -15662,7 +15662,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Table Bucket not found."
       ]
     ],
-    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/policy\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\"resourcePolicy\": \"{\\\"Version\\\":\\\"2012-10-17\\\",\\\"Statement\\\":[]}\"}'",
+    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/policy\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"resourcePolicy\": \"{\\\"Version\\\":\\\"2012-10-17\\\",\\\"Statement\\\":[]}\"\n}'",
     "httpExample": "PUT /tables/{tableBucketARN}/policy HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -15876,7 +15876,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Table Bucket not found."
       ]
     ],
-    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/maintenance\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\"snapshotExpirationEnabled\": true, \"maxSnapshotAgeHours\": 168, \"minSnapshotsToKeep\": 5, \"orphanFileCleanupEnabled\": true, \"orphanMinAgeHours\": 24}'",
+    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/maintenance\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"snapshotExpirationEnabled\": true,\n  \"maxSnapshotAgeHours\": 168,\n  \"minSnapshotsToKeep\": 5,\n  \"orphanFileCleanupEnabled\": true,\n  \"orphanMinAgeHours\": 24\n}'",
     "httpExample": "PUT /tables/{tableBucketARN}/maintenance HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -16023,7 +16023,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Namespace already exists."
       ]
     ],
-    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\"namespace\": [\"sales\"], \"properties\": {\"owner\": \"data-eng\"}}'",
+    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"namespace\": [\n    \"sales\"\n  ],\n  \"properties\": {\n    \"owner\": \"data-eng\"\n  }\n}'",
     "httpExample": "PUT /tables/{tableBucketARN}/namespaces HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -16297,7 +16297,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Table already exists in this namespace."
       ]
     ],
-    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces/sales/tables\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\"name\": \"orders\", \"format\": \"ICEBERG\", \"metadata\": {\"iceberg\": {\"schema\": {\"fields\": [{\"name\": \"order_id\", \"type\": \"long\", \"required\": true}, {\"name\": \"region\", \"type\": \"string\", \"required\": true}, {\"name\": \"amount\", \"type\": \"double\", \"required\": false}]}}}}'",
+    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces/sales/tables\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"name\": \"orders\",\n  \"format\": \"ICEBERG\",\n  \"metadata\": {\n    \"iceberg\": {\n      \"schema\": {\n        \"fields\": [\n          {\n            \"name\": \"order_id\",\n            \"type\": \"long\",\n            \"required\": true\n          },\n          {\n            \"name\": \"region\",\n            \"type\": \"string\",\n            \"required\": true\n          },\n          {\n            \"name\": \"amount\",\n            \"type\": \"double\",\n            \"required\": false\n          }\n        ]\n      }\n    }\n  }\n}'",
     "httpExample": "PUT /tables/{tableBucketARN}/namespaces/{namespace}/tables HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -16727,7 +16727,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Concurrent writer already advanced versionToken (optimistic CAS guard)."
       ]
     ],
-    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces/sales/tables/orders/metadata-location\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\"versionToken\": \"v2-cas-token\", \"metadataLocation\": \"s3://analytics-lake/sales/orders/metadata/v3.metadata.json\"}'",
+    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces/sales/tables/orders/metadata-location\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"versionToken\": \"v2-cas-token\",\n  \"metadataLocation\": \"s3://analytics-lake/sales/orders/metadata/v3.metadata.json\"\n}'",
     "httpExample": "PUT /tables/{tableBucketARN}/namespaces/{namespace}/tables/{name}/metadata-location HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -16792,7 +16792,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Supplied STS X-Amz-Security-Token or presigned URL X-Amz-Expires window has expired."
       ]
     ],
-    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces/sales/tables/orders/policy\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\"resourcePolicy\": \"{\\\"Version\\\":\\\"2012-10-17\\\",\\\"Statement\\\":[]}\"}'",
+    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces/sales/tables/orders/policy\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"resourcePolicy\": \"{\\\"Version\\\":\\\"2012-10-17\\\",\\\"Statement\\\":[]}\"\n}'",
     "httpExample": "PUT /tables/{tableBucketARN}/namespaces/{namespace}/tables/{name}/policy HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -16973,7 +16973,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Supplied STS X-Amz-Security-Token or presigned URL X-Amz-Expires window has expired."
       ]
     ],
-    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces/sales/tables/orders/maintenance\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\"snapshotExpirationEnabled\": true, \"maxSnapshotAgeHours\": 72, \"minSnapshotsToKeep\": 3, \"orphanFileCleanupEnabled\": true, \"orphanMinAgeHours\": 24}'",
+    "cliExample": "curl -X PUT \"http://127.0.0.1:8080/tables/analytics-lake/namespaces/sales/tables/orders/maintenance\" \\\n  --aws-sigv4 \"aws:amz:us-east-1:s3tables\" -u \"$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"snapshotExpirationEnabled\": true,\n  \"maxSnapshotAgeHours\": 72,\n  \"minSnapshotsToKeep\": 3,\n  \"orphanFileCleanupEnabled\": true,\n  \"orphanMinAgeHours\": 24\n}'",
     "httpExample": "PUT /tables/{tableBucketARN}/namespaces/{namespace}/tables/{name}/maintenance HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -17246,7 +17246,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Optimistic CAS requirement (e.g. assert-ref-snapshot-id) failed due to a concurrent writer."
       ]
     ],
-    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/oauth/tokens\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"grant_type\": \"client_credentials\", \"credential\": \"AKIA...:secret\"}'",
+    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/oauth/tokens\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"grant_type\": \"client_credentials\",\n  \"credential\": \"AKIA...:secret\"\n}'",
     "httpExample": "POST /iceberg/v1/oauth/tokens HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -17463,7 +17463,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Optimistic CAS requirement (e.g. assert-ref-snapshot-id) failed due to a concurrent writer."
       ]
     ],
-    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/namespaces\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"namespace\": [\"sales\"], \"properties\": {\"location\": \"s3://analytics-lake/sales\"}}'",
+    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/namespaces\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"namespace\": [\n    \"sales\"\n  ],\n  \"properties\": {\n    \"location\": \"s3://analytics-lake/sales\"\n  }\n}'",
     "httpExample": "POST /iceberg/v1/{prefix}/namespaces HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -17736,7 +17736,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Optimistic CAS requirement (e.g. assert-ref-snapshot-id) failed due to a concurrent writer."
       ]
     ],
-    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/namespaces/sales/properties\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"updates\": {\"retention\": \"90d\"}, \"removals\": [\"deprecated_flag\"]}'",
+    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/namespaces/sales/properties\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"updates\": {\n    \"retention\": \"90d\"\n  },\n  \"removals\": [\n    \"deprecated_flag\"\n  ]\n}'",
     "httpExample": "POST /iceberg/v1/{prefix}/namespaces/{namespace}/properties HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -17889,7 +17889,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Optimistic CAS requirement (e.g. assert-ref-snapshot-id) failed due to a concurrent writer."
       ]
     ],
-    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/namespaces/sales/tables\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"name\": \"orders\", \"schema\": {\"type\": \"struct\", \"fields\": [{\"id\": 1, \"name\": \"id\", \"required\": true, \"type\": \"long\"}]}, \"stage-create\": false}'",
+    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/namespaces/sales/tables\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"name\": \"orders\",\n  \"schema\": {\n    \"type\": \"struct\",\n    \"fields\": [\n      {\n        \"id\": 1,\n        \"name\": \"id\",\n        \"required\": true,\n        \"type\": \"long\"\n      }\n    ]\n  },\n  \"stage-create\": false\n}'",
     "httpExample": "POST /iceberg/v1/{prefix}/namespaces/{namespace}/tables HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -18099,7 +18099,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Optimistic CAS requirement (e.g. assert-ref-snapshot-id) failed due to a concurrent writer."
       ]
     ],
-    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/namespaces/sales/tables/orders\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"requirements\": [{\"type\": \"assert-ref-snapshot-id\", \"ref\": \"main\", \"snapshot-id\": 1001}], \"updates\": [{\"action\": \"add-snapshot\", \"snapshot\": {\"snapshot-id\": 1002}}]}'",
+    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/namespaces/sales/tables/orders\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"requirements\": [\n    {\n      \"type\": \"assert-ref-snapshot-id\",\n      \"ref\": \"main\",\n      \"snapshot-id\": 1001\n    }\n  ],\n  \"updates\": [\n    {\n      \"action\": \"add-snapshot\",\n      \"snapshot\": {\n        \"snapshot-id\": 1002\n      }\n    }\n  ]\n}'",
     "httpExample": "POST /iceberg/v1/{prefix}/namespaces/{namespace}/tables/{table} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -18226,7 +18226,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Optimistic CAS requirement (e.g. assert-ref-snapshot-id) failed due to a concurrent writer."
       ]
     ],
-    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/tables/rename\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"source\": {\"namespace\": [\"sales\"], \"name\": \"orders_staging\"}, \"destination\": {\"namespace\": [\"sales\"], \"name\": \"orders\"}}'",
+    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/tables/rename\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"source\": {\n    \"namespace\": [\n      \"sales\"\n    ],\n    \"name\": \"orders_staging\"\n  },\n  \"destination\": {\n    \"namespace\": [\n      \"sales\"\n    ],\n    \"name\": \"orders\"\n  }\n}'",
     "httpExample": "POST /iceberg/v1/{prefix}/tables/rename HTTP/1.1\n\nHTTP/1.1 204 No Content"
   },
   {
@@ -18290,7 +18290,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Optimistic CAS requirement (e.g. assert-ref-snapshot-id) failed due to a concurrent writer."
       ]
     ],
-    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/transactions/commit\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"table-changes\": [{\"identifier\": {\"namespace\": [\"sales\"], \"name\": \"orders\"}, \"requirements\": [{\"type\": \"assert-ref-snapshot-id\", \"ref\": \"main\", \"snapshot-id\": 1002}], \"updates\": []}]}'",
+    "cliExample": "curl -X POST \"http://127.0.0.1:8080/iceberg/v1/analytics-lake/transactions/commit\" \\\n  -H \"Authorization: Bearer $ICEBERG_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"table-changes\": [\n    {\n      \"identifier\": {\n        \"namespace\": [\n          \"sales\"\n        ],\n        \"name\": \"orders\"\n      },\n      \"requirements\": [\n        {\n          \"type\": \"assert-ref-snapshot-id\",\n          \"ref\": \"main\",\n          \"snapshot-id\": 1002\n        }\n      ],\n      \"updates\": []\n    }\n  ]\n}'",
     "httpExample": "POST /iceberg/v1/{prefix}/transactions/commit HTTP/1.1\n\nHTTP/1.1 204 No Content"
   },
   {
@@ -18501,7 +18501,7 @@ window.MAGRATHEA_API_CATALOG = [
         "If-Match ETag mismatched due to concurrent edit; client saves local copy as .conflict-local."
       ]
     ],
-    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X GET \"http://127.0.0.1:8080/sync/v1/team-files/changes\" -H \"Authorization: Bearer $DRIVE_TOKEN\"",
+    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X GET \"http://127.0.0.1:8080/sync/v1/team-files/changes\" \\\n  -H \"Authorization: Bearer $DRIVE_TOKEN\"",
     "httpExample": "GET /sync/v1/{Bucket}/changes?since={Cursor}&prefix={Prefix}&limit={Limit} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -18565,7 +18565,7 @@ window.MAGRATHEA_API_CATALOG = [
         "If-Match ETag mismatched due to concurrent edit; client saves local copy as .conflict-local."
       ]
     ],
-    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X GET \"http://127.0.0.1:8080/sync/v1/team-files/stream\" -H \"Authorization: Bearer $DRIVE_TOKEN\"",
+    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X GET \"http://127.0.0.1:8080/sync/v1/team-files/stream\" \\\n  -H \"Authorization: Bearer $DRIVE_TOKEN\"",
     "httpExample": "GET /sync/v1/{Bucket}/stream?since={Cursor}&prefix={Prefix} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -18647,7 +18647,7 @@ window.MAGRATHEA_API_CATALOG = [
         "If-Match ETag mismatched due to concurrent edit; client saves local copy as .conflict-local."
       ]
     ],
-    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X PUT \"http://127.0.0.1:8080/sync/v1/team-files/files/notes.md\" -H \"Authorization: Bearer $DRIVE_TOKEN\"",
+    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X PUT \"http://127.0.0.1:8080/sync/v1/team-files/files/notes.md\" \\\n  -H \"Authorization: Bearer $DRIVE_TOKEN\"",
     "httpExample": "PUT /sync/v1/{Bucket}/files/{Key+} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -18692,7 +18692,7 @@ window.MAGRATHEA_API_CATALOG = [
         "If-Match ETag mismatched due to concurrent edit; client saves local copy as .conflict-local."
       ]
     ],
-    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X GET \"http://127.0.0.1:8080/sync/v1/team-files/files/notes.md\" -H \"Authorization: Bearer $DRIVE_TOKEN\"",
+    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X GET \"http://127.0.0.1:8080/sync/v1/team-files/files/notes.md\" \\\n  -H \"Authorization: Bearer $DRIVE_TOKEN\"",
     "httpExample": "GET /sync/v1/{Bucket}/files/{Key+} HTTP/1.1\n\nHTTP/1.1 200 OK (or 206 Partial Content)"
   },
   {
@@ -18737,7 +18737,7 @@ window.MAGRATHEA_API_CATALOG = [
         "If-Match ETag mismatched due to concurrent edit; client saves local copy as .conflict-local."
       ]
     ],
-    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X HEAD \"http://127.0.0.1:8080/sync/v1/team-files/files/notes.md\" -H \"Authorization: Bearer $DRIVE_TOKEN\"",
+    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X HEAD \"http://127.0.0.1:8080/sync/v1/team-files/files/notes.md\" \\\n  -H \"Authorization: Bearer $DRIVE_TOKEN\"",
     "httpExample": "HEAD /sync/v1/{Bucket}/files/{Key+} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -18807,7 +18807,7 @@ window.MAGRATHEA_API_CATALOG = [
         "If-Match ETag mismatched due to concurrent edit; client saves local copy as .conflict-local."
       ]
     ],
-    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X DELETE \"http://127.0.0.1:8080/sync/v1/team-files/files/notes.md\" -H \"Authorization: Bearer $DRIVE_TOKEN\"",
+    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X DELETE \"http://127.0.0.1:8080/sync/v1/team-files/files/notes.md\" \\\n  -H \"Authorization: Bearer $DRIVE_TOKEN\"",
     "httpExample": "DELETE /sync/v1/{Bucket}/files/{Key+} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -18942,7 +18942,7 @@ window.MAGRATHEA_API_CATALOG = [
         "If-Match ETag mismatched due to concurrent edit; client saves local copy as .conflict-local."
       ]
     ],
-    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X GET \"http://127.0.0.1:8080/sync/v1/team-files/versions/notes.md\" -H \"Authorization: Bearer $DRIVE_TOKEN\"",
+    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X GET \"http://127.0.0.1:8080/sync/v1/team-files/versions/notes.md\" \\\n  -H \"Authorization: Bearer $DRIVE_TOKEN\"",
     "httpExample": "GET /sync/v1/{Bucket}/versions/{Key+} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -19018,7 +19018,7 @@ window.MAGRATHEA_API_CATALOG = [
         "If-Match ETag mismatched due to concurrent edit; client saves local copy as .conflict-local."
       ]
     ],
-    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X POST \"http://127.0.0.1:8080/sync/v1/team-files/rewind/notes.md\" -H \"Authorization: Bearer $DRIVE_TOKEN\"",
+    "cliExample": "magrathea sync pull team-files ~/Magrathea/team-files --on-demand\n# Direct REST call:\ncurl -X POST \"http://127.0.0.1:8080/sync/v1/team-files/rewind/notes.md\" \\\n  -H \"Authorization: Bearer $DRIVE_TOKEN\"",
     "httpExample": "POST /sync/v1/{Bucket}/rewind/{Key+}?versionId={VersionId} HTTP/1.1\n\nHTTP/1.1 200 OK"
   },
   {
@@ -20406,7 +20406,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Requested optional provider is not active in the current runtime profile."
       ]
     ],
-    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/storage-policies/validate\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"storageClassId\": \"CUSTOM_ARCHIVE\", \"compression\": {\"enabled\": true, \"algorithm\": \"ZSTD\", \"level\": 3}, \"erasureCoding\": {\"enabled\": true, \"dataBlocks\": 4, \"parityBlocks\": 2}}'",
+    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/storage-policies/validate\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"storageClassId\": \"CUSTOM_ARCHIVE\",\n  \"compression\": {\n    \"enabled\": true,\n    \"algorithm\": \"ZSTD\",\n    \"level\": 3\n  },\n  \"erasureCoding\": {\n    \"enabled\": true,\n    \"dataBlocks\": 4,\n    \"parityBlocks\": 2\n  }\n}'",
     "httpExample": "POST /admin/storage-policies/validate HTTP/1.1\nHost: 127.0.0.1:8081\n\nHTTP/1.1 200 OK"
   },
   {
@@ -21052,7 +21052,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Requested optional provider is not active in the current runtime profile."
       ]
     ],
-    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/security/access-keys\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"principal\": \"restic-agent\", \"grants\": [{\"bucket\": \"macbook-backup\", \"keyPrefix\": \"\", \"permission\": \"READ_WRITE\"}]}'",
+    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/security/access-keys\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"principal\": \"restic-agent\",\n  \"grants\": [\n    {\n      \"bucket\": \"macbook-backup\",\n      \"keyPrefix\": \"\",\n      \"permission\": \"READ_WRITE\"\n    }\n  ]\n}'",
     "httpExample": "POST /admin/security/access-keys HTTP/1.1\nHost: 127.0.0.1:8081\n\nHTTP/1.1 201 Created"
   },
   {
@@ -21111,7 +21111,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Requested optional provider is not active in the current runtime profile."
       ]
     ],
-    "cliExample": "curl -s -X PUT \"http://127.0.0.1:8081/admin/security/access-keys/AKIA01/grants\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"grants\": [{\"bucket\": \"team-files\", \"keyPrefix\": \"\", \"permission\": \"READ_ONLY\"}]}'",
+    "cliExample": "curl -s -X PUT \"http://127.0.0.1:8081/admin/security/access-keys/AKIA01/grants\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"grants\": [\n    {\n      \"bucket\": \"team-files\",\n      \"keyPrefix\": \"\",\n      \"permission\": \"READ_ONLY\"\n    }\n  ]\n}'",
     "httpExample": "PUT /admin/security/access-keys/{accessKey}/grants HTTP/1.1\nHost: 127.0.0.1:8081\n\nHTTP/1.1 200 OK"
   },
   {
@@ -21298,7 +21298,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Requested optional provider is not active in the current runtime profile."
       ]
     ],
-    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/security/users\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"username\": \"mario\", \"password\": \"********\", \"grants\": [{\"bucket\": \"team-files\", \"keyPrefix\": \"\", \"permission\": \"READ_WRITE\"}]}'",
+    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/security/users\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"username\": \"mario\",\n  \"password\": \"********\",\n  \"grants\": [\n    {\n      \"bucket\": \"team-files\",\n      \"keyPrefix\": \"\",\n      \"permission\": \"READ_WRITE\"\n    }\n  ]\n}'",
     "httpExample": "POST /admin/security/users HTTP/1.1\nHost: 127.0.0.1:8081\n\nHTTP/1.1 201 Created"
   },
   {
@@ -21516,7 +21516,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Requested optional provider is not active in the current runtime profile."
       ]
     ],
-    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/security/session\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"username\": \"mario\", \"password\": \"********\", \"scopes\": [\"admin:read\", \"bucket:manage\"], \"ttlSeconds\": 3600}'",
+    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/security/session\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"username\": \"mario\",\n  \"password\": \"********\",\n  \"scopes\": [\n    \"admin:read\",\n    \"bucket:manage\"\n  ],\n  \"ttlSeconds\": 3600\n}'",
     "httpExample": "POST /admin/security/session HTTP/1.1\nHost: 127.0.0.1:8081\n\nHTTP/1.1 200 OK"
   },
   {
@@ -21774,7 +21774,7 @@ window.MAGRATHEA_API_CATALOG = [
         "Requested optional provider is not active in the current runtime profile."
       ]
     ],
-    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/cluster/membership\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\"action\": \"UPDATE_WEIGHT\", \"nodeId\": \"node-c\", \"capacityWeight\": 200}'",
+    "cliExample": "curl -s -X POST \"http://127.0.0.1:8081/admin/cluster/membership\" \\\n  -H \"Authorization: Bearer $MAGRATHEA_ADMIN_TOKEN\" \\\n  -H \"Content-Type: application/json\" -d '{\n  \"action\": \"UPDATE_WEIGHT\",\n  \"nodeId\": \"node-c\",\n  \"capacityWeight\": 200\n}'",
     "httpExample": "POST /admin/cluster/membership HTTP/1.1\nHost: 127.0.0.1:8081\n\nHTTP/1.1 200 OK"
   }
 ];

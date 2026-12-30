@@ -371,6 +371,50 @@
         </div>
       </section>
 
+      <section id="lakehouse" class="section section--panel" aria-labelledby="lakehouse-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="lakehouse-title">Built-in S3 Tables &amp; Apache Iceberg Data Lakehouse (MIT, zero Postgres)</h2>
+            <p class="section-note">
+              Run transactional <strong>Apache Iceberg Format v2</strong> tables directly on port
+              <code>:8080</code> without external PostgreSQL or Hive Metastore services. Exposes
+              both the <strong>Apache Iceberg REST Catalog v1</strong> (<code>/iceberg/v1</code>)
+              and <strong>AWS S3 Tables REST API</strong> (<code>/tables</code>), backed by atomic
+              WAL/SSTable CAS in single-node mode and Apache Ratis consensus in HA clusters.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="req-table">
+              <thead>
+                <tr>
+                  <th scope="col">Lakehouse Capability</th>
+                  <th scope="col">Endpoints &amp; Format</th>
+                  <th scope="col">Supported Analytical Engines</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Iceberg REST Catalog v1 &amp; S3 Tables</strong></td>
+                  <td><code>/iceberg/v1/...</code> · <code>/tables/...</code> (Format v2)</td>
+                  <td><strong>DuckDB</strong>, <strong>PyIceberg</strong>, <strong>Polars</strong>, <strong>Apache Spark</strong>, <strong>Trino</strong> (with 1-click snippets in <code>/workspace?section=tables</code>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Multi-Writer CAS &amp; Time-Travel</strong></td>
+                  <td><code>transactions/commit</code> · <code>assert-ref-snapshot-id</code></td>
+                  <td>Atomic compare-and-swap snapshot commits (<code>HTTP 409 Conflict</code> on stale writers) and interactive Snapshot Timeline preview.</td>
+                </tr>
+                <tr>
+                  <td><strong>Parquet Pushdown &amp; Live Metadata Bridge</strong></td>
+                  <td><code>PAR1</code> footer &amp; column <code>Range GET</code> · <code>s3_metadata</code></td>
+                  <td>Row-group min/max pruning and projected column byte reads (even on Erasure Coded &amp; Post-Quantum <code>PARANOID_MODE</code> objects) plus automatic S3 <code>journal</code>/<code>inventory</code> Parquet tables.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="quickstart" class="section section--panel" aria-labelledby="quickstart-title">
         <div class="shell">
           <div class="section-heading">

@@ -264,6 +264,7 @@
                 <li><a href="#adm-health" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-health">6.4 Disk Health &amp; Data Hygiene</a></li>
                 <li><a href="#adm-routes" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-routes">6.5 Console Route Reference</a></li>
                 <li><a href="#adm-automation" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-automation">6.6 Webhooks, Tag Access &amp; Inventory</a></li>
+                <li><a href="#adm-tables" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-tables">6.7 S3 Tables &amp; Apache Iceberg Lakehouse</a></li>
               </ul>
             </li>
 
@@ -936,6 +937,22 @@ docker compose up -d</code></pre>
                 <li><strong>Webhook &amp; Event-Sink Notifications:</strong> configure standard S3 bucket notification rules to POST real-time <code>s3:ObjectCreated:*</code> and <code>s3:ObjectRemoved:*</code> JSON payloads to any local HTTP/HTTPS automation webhook (such as n8n, Home Assistant, or an indexing script) or append structured event records directly into a local event-sink bucket.</li>
                 <li><strong>Tag-Based Access Control (ABAC):</strong> enable bucket ABAC rules so object reads, writes, and tag changes are authorized dynamically against required project or department tags in addition to standard user and bucket permissions.</li>
                 <li><strong>Scheduled Inventory Reports &amp; Metadata Tables:</strong> configure bucket inventory rules to emit <code>CSV</code> or <code>JSON</code> object listings—complete with an MD5-verified <code>manifest.json</code> and <code>manifest.checksum</code>—into a destination report bucket, alongside local <code>journal</code> and <code>inventory</code> metadata table records for instant backup auditing without crawling network shares.</li>
+              </ul>
+            </section>
+
+            <section id="adm-tables" class="gitbook-section">
+              <h3>6.7 S3 Tables &amp; Apache Iceberg Data Lakehouse (<code>/iceberg/v1</code> &amp; <code>/tables</code>)</h3>
+              <p>
+                Open <strong>Tables &amp; Lakehouse</strong> in the User Workspace sidebar
+                (<code>/workspace?section=tables</code>) to run a transactional
+                <strong>Apache Iceberg Format v2</strong> lakehouse directly on Magrathea—MIT-licensed
+                and requiring zero external PostgreSQL or Hive Metastore services:
+              </p>
+              <ul class="doc-list">
+                <li><strong>Dual Standard Catalog APIs:</strong> exposes both the <strong>Apache Iceberg REST Catalog v1</strong> (<code>/iceberg/v1/...</code> with OAuth2 token exchange, <code>transactions/commit</code>, and vended S3 endpoint credentials) and the <strong>AWS S3 Tables REST API</strong> (<code>/tables/...</code> with atomic <code>versionToken</code> metadata-location updates).</li>
+                <li><strong>Multi-Writer CAS &amp; Snapshot Time-Travel:</strong> concurrent writers validate <code>assert-ref-snapshot-id</code> and <code>assert-table-uuid</code> atomically (persisted on disk via WAL/SSTable in single-node mode and Apache Ratis consensus across HA clusters), while the console's <strong>Snapshot Timeline</strong> previews historical snapshots in one click.</li>
+                <li><strong>Parquet Footer &amp; Column Pushdown via <code>Range GET</code>:</strong> analytical engines fetch only trailing Parquet footers (<code>PAR1</code>) and projected column byte slices (<code>HTTP 206 Partial Content</code>), skipping filtered row groups and unprojected columns even under Erasure Coding or Post-Quantum <code>PARANOID_MODE</code>.</li>
+                <li><strong>Live S3 Metadata Bridge &amp; Connect Engine Drawer:</strong> S3 <code>journal</code> and <code>inventory</code> bucket rules automatically materialize queryable Parquet tables under <code>s3_metadata</code>, calendar hygiene expires old snapshots and cleans unfenced orphan files, and the <strong>Connect Engine Drawer</strong> generates ready-to-run snippets for <strong>DuckDB</strong>, <strong>PyIceberg</strong>, <strong>Polars</strong>, <strong>Apache Spark</strong>, and <strong>Trino</strong>.</li>
               </ul>
             </section>
 

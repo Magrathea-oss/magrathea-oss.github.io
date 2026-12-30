@@ -322,7 +322,56 @@
         </div>
       </section>
 
-      <section id="quickstart" class="section" aria-labelledby="quickstart-title">
+      <section id="pipeline" class="section" aria-labelledby="pipeline-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="pipeline-title">Modular reversible saving pipeline &amp; Post-Quantum <code>PARANOID_MODE</code></h2>
+            <p class="section-note">
+              Regardless of which protocol writes an object, YAML Storage Policies control an
+              optional, reversible 4-stage pipeline—from zero-overhead <code>PLAIN</code> up to
+              deduplicated, compressed, encrypted, and Reed-Solomon erasure-coded archives. Every
+              committed object records its exact inverse plan inside a self-describing Schema-4
+              manifest, so changing a policy later never breaks existing reads.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="req-table">
+              <thead>
+                <tr>
+                  <th scope="col">Pipeline Stage</th>
+                  <th scope="col">Algorithms &amp; Geometry</th>
+                  <th scope="col">Why It Matters in Practice</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1. Deduplication (<code>DEDUP</code>)</strong></td>
+                  <td>Windowed SHA-256 (<code>GLOBAL</code> or <code>BUCKET</code> scope)</td>
+                  <td>Stores identical backup windows once under concurrent garbage-collection pin protection.</td>
+                </tr>
+                <tr>
+                  <td><strong>2. Compression (<code>COMPRESS</code>)</strong></td>
+                  <td><code>ZSTD</code>, <code>LZ4</code>, or <code>GZIP</code></td>
+                  <td>Shrinks bounded streaming frames before encryption and parity encoding.</td>
+                </tr>
+                <tr>
+                  <td><strong>3. Encryption (<code>CRYPT</code>)</strong></td>
+                  <td><code>AES-256-GCM</code> or NIST Post-Quantum <code>ML-KEM-1024</code> + <code>ML-DSA-87</code></td>
+                  <td>Classical authenticated streaming frames, SSE-S3/SSE-C/Vault Transit KMS, or mandatory hybrid Post-Quantum envelopes on <code>PARANOID_MODE</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>4. Erasure Coding (<code>Reed-Solomon</code>)</strong></td>
+                  <td>Systematic <code>GF(2^8)</code> <code>k + m</code> (e.g. <code>4+2</code>, <code>3+4</code>)</td>
+                  <td><code>4+2</code> adds only <code>1.5×</code> overhead <em>after</em> deduplication and compression (unlike <code>3×</code> whole-block CAS replication or dedup-less erasure coding).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="quickstart" class="section section--panel" aria-labelledby="quickstart-title">
         <div class="shell">
           <div class="section-heading">
             <h2 id="quickstart-title">Quick Start — standalone LAN server, credentials &amp; first bucket</h2>

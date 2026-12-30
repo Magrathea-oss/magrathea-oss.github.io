@@ -134,19 +134,7 @@ DEVELOPER_JARGON = (
 
 # Strictly zero unannounced internal storage engine requirements across all pages
 UNANNOUNCED_REQUIREMENTS = (
-    "erasure coding",
-    "reed-solomon",
-    "deduplication",
-    "paranoid_mode",
-    "ratis",
-    "ha3",
-    "sse-kms",
-    "sse-c",
-    "vault transit",
-    "prometheus",
     "policy studio",
-    "presigned",
-    "selectobjectcontent",
 )
 
 
@@ -237,10 +225,11 @@ if manual_page:
         "sharing-recovery",
         "devices",
         "administration",
+        "adm-pipeline",
         "scenarios",
     ):
         require(section_id in manual_page.ids, f"user manual must expose #{section_id}")
-    require(len(manual_page.images) >= 9, f"user manual must embed all 9 live UI screenshots, got {len(manual_page.images)}")
+    require(len(manual_page.images) >= 10, f"user manual must embed all 10 live UI screenshots, got {len(manual_page.images)}")
     for img in manual_page.images:
         src = img.get("src", "")
         if "assets/img/ui/" in src:

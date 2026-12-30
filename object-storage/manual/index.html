@@ -260,9 +260,10 @@
               <ul class="tree-children" data-tree-children="administration">
                 <li><a href="#adm-keys" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-keys">6.1 Human Users &amp; Access Keys</a></li>
                 <li><a href="#adm-quotas" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-quotas">6.2 Quotas, Encryption, WORM &amp; Lifecycle</a></li>
-                <li><a href="#adm-health" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-health">6.3 Disk Health &amp; Data Hygiene</a></li>
-                <li><a href="#adm-routes" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-routes">6.4 Console Route Reference</a></li>
-                <li><a href="#adm-automation" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-automation">6.5 Webhooks, Tag Access &amp; Inventory</a></li>
+                <li><a href="#adm-pipeline" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-pipeline">6.3 Modular Saving Pipeline &amp; PQC</a></li>
+                <li><a href="#adm-health" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-health">6.4 Disk Health &amp; Data Hygiene</a></li>
+                <li><a href="#adm-routes" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-routes">6.5 Console Route Reference</a></li>
+                <li><a href="#adm-automation" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-automation">6.6 Webhooks, Tag Access &amp; Inventory</a></li>
               </ul>
             </li>
 
@@ -848,8 +849,40 @@ docker compose up -d</code></pre>
               </figure>
             </section>
 
+            <section id="adm-pipeline" class="gitbook-section">
+              <h3>6.3 Modular Saving Pipeline &amp; Storage Policies (<code>DEDUP → COMPRESS → CRYPT → Reed-Solomon</code>)</h3>
+              <p>
+                Every stream written over <strong>S3</strong>, <strong>WebDAV</strong>,
+                <strong>SMB</strong>, or <strong>Apple Time Machine</strong> passes through a
+                composable 4-stage reversible saving pipeline defined by YAML
+                <strong>Storage Policies</strong> (<code>storage-policies/*.yaml</code>):
+              </p>
+              <ol class="doc-procedure">
+                <li><strong><code>DEDUP</code> (Windowed SHA-256 Deduplication):</strong> eliminates duplicate backup windows (<code>GLOBAL</code> or <code>BUCKET</code> scope) while concurrent garbage-collection pins protect in-flight uploads.</li>
+                <li><strong><code>COMPRESS</code> (<code>ZSTD</code>, <code>LZ4</code>, or <code>GZIP</code>):</strong> compresses bounded frames before encryption or shard splitting.</li>
+                <li><strong><code>CRYPT</code> (Authenticated Streaming Encryption):</strong> encrypts bounded 64 KiB frames with classical <code>AES-256-GCM</code> (<code>AES_GCM</code>) or—<strong>mandatory on <code>PARANOID_MODE</code></strong>—hybrid <strong>NIST Post-Quantum Cryptography</strong> (<code>ML_KEM_1024_AES_256_GCM</code> / <code>ML_KEM_768_AES_256_GCM</code>, pairing FIPS 203 <code>ML-KEM</code> encapsulation and FIPS 204 <code>ML-DSA</code> signatures over <code>AES-256-GCM</code>). Any non-Post-Quantum algorithm configured on <code>PARANOID_MODE</code> is rejected fail-closed.</li>
+                <li><strong><code>ERASURE_CODING</code> (Systematic Reed-Solomon over <code>GF(2^8)</code>, <code>k + m</code>):</strong> splits streams into <code>k</code> data shards plus <code>m</code> parity shards (for example <code>4+2</code> = <code>1.5×</code> storage footprint <em>after</em> deduplication and compression, versus <code>3×</code> on whole-block CAS replication or dedup-less erasure coding), while keeping zero-overhead <code>PLAIN</code> available for scratch buckets.</li>
+              </ol>
+              <p>
+                Every committed object stores its exact inverse decoding plan in an immutable
+                <strong>Schema-4 manifest</strong>, remaining readable across policy edits. Open
+                <code>/admin/storage-policies</code> to inspect active policy stages in read-only
+                mode, or <code>/admin/storage-policies/validate</code> to dry-run a proposed
+                <code>k+m</code> geometry without modifying the server.
+              </p>
+
+              <figure class="ui-shot-frame">
+                <img
+                  src="../../assets/img/ui/10-admin-storage-policies.png"
+                  alt="Storage policy detail page on http://127.0.0.1:8081/admin/storage-policies/paranoid-mode-v2 showing the 4-stage PARANOID_MODE pipeline with SHA256 dedup, ZSTD compression, ML_KEM_1024_AES_256_GCM Post-Quantum encryption, and 4+2 Reed-Solomon erasure coding"
+                  loading="lazy"
+                />
+                <figcaption>Figure 6.3 — Inspecting the 4-stage Post-Quantum <code>PARANOID_MODE</code> pipeline (<code>DEDUP → ZSTD → ML-KEM-1024 + ML-DSA-87 → Reed-Solomon 4+2</code>) on <code>/admin/storage-policies/paranoid-mode-v2</code>.</figcaption>
+              </figure>
+            </section>
+
             <section id="adm-health" class="gitbook-section">
-              <h3>6.3 Disk Health &amp; Data Hygiene Maintenance</h3>
+              <h3>6.4 Disk Health &amp; Data Hygiene Maintenance</h3>
               <p>
                 Magrathea runs background integrity verification (<em>scrub</em>), interrupted-write
                 cleanup (<em>recovery</em>), and space reclamation (<em>garbage collection</em>) on
@@ -864,12 +897,12 @@ docker compose up -d</code></pre>
                   alt="Data hygiene page on http://127.0.0.1:8081/admin/data-hygiene showing read-only operational cards for scrub, garbage-collection, and recovery"
                   loading="lazy"
                 />
-                <figcaption>Figure 6.3 — Read-only maintenance snapshots on <code>/admin/data-hygiene</code>.</figcaption>
+                <figcaption>Figure 6.4 — Read-only maintenance snapshots on <code>/admin/data-hygiene</code>.</figcaption>
               </figure>
             </section>
 
             <section id="adm-routes" class="gitbook-section">
-              <h3>6.4 Console Route Reference</h3>
+              <h3>6.5 Console Route Reference</h3>
               <div class="doc-table-wrap">
                 <table class="doc-table">
                   <thead>
@@ -893,7 +926,7 @@ docker compose up -d</code></pre>
             </section>
 
             <section id="adm-automation" class="gitbook-section">
-              <h3>6.5 Webhook Notifications, Tag-Based Access (ABAC) &amp; Bucket Inventory Reports</h3>
+              <h3>6.6 Webhook Notifications, Tag-Based Access (ABAC) &amp; Bucket Inventory Reports</h3>
               <p>
                 For teams automating workflows or auditing large archives over the S3 endpoint
                 (<code>:8080</code>), Magrathea executes three additional bucket-level controls

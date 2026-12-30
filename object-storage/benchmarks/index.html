@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Reproducible Single-Node Single-Drive S3 reference measurements for Magrathea Object Storage recorded using MinIO's official warp benchmark methodology."
+      content="Reproducible S3 reference benchmarks (MinIO warp throughput &amp; per-request CPU-ms/op), 5-regime sustained telemetry under -Xmx1g up to 50,000 objects, Post-Quantum PARANOID_MODE measurements, and ceph/s3-tests conformance matrix for Magrathea Object Storage."
     />
     <meta name="theme-color" content="#f5f8f7" />
     <meta name="color-scheme" content="light dark" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Magrathea OSS" />
-    <meta property="og:title" content="Magrathea Object Storage — Reference Benchmarks (MinIO Warp)" />
+    <meta property="og:title" content="Magrathea Object Storage — Benchmarks, Per-Request CPU &amp; S3 Conformance" />
     <meta
       property="og:description"
-      content="Sober, reproducible head-to-head measurements recorded with MinIO's official warp suite, server startup parameters, and documented performance profiles."
+      content="Sober, reproducible MinIO warp throughput and per-request CPU measurements, 5-regime sustained telemetry under bounded -Xmx1g heap, and 10-category S3 conformance matrix."
     />
     <meta property="og:url" content="https://magrathea-oss.github.io/object-storage/benchmarks/" />
     <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
@@ -22,7 +22,7 @@
     <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../assets/css/site.css?v=20261230p5" />
     <script src="../../assets/js/site.js?v=20261230p5" defer></script>
-    <title>Magrathea Object Storage — Reference Benchmarks</title>
+    <title>Magrathea Object Storage — Benchmarks &amp; S3 Conformance</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to benchmark methodology &amp; results</a>
@@ -47,8 +47,10 @@
         <div class="header-controls">
           <nav id="site-nav" class="site-nav" aria-label="Benchmarks navigation">
             <a href="../">← Protocols</a>
-            <a href="#methodology">Methodology</a>
-            <a href="#measurements" aria-current="true">Measurements</a>
+            <a href="../manual/">User Manual</a>
+            <a href="#measurements" aria-current="true">Warp &amp; CPU</a>
+            <a href="#sustained">5-Regime Suite</a>
+            <a href="#conformance">S3 Conformance</a>
             <a href="#reproduce">Reproduce</a>
             <a
               class="nav-pill"
@@ -97,16 +99,17 @@
             <span aria-hidden="true">/</span>
             <a href="../">Object Storage</a>
             <span aria-hidden="true">/</span>
-            <span aria-current="page">Benchmarks</span>
+            <span aria-current="page">Benchmarks &amp; Conformance</span>
           </nav>
 
-          <h1 id="page-title">S3 reference measurements (MinIO official benchmark methodology)</h1>
+          <h1 id="page-title">Reference benchmarks, per-request CPU efficiency &amp; S3 conformance</h1>
           <p class="lead">
-            Every measurement below uses MinIO's open-source <code>warp</code> tool and the exact
-            object sizes and concurrency defaults defined in MinIO's official documentation. Both
-            servers ran sequentially in Single-Node Single-Drive (SNSD) mode on the same host and
-            clean local NVMe filesystem, with AWS SigV4 request signing active and zero CPU or
-            memory limits.
+            Every figure below is recorded with pinned methodology, SHA-256 hardware provenance, and
+            zero cherry-picking: (1) head-to-head <code>minio/warp v1.8.2</code> throughput and
+            server-process <code>CPU-ms/req</code> vs MinIO in SNSD parity, (2) a 5-regime
+            sustained scientific suite under a strictly bounded <code>-Xmx1g</code> JVM heap up to
+            <code>50,000</code> objects, and (3) our 10-category S3 &amp; 5-checksum conformance
+            matrix.
           </p>
         </div>
       </section>
@@ -114,32 +117,34 @@
       <section id="methodology" class="section" aria-labelledby="methodology-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="methodology-title">Why these profiles represent MinIO's official baseline &amp; how to read them</h2>
+            <h2 id="methodology-title">Methodology &amp; how to read both benchmark tracks</h2>
           </div>
 
           <div class="source-box">
             <ul class="source-list">
               <li>
-                <strong><code>64 MiB · 32 threads</code> — Sustained physical NVMe write throughput:</strong>
-                In the <a href="https://docs.min.io/aistor/operations/benchmarking/" target="_blank" rel="noopener noreferrer">MinIO Official Benchmarking Guide (<code>docs.min.io</code>) ↗</a>,
-                MinIO's built-in <code>mc support perf object</code> diagnostic defaults to <code>--size 64MiB --concurrent 32</code>.
-                Because 32 parallel 64 MiB streams write several gigabytes continuously over 20 s, they fill the Linux dirty-page writeback window and measure sustained NVMe flash throughput (explaining why 64 MiB sustained write is lower in MiB/s than shorter-burst 10 MiB or read-heavy mixed runs).
-                <em>Baseline sanity check:</em> MinIO's documentation example cites <code>2.5 GiB/s</code> PUT across 16 drives (~<code>160 MiB/s</code>/drive); on this single NVMe path MinIO measured <code>127.2 MiB/s</code> average (<code>179.1 MiB/s</code> peak), right inside its documented single-drive envelope.
+                <strong>MinIO official <code>warp</code> baseline profiles:</strong>
+                Uses the exact object sizes and concurrency defaults from the
+                <a href="https://docs.min.io/aistor/operations/benchmarking/" target="_blank" rel="noopener noreferrer">MinIO Official Benchmarking Guide ↗</a>
+                and <a href="https://docs.min.io/warp/" target="_blank" rel="noopener noreferrer">MinIO Warp Documentation ↗</a>
+                (<code>64 MiB · 32 threads</code>, <code>warp mixed</code>, <code>10 MiB · 20 threads</code>, and <code>4 KiB · 32 threads</code>) sequentially on the same local NVMe host with AWS SigV4 enabled.
               </li>
               <li>
-                <strong><code>warp mixed</code> — MinIO's recommended primary workload (45% GET, 30% STAT, 15% PUT, 10% DELETE):</strong>
-                The <a href="https://docs.min.io/warp/" target="_blank" rel="noopener noreferrer">MinIO Warp Official Documentation (<code>docs.min.io/warp</code>) ↗</a>
-                instructs operators to start with <code>warp mixed</code> to evaluate realistic application traffic where hot reads (served with OS page-cache assistance) run concurrently against disk writes and deletes.
+                <strong>Per-request server CPU measurement (<code>/proc/&lt;pid&gt;/task/*/schedstat</code>):</strong>
+                Because a JVM naturally keeps a larger resident RAM footprint than Go for caches and
+                pooled buffers, we explicitly measure <strong>server CPU milliseconds per completed
+                request (<code>CPU-ms/req</code>)</strong> and <strong>CPU core-seconds per GiB
+                (<code>CPU-s/GiB</code>)</strong> strictly on the server PID during active
+                <code>warp</code> windows with SigV4, IAM policy evaluation, and hash-chained disk
+                audit active.
               </li>
               <li>
-                <strong><code>10 MiB · 20 threads</code> — Warp factory defaults &amp; loopback RAM read ceiling:</strong>
-                Defined in the <a href="https://docs.min.io/warp/reference/cli/run/" target="_blank" rel="noopener noreferrer">MinIO Warp CLI Reference ↗</a>
-                and <a href="https://github.com/minio/warp" target="_blank" rel="noopener noreferrer">github.com/minio/warp ↗</a>.
-                On <code>warp get</code> over a 1.2 GiB working set cached in Linux RAM, Magrathea delivered <code>19.9 GiB/s</code> (~<code>160 Gbit/s</code>) and MinIO delivered <code>31.9 GiB/s</code> (~<code>255 Gbit/s</code>, matching the ~<code>35 GiB/s</code> reference in <a href="https://www.min.io/blog/density-was-supposed-to-cost-you-performance-the-numbers-say-otherwise" target="_blank" rel="noopener noreferrer">MinIO's NVMe Warp report ↗</a>)—both exceeding a physical 10 GbE network link (~1.1 GiB/s) by 18×–28× at <code>1 ms</code> TTFB and confirming MinIO ran completely unthrottled.
-              </li>
-              <li>
-                <strong><code>4 KiB · 32 threads</code> — Small-object inline storage path:</strong>
-                Exercises high-concurrency metadata and small-payload writes where MinIO packs small files inline inside <code>xl.meta</code> and Magrathea packs small objects (<code>&lt;= 64 KiB</code>) inline in a single atomic reference write.
+                <strong>5-Regime sustained suite under bounded <code>-Xmx1g</code> heap:</strong>
+                Eliminates short-burst page-cache illusions via multi-window steady-state tracking,
+                explicit Linux <code>fsync</code> + <code>POSIX_FADV_DONTNEED</code> cold-disk
+                eviction, high-cardinality LSM/SSTable scaling up to <code>50,000</code> objects,
+                all 5 Modular Pipeline storage policies including Post-Quantum
+                <code>PARANOID_MODE</code>, and 3-voter UUID-bound mTLS consensus failover.
               </li>
             </ul>
           </div>
@@ -149,10 +154,76 @@
       <section id="measurements" class="section section--panel" aria-labelledby="measurements-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="measurements-title">Recorded Single-Node Single-Drive results (<code>minio/warp v1.8.2</code>)</h2>
+            <h2 id="measurements-title">1. Head-to-head SNSD throughput &amp; per-request CPU (<code>minio/warp v1.8.2</code>)</h2>
             <p class="section-note">
-              Actual numbers vary by CPU, drive model, filesystem, and network topology. All runs
-              completed with 0 errors over 20 s timed windows on clean directories.
+              Single-Node Single-Drive parity (1+0 direct layout, AWS SigV4 active, 0 errors across
+              all workloads). Server RSS footprint during runs: MinIO <code>354–604 MiB</code> vs
+              Magrathea <code>1,110–1,505 MiB</code> (24h SigV4 key cache, pooled direct Netty
+              buffers, and immutable manifest cache).
+            </p>
+          </div>
+
+          <div class="table-wrap bench-table-wrap">
+            <table class="req-table bench-table">
+              <thead>
+                <tr>
+                  <th scope="col">Warp Workload (<code>minio/warp v1.8.2</code>)</th>
+                  <th scope="col">Magrathea (<code>CPU-ms/req</code>)</th>
+                  <th scope="col">MinIO (<code>CPU-ms/req</code>)</th>
+                  <th scope="col">CPU Savings / Req</th>
+                  <th scope="col">Throughput &amp; Error Count</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>4 KiB Small-Object PUT (<code>c=32</code>)</strong>
+                    <span class="req-sub">Inline packing (<code>&lt;= 64 KiB</code>) vs MinIO <code>xl.meta</code></span>
+                  </td>
+                  <td class="num-cell"><strong>0.6101 ms</strong><span class="req-sub">159.9 CPU-s/GiB</span></td>
+                  <td class="num-cell">1.3592 ms<span class="req-sub">356.4 CPU-s/GiB</span></td>
+                  <td><strong>-55.1%</strong> (2.23× less CPU/req)</td>
+                  <td><strong>4,958.7 ops/s</strong> vs 2,885.6 ops/s (+71.8%) · 0 errors</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>4 KiB STAT / HEAD (<code>c=32</code>)</strong>
+                    <span class="req-sub">SigV4 + IAM + metadata lookup path</span>
+                  </td>
+                  <td class="num-cell"><strong>0.1465 ms</strong><span class="req-sub">4.02 cores active</span></td>
+                  <td class="num-cell">0.3340 ms<span class="req-sub">13.51 cores active</span></td>
+                  <td><strong>-56.1%</strong> (2.28× less CPU/req)</td>
+                  <td><strong>40,292.9 ops/s</strong> · 0 errors</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>10 MiB Streaming PUT (<code>c=8</code>)</strong>
+                    <span class="req-sub">512 KiB coalesced write path</span>
+                  </td>
+                  <td class="num-cell"><strong>27.0098 ms</strong><span class="req-sub">2.767 CPU-s/GiB</span></td>
+                  <td class="num-cell">49.7548 ms<span class="req-sub">5.095 CPU-s/GiB (best 3.525)</span></td>
+                  <td><strong>-45.7%</strong> (1.84× less CPU/req)</td>
+                  <td>Coalesced write syscalls (20 vs 1,280) · 0 errors</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>10 MiB Hot-Cache GET (<code>c=20</code>)</strong>
+                    <span class="req-sub">Loopback RAM working set</span>
+                  </td>
+                  <td class="num-cell"><strong>7.5330 ms</strong><span class="req-sub">0.771 CPU-s/GiB</span></td>
+                  <td class="num-cell">8.2061 ms<span class="req-sub">0.840 CPU-s/GiB</span></td>
+                  <td><strong>-8.2%</strong> (1.09× less CPU/req)</td>
+                  <td><strong>23.6 GiB/s</strong> (24,212.6 MiB/s) · 0 errors</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="section-heading" style="margin-top: 2.25rem;">
+            <h3>MinIO Official Baseline Throughput Profiles (<code>20 s</code> SNSD NVMe windows)</h3>
+            <p class="section-note">
+              Exact factory-default profiles from <code>docs.min.io</code>; both servers ran
+              unthrottled on identical clean NVMe directories with 0 errors.
             </p>
           </div>
 
@@ -162,7 +233,7 @@
                 <tr>
                   <th scope="col">Official MinIO Profile</th>
                   <th scope="col">Workload Regime</th>
-                  <th scope="col">Magrathea (0.1.0)</th>
+                  <th scope="col">Magrathea</th>
                   <th scope="col">MinIO (RELEASE.2026-12-21)</th>
                   <th scope="col">Technical Reading</th>
                 </tr>
@@ -173,27 +244,27 @@
                     <strong><a href="https://docs.min.io/aistor/operations/benchmarking/" target="_blank" rel="noopener noreferrer">64 MiB Peak Write ↗</a></strong>
                     <span class="req-sub"><code>warp put --obj.size=64MiB --concurrent=32</code></span>
                   </td>
-                  <td><code>mc support perf object</code> default; saturates sustained NVMe disk writeback.</td>
+                  <td><code>mc support perf object</code> default; saturates sustained NVMe writeback.</td>
                   <td class="num-cell"><strong>230.4 MiB/s</strong><span class="req-sub">peak 983 MiB/s · P99 12.85 s</span></td>
                   <td class="num-cell">127.2 MiB/s<span class="req-sub">peak 179 MiB/s · P99 17.58 s</span></td>
-                  <td>MinIO aligns with its ~160 MiB/s/drive reference; Magrathea sustains higher single-NVMe write throughput.</td>
+                  <td>MinIO matches its ~160 MiB/s/drive reference; Magrathea sustains higher single-NVMe writeback.</td>
                 </tr>
                 <tr>
                   <td>
                     <strong><a href="https://docs.min.io/warp/" target="_blank" rel="noopener noreferrer">Mixed App Traffic ↗</a></strong>
                     <span class="req-sub"><code>warp mixed --obj.size=1MiB --concurrent=20</code></span>
                   </td>
-                  <td>Primary <code>docs.min.io/warp</code> evaluation (45% GET, 30% STAT, 15% PUT, 10% DELETE).</td>
+                  <td>Primary <code>docs.min.io/warp</code> profile (45% GET, 30% STAT, 15% PUT, 10% DELETE).</td>
                   <td class="num-cell"><strong>809.5 MiB/s</strong><span class="req-sub">1,349 ops/s · 0 errors</span></td>
                   <td class="num-cell">351.1 MiB/s<span class="req-sub">585 ops/s · 0 errors</span></td>
-                  <td>Measures concurrent read/metadata/write contention on a single shared NVMe filesystem.</td>
+                  <td>Concurrent read/metadata/write contention on a single shared NVMe filesystem.</td>
                 </tr>
                 <tr>
                   <td>
                     <strong><a href="https://docs.min.io/warp/reference/cli/run/" target="_blank" rel="noopener noreferrer">10 MiB Default Write ↗</a></strong>
                     <span class="req-sub"><code>warp put --obj.size=10MiB --concurrent=20</code></span>
                   </td>
-                  <td>Factory default <code>warp put</code> parameters with no size overrides.</td>
+                  <td>Factory default <code>warp put</code> with no size overrides.</td>
                   <td class="num-cell"><strong>493.9 MiB/s</strong><span class="req-sub">49.4 obj/s · P99 2.17 s</span></td>
                   <td class="num-cell">77.8 MiB/s<span class="req-sub">7.8 obj/s · P99 5.29 s</span></td>
                   <td>Medium-object ingestion rate before full multi-GiB writeback saturation; 0 errors.</td>
@@ -203,33 +274,26 @@
                     <strong><a href="https://www.min.io/blog/density-was-supposed-to-cost-you-performance-the-numbers-say-otherwise" target="_blank" rel="noopener noreferrer">10 MiB Hot-Cache Read ↗</a></strong>
                     <span class="req-sub"><code>warp get --obj.size=10MiB --objects=120 --concurrent=20</code></span>
                   </td>
-                  <td>Factory default <code>warp get</code>; 1.2 GiB pool cached in Linux RAM over <code>127.0.0.1</code>.</td>
-                  <td class="num-cell">19.9 GiB/s<span class="req-sub">2,038 obj/s · 1 ms TTFB</span></td>
+                  <td>1.2 GiB working set cached in Linux RAM over <code>127.0.0.1</code>.</td>
+                  <td class="num-cell">23.6 GiB/s<span class="req-sub">2,421 obj/s · 1 ms TTFB</span></td>
                   <td class="num-cell"><strong>31.9 GiB/s</strong><span class="req-sub">3,267 obj/s · 1 ms TTFB</span></td>
-                  <td>Both deliver 160–255 Gbit/s in loopback (saturating any 10/25/100 GbE NIC); proves MinIO ran unthrottled.</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong><a href="https://github.com/minio/warp" target="_blank" rel="noopener noreferrer">4 KiB Small-Object Write ↗</a></strong>
-                    <span class="req-sub"><code>warp put --obj.size=4KiB --concurrent=32</code></span>
-                  </td>
-                  <td>High-concurrency metadata &amp; inline small-payload writes.</td>
-                  <td class="num-cell"><strong>43.9 MiB/s</strong><span class="req-sub">11,241 obj/s · P50 1.5 ms</span></td>
-                  <td class="num-cell">7.0 MiB/s<span class="req-sub">1,792 obj/s · P50 63.6 ms</span></td>
-                  <td>Single-file inline packing (<code>&lt;= 64 KiB</code>) vs MinIO <code>xl.meta</code> inline path; 0 errors.</td>
+                  <td>Both saturate 100 GbE+ links in loopback; proves MinIO ran completely unthrottled.</td>
                 </tr>
               </tbody>
             </table>
           </div>
+        </div>
+      </section>
 
-          <div class="section-heading" style="margin-top: 2.5rem;">
-            <h3>Sustained multi-regime scientific telemetry, per-request CPU &amp; S3 conformance</h3>
+      <section id="sustained" class="section" aria-labelledby="sustained-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="sustained-title">2. 5-Regime sustained scientific suite under bounded <code>-Xmx1g</code> heap</h2>
             <p class="section-note">
-              Recorded by the reproducible multi-regime harness (host interference sampler active,
-              hardware provenance SHA-256 <code>65608a8d…c87ca</code> on AMD Ryzen AI MAX+ 395,
-              Linux 7.3.9, local NVMe) to evaluate per-request CPU efficiency, uncached cold-disk
-              reads, high-cardinality metadata scaling, Post-Quantum <code>PARANOID_MODE</code>, and
-              3-node consensus failover alongside <code>ceph/s3-tests</code> category conformance.
+              Recorded on standalone Magrathea v0.3.0 with <code>-Xms512m -Xmx1g</code>, AWS SigV4
+              &amp; audit enabled, and foreign-process host interference monitoring active
+              (AMD Ryzen AI MAX+ 395, Linux 7.3.9, Hardware Provenance SHA-256
+              <code>65608a8d…c87ca</code>, Report Manifest SHA-256 <code>75b5caf3…2306e</code>).
             </p>
           </div>
 
@@ -237,66 +301,136 @@
             <table class="req-table bench-table">
               <thead>
                 <tr>
-                  <th scope="col">Scientific Regime / Verification Suite</th>
-                  <th scope="col">Methodology &amp; Isolation</th>
+                  <th scope="col">Scientific Regime</th>
+                  <th scope="col">Workload &amp; Isolation</th>
                   <th scope="col">Measured Magrathea Result</th>
-                  <th scope="col">CPU / Tail Latency / Pass Rate</th>
+                  <th scope="col">Tail Latency, CPU &amp; Memory Stability</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>
-                    <strong>Regime 1 — Multi-Window Steady-State &amp; Per-Request CPU</strong>
-                    <span class="req-sub">Continuous signed 64 KiB PUT/GET windows</span>
+                    <strong>Regime 1 — Multi-Window Steady-State</strong>
+                    <span class="req-sub">8 continuous windows × 1,000 signed 64 KiB PUT/GET ops (8,000 total)</span>
                   </td>
-                  <td><code>/proc/&lt;pid&gt;/stat</code> kernel+user CPU ticks per completed request with foreign-process interference audit.</td>
-                  <td class="num-cell"><strong>1,865 – 1,973 ops/s</strong><span class="req-sub">117 – 123 MiB/s · 0 errors</span></td>
-                  <td><strong>8.8 – 9.8 CPU-ms/req</strong> · P50 7.1 ms · P99 12.8 ms (below MinIO per-request CPU across 4/4 Warp profiles).</td>
+                  <td>HTTP/1.1 keep-alive (16 workers), <code>/proc/&lt;pid&gt;/stat</code> server CPU ticks per window.</td>
+                  <td class="num-cell"><strong>251 – 294 MiB/s</strong><span class="req-sub">4,023 – 4,709 ops/s · 0 errors</span></td>
+                  <td>Steady-state (windows 5–8): <strong>1.59 – 1.73 CPU-ms/req</strong> · P50 <strong>2.81 – 3.14 ms</strong> · P99 <strong>9.37 – 10.73 ms</strong> · flat RSS <code>1,039 – 1,058 MiB</code>.</td>
                 </tr>
                 <tr>
                   <td>
-                    <strong>Regime 2 — True Cold-Disk Read vs Hot Cache</strong>
-                    <span class="req-sub"><code>fsync</code> + Linux <code>POSIX_FADV_DONTNEED</code> eviction</span>
+                    <strong>Regime 2 — Cold-Disk NVMe Read vs Hot Cache</strong>
+                    <span class="req-sub">128 × 512 KiB objects (663 artifacts / 83.1 MiB evicted)</span>
                   </td>
-                  <td>Evicts every storage artifact from the Linux page cache before timed reads so NVMe flash I/O is measured directly.</td>
-                  <td class="num-cell"><strong>229.5 MiB/s cold</strong><span class="req-sub">241.2 MiB/s hot cache</span></td>
-                  <td>Cold P50 <strong>1.84 ms</strong> (P99 5.27 ms) · Hot P50 <strong>1.86 ms</strong> (P99 3.24 ms) · 0 errors.</td>
+                  <td>Explicit <code>fsync</code> + Linux <code>POSIX_FADV_DONTNEED</code> page-cache eviction before timed cold reads.</td>
+                  <td class="num-cell"><strong>291.23 MiB/s cold</strong><span class="req-sub">601.45 MiB/s hot cache</span></td>
+                  <td>Cold NVMe: P50 <strong>1.18 ms</strong> (P99 8.49 ms) · Hot cache: P50 <strong>0.78 ms</strong> (P99 1.48 ms) · 0 errors.</td>
                 </tr>
                 <tr>
                   <td>
-                    <strong>Regime 3 — High-Cardinality Bucket &amp; Tag Search</strong>
-                    <span class="req-sub">On-disk LSM/SSTable index (<code>1M+</code> keys under 512 MiB heap)</span>
+                    <strong>Regime 3 — High-Cardinality LSM Scaling (50,000 Objects)</strong>
+                    <span class="req-sub"><code>1,000 → 10,000 → 25,000 → 50,000</code> tagged objects inside <code>-Xmx1g</code></span>
                   </td>
-                  <td>Ordered prefix-compressed SSTables with Bloom filters and secondary tag/size/type index (no full-bucket scan).</td>
-                  <td class="num-cell"><strong>O(1) bounded heap</strong><span class="req-sub">Point HEAD 1.63 ms · ListV2 2.63 ms</span></td>
-                  <td>Indexed secondary tag search <code>GET /{bucket}?search</code> in <strong>2.1 – 4.5 ms</strong> (&lt; 20 ms target).</td>
+                  <td>On-disk prefix-compressed LSM/SSTable primary &amp; secondary tag index (no full-bucket scan).</td>
+                  <td class="num-cell"><strong>Flat O(1) RSS</strong><span class="req-sub">1,221 → 1,236 MiB (+15 MiB for 50× objects)</span></td>
+                  <td>At <strong>50,000 objects</strong>: Point <code>HEAD</code> <strong>0.654 ms</strong> · <code>ListObjectsV2</code> (100 keys) <strong>2.446 ms</strong> · Secondary Tag Search <code>GET /{b}?search</code> <strong>1.855 ms</strong>.</td>
                 </tr>
                 <tr>
                   <td>
                     <strong>Regime 4 — Modular Pipeline &amp; Post-Quantum <code>PARANOID_MODE</code></strong>
-                    <span class="req-sub"><code>PLAIN</code> · <code>STANDARD EC 4+2</code> · <code>ZSTD</code> · <code>AES-256-GCM</code> · <code>PARANOID_MODE</code></span>
+                    <span class="req-sub">64 × 128 KiB structured objects across all 5 storage policies</span>
                   </td>
-                  <td><code>PARANOID_MODE</code> enforces Post-Quantum-only <code>DEDUP + ZSTD + ML-KEM-1024/AES-256-GCM/ML-DSA-87 + Reed-Solomon 4+2</code> (fail-closed on classical algorithms).</td>
-                  <td class="num-cell"><strong>100% byte-verified</strong><span class="req-sub">5 / 5 storage classes PASS</span></td>
-                  <td><code>PLAIN</code> P50 1.66 ms · <code>ZSTD</code> P50 2.73 ms · <code>PARANOID_MODE</code> P50 <strong>3.10 ms</strong> (&lt; 0.1 ms PQC envelope cost).</td>
+                  <td>Single-stream verified write + readback across <code>PLAIN</code>, <code>STANDARD (EC 4+2)</code>, <code>ZSTD</code>, <code>AES_GCM</code>, and Post-Quantum <code>PARANOID_MODE</code>.</td>
+                  <td class="num-cell"><strong>5 / 5 PASS</strong><span class="req-sub">100% byte-for-byte verified</span></td>
+                  <td><code>PLAIN</code> 77.3 MiB/s (P50 1.54 ms) · <code>ZSTD</code> 62.7 MiB/s (P50 1.70 ms) · <code>AES_GCM</code> 35.9 MiB/s (P50 2.94 ms) · <strong>Post-Quantum <code>PARANOID_MODE</code> 37.0 MiB/s (P50 2.40 ms)</strong> · <code>STANDARD EC 4+2</code> 16.2 MiB/s (P50 7.11 ms).</td>
                 </tr>
                 <tr>
                   <td>
-                    <strong>Regime 5 — 3-Node Consensus HA Failover &amp; Rebuild</strong>
-                    <span class="req-sub">3-voter UUID-bound mTLS Raft cluster (A, B, C)</span>
+                    <strong>Regime 5 — 3-Voter Consensus HA Failover &amp; 900 s Soak</strong>
+                    <span class="req-sub">UUID-bound mTLS 3-node Raft cluster (A, B, C)</span>
                   </td>
-                  <td>Stops follower voter B under continuous signed quorum writes (<code>W=2</code> across A+C), then restarts B and measures catch-up.</td>
-                  <td class="num-cell"><strong>0 lost commits</strong><span class="req-sub">100% quorum availability</span></td>
-                  <td>Full Raft log catch-up &amp; state convergence after node restart in <strong>1.40 s</strong>.</td>
+                  <td>Stops follower voter B during continuous signed quorum writes (<code>W=2</code>), restarts B, and measures Raft convergence; plus 900 s continuous HA3 soak.</td>
+                  <td class="num-cell"><strong>0 lost commits</strong><span class="req-sub">15/15 degraded · 992/992 SHA-256 soak</span></td>
+                  <td>Live voter rejoin catch-up in <strong>2.01 s</strong> (index 54/54); 900 s HA3 soak passed <strong>13/13 criteria</strong> (p50 15 ms, p99 180 ms, 0 retries, cgroup RAM growth 1.114×).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="section-heading" style="margin-top: 2rem;">
+            <h3>Regime 3 High-Cardinality Scaling Checkpoints (<code>-Xmx1g</code> Bounded Heap)</h3>
+          </div>
+          <div class="table-wrap bench-table-wrap">
+            <table class="req-table bench-table">
+              <thead>
+                <tr>
+                  <th scope="col">Bucket Object Count</th>
+                  <th scope="col">Server VmRSS (<code>MiB</code>)</th>
+                  <th scope="col">Point <code>HEAD</code> (ms)</th>
+                  <th scope="col"><code>ListObjectsV2</code> 100-Key Page (ms)</th>
+                  <th scope="col">Indexed Tag Search <code>GET /{b}?search</code> (ms)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>1,000</strong></td><td>1,221.04 MiB</td><td>3.283 ms</td><td>41.323 ms <em>(cold JIT)</em></td><td><strong>9.830 ms</strong></td></tr>
+                <tr><td><strong>10,000</strong></td><td>1,256.66 MiB</td><td>0.995 ms</td><td>3.912 ms</td><td><strong>2.396 ms</strong></td></tr>
+                <tr><td><strong>25,000</strong></td><td>1,260.05 MiB</td><td>0.786 ms</td><td>6.977 ms</td><td><strong>3.547 ms</strong></td></tr>
+                <tr><td><strong>50,000</strong></td><td><strong>1,236.44 MiB</strong></td><td><strong>0.654 ms</strong></td><td><strong>2.446 ms</strong></td><td><strong>1.855 ms</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="conformance" class="section section--panel" aria-labelledby="conformance-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="conformance-title">3. S3 ecosystem conformance &amp; 5-algorithm checksum matrix</h2>
+            <p class="section-note">
+              Generated reproducibly by <code>scripts/conformance/run-s3-conformance-suite.sh</code>:
+              <strong>34 / 34 (100.0%)</strong> functional wire probes across 10
+              <code>ceph/s3-tests</code> categories, <strong>111 / 111</strong> official Amazon S3
+              routes mapped (<strong>97</strong> runtime <code>implemented-and-validated</code>,
+              <strong>0</strong> partial, <strong>14</strong> AWS-cloud-only
+              <code>config-only</code>), and all <strong>5 / 5</strong> S3 flexible checksum
+              algorithms verified fail-closed (<code>400 BadDigest</code> on 1-bit tamper).
+            </p>
+          </div>
+
+          <div class="table-wrap bench-table-wrap">
+            <table class="req-table bench-table">
+              <thead>
+                <tr>
+                  <th scope="col">Conformance Category / Client Stack</th>
+                  <th scope="col">Verified Protocol &amp; Semantic Scope</th>
+                  <th scope="col">Measured Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong><code>ceph/s3-tests</code> Core S3 Wire Categories (10/10)</strong></td>
+                  <td>Bucket lifecycle &amp; <code>BucketNotEmpty</code>, Object CRUD &amp; byte ranges, conditional writes (<code>If-Match</code> / <code>If-None-Match</code>), Multipart assembly &amp; abort, Versioning &amp; Delete Markers, WORM Object Lock &amp; Legal Hold, SSE-S3/SSE-C, Presigned SigV4 URLs, Tagging, CORS, Bucket Policy &amp; Public Access Block.</td>
+                  <td class="num-cell"><strong>34 / 34 PASS (100%)</strong></td>
                 </tr>
                 <tr>
-                  <td>
-                    <strong>S3 Conformance &amp; 5-Algorithm Checksums</strong>
-                    <span class="req-sub"><code>ceph/s3-tests</code> categories + AWS SDK v2 + 5 protocols</span>
-                  </td>
-                  <td>Wire-level SigV4 conformance across CRUD, Ranges, Conditional <code>If-Match</code>, Multipart, Versioning, WORM, SSE-S3/C, CORS, Public Access Block, and <code>CRC32</code> / <code>CRC32C</code> / <code>SHA-1</code> / <code>SHA-256</code> / <code>CRC64NVME</code>.</td>
-                  <td class="num-cell"><strong>100% pass rate</strong><span class="req-sub">111 / 111 S3 routes mapped</span></td>
-                  <td>All 5 checksums reject 1-bit tamper with <code>400 BadDigest</code>; 97 runtime S3 ops validated + 14 cloud-only config-persisted.</td>
+                  <td><strong>5-Algorithm S3 Flexible Checksums</strong></td>
+                  <td><code>CRC32</code>, <code>CRC32C</code>, <code>SHA-1</code>, <code>SHA-256</code>, <code>CRC64NVME</code> + <code>Content-MD5</code> across <code>PutObject</code>, <code>UploadPart</code>, <code>HeadObject</code>, <code>GetObject</code>, and <code>GetObjectAttributes</code> with 1-bit tamper rejection (<code>400 BadDigest</code>).</td>
+                  <td class="num-cell"><strong>10 / 10 PASS (100%)</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Official AWS SDK for Java v2 (<code>v2.44.5</code>)</strong></td>
+                  <td><code>S3Client</code> SigV4 <code>PutObject</code>, <code>GetObject</code> (<code>ChecksumMode.ENABLED</code>), Multipart Upload, and <code>GetObjectAttributes</code> across all 5 checksum algorithms.</td>
+                  <td class="num-cell"><strong>PASS</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Multi-Protocol &amp; Lakehouse Ecosystem</strong></td>
+                  <td>Unified <code>magrathea</code> CLI, <code>curl</code>, WebDAV RFC 4918 (<code>/webdav</code>), SMB / Samba VFS &amp; Native Time Machine, Magrathea Drive (<code>/sync/v1</code> HTTP/2 SSE + HTTP 206), and AWS S3 Tables (<code>/tables</code>) + Apache Iceberg REST Catalog v1 (<code>/iceberg/v1</code>) with pure-Java <code>PAR1</code> Parquet pushdown.</td>
+                  <td class="num-cell"><strong>PASS (All Active)</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>Transparent Known Limitations</strong></td>
+                  <td>(1) 14 AWS-cloud-specific operations (<code>Accelerate</code>, <code>Analytics</code>, <code>Metrics</code>, <code>IntelligentTiering</code>) persist canonical XML config durably without external AWS cloud side effects. (2) Deprecated AWS <code>SigV2</code> is intentionally rejected in favor of <code>SigV4</code>, STS, OIDC/LDAP/Kerberos, and NIST Post-Quantum seals.</td>
+                  <td class="num-cell"><strong>Documented</strong></td>
                 </tr>
               </tbody>
             </table>
@@ -308,14 +442,11 @@
         <div class="shell">
           <div class="repro-box repro-box--flush">
             <div class="repro-copy">
-              <h2 id="reproduce-title">Parity conditions, server startup &amp; commands to verify</h2>
+              <h2 id="reproduce-title">Reproduce every benchmark &amp; conformance check locally</h2>
               <p>
-                Host: AMD Ryzen AI MAX+ 395, 128 GB RAM, Linux 7.3.5, single local NVMe filesystem.
-                Both servers ran natively on the host (no container CPU/RAM throttling) in
-                Single-Node Single-Drive mode on fresh NVMe directories with plain unencrypted
-                storage, AWS SigV4 enabled, and 20 s timed runs (double the 10 s default of
-                <code>mc support perf</code>). Compare saved archives directly with
-                <a href="https://github.com/minio/warp#comparing-benchmarks" target="_blank" rel="noopener noreferrer"><code>warp cmp</code> ↗</a>:
+                Run the exact <code>minio/warp</code> head-to-head comparison, the 5-regime
+                sustained scientific suite (with host-interference auditing), or the S3 conformance
+                probe directly from the repository:
               </p>
             </div>
             <div class="repro-cmds">
@@ -324,16 +455,20 @@
                 <button type="button" class="copy-btn" data-copy="MINIO_ROOT_USER=KEY MINIO_ROOT_PASSWORD=SECRET MINIO_BROWSER=off minio server /nvme/minio-bench --address 127.0.0.1:9000">Copy</button>
               </div>
               <div class="cmd-line">
-                <code>SPRING_PROFILES_ACTIVE=storage-engine,developer STORAGE_ENGINE_FILESYSTEM_ROOT=/nvme/magrathea-bench MAGRATHEA_ROOT_ACCESS_KEY=KEY MAGRATHEA_ROOT_SECRET_KEY=SECRET java -jar bootstrap-application.jar</code>
-                <button type="button" class="copy-btn" data-copy="SPRING_PROFILES_ACTIVE=storage-engine,developer STORAGE_ENGINE_FILESYSTEM_ROOT=/nvme/magrathea-bench MAGRATHEA_ROOT_ACCESS_KEY=KEY MAGRATHEA_ROOT_SECRET_KEY=SECRET java -jar bootstrap-application.jar">Copy</button>
+                <code>SPRING_PROFILES_ACTIVE=storage-engine,developer STORAGE_ENGINE_FILESYSTEM_ROOT=/nvme/magrathea-bench MAGRATHEA_ROOT_ACCESS_KEY=KEY MAGRATHEA_ROOT_SECRET_KEY=SECRET java -Xms512m -Xmx1g -jar magrathea-objectstorage.jar</code>
+                <button type="button" class="copy-btn" data-copy="SPRING_PROFILES_ACTIVE=storage-engine,developer STORAGE_ENGINE_FILESYSTEM_ROOT=/nvme/magrathea-bench MAGRATHEA_ROOT_ACCESS_KEY=KEY MAGRATHEA_ROOT_SECRET_KEY=SECRET java -Xms512m -Xmx1g -jar magrathea-objectstorage.jar">Copy</button>
               </div>
               <div class="cmd-line">
                 <code>warp put --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=64MiB --concurrent=32 --duration=20s --benchdata=magrathea-64m</code>
                 <button type="button" class="copy-btn" data-copy="warp put --host=127.0.0.1:8080 --access-key=KEY --secret-key=SECRET --obj.size=64MiB --concurrent=32 --duration=20s --benchdata=magrathea-64m">Copy</button>
               </div>
               <div class="cmd-line">
-                <code>warp cmp minio-64m.json.zst magrathea-64m.json.zst</code>
-                <button type="button" class="copy-btn" data-copy="warp cmp minio-64m.json.zst magrathea-64m.json.zst">Copy</button>
+                <code>MAGRATHEA_BENCH_PROFILE=full MAGRATHEA_S3_ENDPOINT=http://127.0.0.1:8080 MAGRATHEA_ACCESS_KEY=KEY MAGRATHEA_SECRET_KEY=SECRET ./scripts/benchmarks/run-sustained-suite.sh</code>
+                <button type="button" class="copy-btn" data-copy="MAGRATHEA_BENCH_PROFILE=full MAGRATHEA_S3_ENDPOINT=http://127.0.0.1:8080 MAGRATHEA_ACCESS_KEY=KEY MAGRATHEA_SECRET_KEY=SECRET ./scripts/benchmarks/run-sustained-suite.sh">Copy</button>
+              </div>
+              <div class="cmd-line">
+                <code>MAGRATHEA_S3_ENDPOINT=http://127.0.0.1:8080 MAGRATHEA_ACCESS_KEY=KEY MAGRATHEA_SECRET_KEY=SECRET ./scripts/conformance/run-s3-conformance-suite.sh</code>
+                <button type="button" class="copy-btn" data-copy="MAGRATHEA_S3_ENDPOINT=http://127.0.0.1:8080 MAGRATHEA_ACCESS_KEY=KEY MAGRATHEA_SECRET_KEY=SECRET ./scripts/conformance/run-s3-conformance-suite.sh">Copy</button>
               </div>
             </div>
           </div>

@@ -11,7 +11,7 @@ Static GitHub Pages product portal for the Magrathea OSS self-hosted suite, publ
   2. **WebDAV Remote Drive** (*WebDAV Reactive API Adapter* — `Active`)
   3. **SMB Local Network Share** (*Samba VFS Gateway Adapter* — `Active`)
   4. **Mac Automatic Backup** (*Apple Time Machine Adapter* — `Active`)
-  5. **Sync & Drive** (*Sync Control Adapter · Desktop GUI & CLI* — `...incoming`)
+  5. **Sync & Drive** (*Sync Control Adapter · Desktop GUI & CLI* — `Active`)
   No internal developer module jargon or unannounced requirements appear on the public portal.
 
 ## Local Preview & Validation

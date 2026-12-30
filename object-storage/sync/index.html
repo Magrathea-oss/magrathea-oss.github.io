@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Magrathea Object Storage — Sync &amp; Drive Protocol + Graphical Desktop &amp; CLI Client (...incoming): Dropbox-style real-time continuous sync over the S3 Data Plane."
+      content="Magrathea Object Storage — Sync &amp; Drive Protocol + Graphical Desktop &amp; CLI Client: Dropbox-style real-time continuous sync and Files On-Demand over the S3 Data Plane."
     />
     <meta name="theme-color" content="#f5f8f7" />
     <meta name="color-scheme" content="light dark" />
@@ -13,7 +13,7 @@
     <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../assets/css/site.css?v=20261229a" />
     <script src="../../assets/js/site.js?v=20261229a" defer></script>
-    <title>Sync &amp; Drive Protocol + Client (...incoming) — Magrathea Object Storage</title>
+    <title>Sync &amp; Drive Protocol + Client — Magrathea Object Storage</title>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to Sync &amp; Drive protocol preview</a>
@@ -95,12 +95,12 @@
             <a class="proto-pill" href="../smb/">SMB / CIFS</a>
             <a class="proto-pill" href="../webdav/">WebDAV</a>
             <a class="proto-pill" href="../time-machine/">Time Machine</a>
-            <a class="proto-pill proto-pill--incoming is-active" href="../sync/" aria-current="page">Sync &amp; Drive · ...incoming</a>
+            <a class="proto-pill is-active" href="../sync/" aria-current="page">Sync &amp; Drive</a>
           </nav>
 
           <div class="proto-title-row">
             <h1 id="page-title">Sync &amp; Drive Protocol + Desktop &amp; CLI Client</h1>
-            <span class="badge badge--incoming">...incoming · Sync Control Adapter</span>
+            <span class="badge badge--active"><i aria-hidden="true"></i> Active · Sync Control Adapter</span>
           </div>
           <p class="lead">
             Dropbox-style offline &amp; on-demand folder synchronization built by combining the
@@ -115,7 +115,7 @@
           <div class="proto-spec-strip">
             <div><span>Data Plane</span><code>Standard S3 PUT / Multipart / Range GET / Versioning</code></div>
             <div><span>Control Stream</span><code>Push delta cursor (&lt; 1 s) + zero-copy rename</code></div>
-            <div><span>Clients</span><code>Magrathea Drive Desktop GUI (Tray + FileProvider/CfApi) &amp; magrathea-sync CLI</code></div>
+            <div><span>Clients</span><code>Magrathea Drive Desktop / Web Console &amp; unified magrathea sync CLI</code></div>
           </div>
         </div>
       </section>
@@ -123,7 +123,7 @@
       <section id="scenarios" class="section section--panel" aria-labelledby="scenarios-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="scenarios-title">Incoming scenarios — Graphical Desktop Drive &amp; Headless CLI</h2>
+            <h2 id="scenarios-title">Active scenarios — Graphical Desktop Drive &amp; Unified CLI</h2>
             <p class="section-note">
               Both clients share the same local sync engine so desktop workstations and headless
               Linux machines stay synchronized in real time without polling the bucket tree.
@@ -173,10 +173,10 @@
               class="scenario-panel"
               data-scenario-panel="desktop-drive"
             >
-              <div class="anim-stage-card anim-stage-card--incoming" data-anim-player>
+              <div class="anim-stage-card" data-anim-player>
                 <div class="anim-window-bar">
                   <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                  <span class="anim-window-title">Magrathea Drive Desktop (...incoming)</span>
+                  <span class="anim-window-title">Magrathea Drive Desktop</span>
                   <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
                 </div>
 
@@ -253,7 +253,7 @@
 
               <div class="howto-card">
                 <div class="howto-header">
-                  <span class="badge badge--incoming">...incoming · Graphical Desktop Client</span>
+                  <span class="badge badge--active"><i aria-hidden="true"></i> Active · Graphical Desktop &amp; Web Client</span>
                   <h3>Magrathea Drive Desktop Workflow</h3>
                 </div>
 
@@ -283,10 +283,10 @@
               data-scenario-panel="sync-cli"
               hidden
             >
-              <div class="anim-stage-card anim-stage-card--incoming" data-anim-player>
+              <div class="anim-stage-card" data-anim-player>
                 <div class="anim-window-bar">
                   <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                  <span class="anim-window-title">Terminal — magrathea-sync CLI (...incoming)</span>
+                  <span class="anim-window-title">Terminal — magrathea sync CLI</span>
                   <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
                 </div>
 
@@ -294,29 +294,28 @@
                   <div class="preview-viewport" aria-live="polite">
                     <div class="anim-slide is-active" data-slide="0">
                       <div class="term-mock">
-                        <div class="term-line"><span class="term-prompt">$</span> magrathea-sync login http://your-server:8080 --access-key admin</div>
-                        <div class="term-out term-out--ok">Authenticated · S3 data plane + Sync Control stream ready.</div>
+                        <div class="term-line"><span class="term-prompt">$</span> magrathea token issue --admin-url http://your-server:8081 --user admin --password ******** --scopes admin:read,bucket:manage</div>
+                        <div class="term-out term-out--ok">Issued scoped token mgt_adm_... · S3 data plane + /sync/v1 stream ready.</div>
                       </div>
                     </div>
 
                     <div class="anim-slide" data-slide="1">
                       <div class="term-mock">
-                        <div class="term-line"><span class="term-prompt">$</span> magrathea-sync attach workspace ~/Magrathea/workspace</div>
-                        <div class="term-out">Initial index synced (418 objects) · Watching push cursor #1042</div>
+                        <div class="term-line"><span class="term-prompt">$</span> magrathea sync pull ~/Magrathea/workspace --endpoint http://your-server:8080 --bucket workspace --on-demand</div>
+                        <div class="term-out">Synced delta cursor #1042 · On-Demand placeholders ready</div>
                       </div>
                     </div>
 
                     <div class="anim-slide" data-slide="2">
                       <div class="term-mock">
-                        <div class="term-line"><span class="term-prompt">$</span> magrathea-sync status</div>
-                        <div class="term-out">workspace · CONNECTED · cursor #1048 · 0 pending · 0 conflicts</div>
-                        <div class="term-out">last event: + scans/invoice.pdf (source: smb-gateway, 140 ms ago)</div>
+                        <div class="term-line"><span class="term-prompt">$</span> magrathea sync push ~/Magrathea/workspace --endpoint http://your-server:8080 --bucket workspace</div>
+                        <div class="term-out">Uploaded edits · If-Match conflict guard active (.conflict-local safety)</div>
                       </div>
                     </div>
 
                     <div class="anim-slide" data-slide="3">
                       <div class="term-mock">
-                        <div class="term-line"><span class="term-prompt">$</span> magrathea-sync rewind workspace/docs/report.pdf --steps 1</div>
+                        <div class="term-line"><span class="term-prompt">$</span> magrathea sync rewind --endpoint http://your-server:8080 --bucket workspace --key docs/report.pdf --version-id v1</div>
                         <div class="term-out term-out--ok">Promoted previous S3 VersionId · Local &amp; remote state updated ✓</div>
                       </div>
                     </div>
@@ -333,37 +332,37 @@
 
               <div class="howto-card">
                 <div class="howto-header">
-                  <span class="badge badge--incoming">...incoming · CLI &amp; Headless Daemon</span>
-                  <h3>Planned <code>magrathea-sync</code> CLI Commands</h3>
+                  <span class="badge badge--active"><i aria-hidden="true"></i> Active · Unified CLI &amp; Sync Engine</span>
+                  <h3>Unified <code>magrathea</code> CLI Sync Commands</h3>
                 </div>
 
                 <ol class="howto-steps howto-steps--synced" data-step-list>
                   <li class="is-active" data-step-item="0">
-                    <strong>Authenticate the local sync daemon against your server:</strong>
+                    <strong>Issue a scoped Admin API token or authenticate directly:</strong>
                     <div class="cmd-line">
-                      <code>magrathea-sync login http://your-server:8080 --access-key admin</code>
-                      <button type="button" class="copy-btn" data-copy="magrathea-sync login http://your-server:8080 --access-key admin">Copy</button>
+                      <code>magrathea token issue --admin-url http://your-server:8081 --user admin --password ******** --scopes admin:read,bucket:manage</code>
+                      <button type="button" class="copy-btn" data-copy="magrathea token issue --admin-url http://your-server:8081 --user admin --password ******** --scopes admin:read,bucket:manage">Copy</button>
                     </div>
                   </li>
                   <li data-step-item="1">
-                    <strong>Bind a bucket to a local folder with real-time push synchronization:</strong>
+                    <strong>Pull a bucket folder with 0-byte Files On-Demand placeholders:</strong>
                     <div class="cmd-line">
-                      <code>magrathea-sync attach workspace ~/Magrathea/workspace</code>
-                      <button type="button" class="copy-btn" data-copy="magrathea-sync attach workspace ~/Magrathea/workspace">Copy</button>
+                      <code>magrathea sync pull ~/Magrathea/workspace --endpoint http://your-server:8080 --bucket workspace --on-demand</code>
+                      <button type="button" class="copy-btn" data-copy="magrathea sync pull ~/Magrathea/workspace --endpoint http://your-server:8080 --bucket workspace --on-demand">Copy</button>
                     </div>
                   </li>
                   <li data-step-item="2">
-                    <strong>Inspect stream health, cursor sequence, and recent cross-protocol events:</strong>
+                    <strong>Push local edits with conditional <code>If-Match</code> conflict protection:</strong>
                     <div class="cmd-line">
-                      <code>magrathea-sync status</code>
-                      <button type="button" class="copy-btn" data-copy="magrathea-sync status">Copy</button>
+                      <code>magrathea sync push ~/Magrathea/workspace --endpoint http://your-server:8080 --bucket workspace</code>
+                      <button type="button" class="copy-btn" data-copy="magrathea sync push ~/Magrathea/workspace --endpoint http://your-server:8080 --bucket workspace">Copy</button>
                     </div>
                   </li>
                   <li data-step-item="3">
                     <strong>Rewind a file to an earlier S3 version from the command line:</strong>
                     <div class="cmd-line">
-                      <code>magrathea-sync rewind workspace/docs/report.pdf --steps 1</code>
-                      <button type="button" class="copy-btn" data-copy="magrathea-sync rewind workspace/docs/report.pdf --steps 1">Copy</button>
+                      <code>magrathea sync rewind --endpoint http://your-server:8080 --bucket workspace --key docs/report.pdf --version-id v1</code>
+                      <button type="button" class="copy-btn" data-copy="magrathea sync rewind --endpoint http://your-server:8080 --bucket workspace --key docs/report.pdf --version-id v1">Copy</button>
                     </div>
                   </li>
                 </ol>

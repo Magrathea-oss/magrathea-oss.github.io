@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Magrathea Object Storage protocols: native S3, SMB/Samba VFS, WebDAV, and zero-Samba Apple Time Machine over a single unified S3 storage engine, with Dropbox-style Sync &amp; Drive incoming."
+      content="Magrathea Object Storage protocols: native S3, SMB/Samba VFS, WebDAV, zero-Samba Apple Time Machine, and Dropbox-style Sync &amp; Drive over a single unified S3 storage engine."
     />
     <meta name="theme-color" content="#f5f8f7" />
     <meta name="color-scheme" content="light dark" />
@@ -119,7 +119,7 @@
           <div class="section-heading">
             <h2 id="protocols-title">Protocols &amp; dedicated scenario guides</h2>
             <p class="section-note">
-              Four active protocols and one incoming protocol extension. Select any protocol to
+              Five active protocols over one unified namespace. Select any protocol to
               open its dedicated page with interactive walkthroughs and step-by-step commands.
             </p>
           </div>
@@ -218,13 +218,13 @@
               </a>
             </article>
 
-            <article class="protocol-card protocol-card--incoming">
+            <article class="protocol-card">
               <div class="protocol-card-top">
                 <div>
                   <span class="proto-code">S3 Data Plane + HTTP/2 Sync Stream</span>
                   <h3>Sync &amp; Drive Protocol + Client</h3>
                 </div>
-                <span class="badge badge--incoming">...incoming</span>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
               </div>
               <p class="protocol-summary">
                 Combines the S3 data plane (inline/multipart transfers, <code>Range GET</code>
@@ -235,8 +235,8 @@
                 <div><dt>Adapter &amp; Client</dt><dd>Sync Control Adapter + Graphical Desktop &amp; CLI</dd></div>
                 <div><dt>Scenarios</dt><dd>Dropbox-style offline/on-demand folder sync &amp; version rewind</dd></div>
               </dl>
-              <a class="product-link product-link--incoming" href="sync/">
-                <span>Preview Sync &amp; Drive Scenarios</span>
+              <a class="product-link" href="sync/">
+                <span>Open Sync &amp; Drive Scenarios</span>
                 <span aria-hidden="true">→</span>
               </a>
             </article>
@@ -306,14 +306,14 @@
                   <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
                   <td><a class="table-action-btn" href="time-machine/">Time Machine →</a></td>
                 </tr>
-                <tr id="adapter-sync" class="row--incoming">
+                <tr id="adapter-sync">
                   <td>
                     <strong>Sync &amp; Drive</strong>
                     <span class="req-sub">Sync Control Adapter · Desktop GUI &amp; CLI</span>
                   </td>
                   <td><code>~/Magrathea/workspace/docs/report.pdf</code></td>
                   <td>S3 Data Plane + real-time push cursor (<code>&lt; 1 s</code> cross-protocol events) &amp; Files On-Demand</td>
-                  <td><span class="badge badge--incoming">...incoming</span></td>
+                  <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
                   <td><a class="table-action-btn" href="sync/">Sync &amp; Drive →</a></td>
                 </tr>
               </tbody>

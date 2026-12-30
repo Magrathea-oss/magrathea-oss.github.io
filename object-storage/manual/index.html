@@ -775,11 +775,11 @@ docker compose up -d</code></pre>
             </section>
 
             <section id="dev-cli" class="gitbook-section">
-              <h3>5.3 Time Machine, Backup Apps &amp; Upcoming Magrathea Drive</h3>
+              <h3>5.3 Time Machine, Unified <code>magrathea</code> CLI &amp; Magrathea Drive</h3>
               <ul class="doc-list">
                 <li><strong>macOS Time Machine (Zero-Samba or SMB):</strong> enable <code>TIMEMACHINE_API_ENABLED=true</code> for automatic Bonjour/mDNS LAN discovery in <em>System Settings → General → Time Machine</em> with zero C daemons (see <a href="../time-machine/">Time Machine walkthrough</a>), or back up over the Docker Compose SMB share (<a href="../smb/">SMB walkthrough</a>).</li>
-                <li><strong>S3 CLI, rclone &amp; Restic:</strong> point any S3-compatible tool at <code>http://your-server:8080</code> with path-style addressing (see <a href="../s3/">S3 walkthrough</a>).</li>
-                <li><strong>Magrathea Drive (incoming):</strong> graphical desktop client and CLI providing offline selective sync and Files On-Demand (<a href="../sync/">Sync &amp; Drive preview</a>).</li>
+                <li><strong>Unified <code>magrathea</code> CLI, S3 CLI, rclone &amp; Restic:</strong> manage buckets, scoped Admin API tokens (<code>admin:read</code>, <code>bucket:manage</code>, <code>admin:write</code>), keys, Iceberg tables, WAN replication, and self-benchmarks with <code>magrathea</code>, or point any S3-compatible tool at <code>http://your-server:8080</code> (see <a href="../s3/">S3 walkthrough</a>).</li>
+                <li><strong>Magrathea Drive (Active 5th Protocol · <code>/sync/v1</code>):</strong> desktop/web console client and <code>magrathea sync</code> CLI providing <code>&lt; 1 s</code> cross-protocol push delta-cursor notifications, <code>HTTP 206 Range</code> Files On-Demand hydration, <code>If-Match</code> conflict safety, zero-copy folder moves, and 1-click Version Rewind (<a href="../sync/">Sync &amp; Drive walkthrough</a>).</li>
               </ul>
             </section>
 

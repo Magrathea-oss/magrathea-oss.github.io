@@ -115,8 +115,8 @@ try {
     "Time Machine row must display Active badge",
   );
   check(
-    await desktop.locator("#adapter-sync .badge--incoming").textContent() === "...incoming",
-    "Sync & Drive row must display ...incoming badge",
+    (await desktop.locator("#adapter-sync .badge--active").textContent())?.trim() === "Active",
+    "Sync & Drive row must display Active badge",
   );
   check(await noHorizontalOverflow(desktop), "desktop Object Storage protocol hub has horizontal overflow");
   await desktop.screenshot({
@@ -148,7 +148,7 @@ try {
     fullPage: true,
   });
 
-  // Open dedicated Sync & Drive incoming page and verify both Graphical Desktop and CLI tabs
+  // Open dedicated Sync & Drive active page and verify both Graphical Desktop and CLI tabs
   await desktop.locator('.proto-switcher a[href="../sync/"]').click();
   await desktop.waitForLoadState("networkidle");
   check(desktop.url().endsWith("/object-storage/sync/"), `unexpected Sync protocol URL: ${desktop.url()}`);

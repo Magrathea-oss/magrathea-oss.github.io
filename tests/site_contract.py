@@ -204,9 +204,9 @@ if obj_page:
         "samba vfs gateway adapter",
         "apple time machine adapter",
         "sync control adapter",
-        "...incoming",
     ):
         require(token in obj_lower, f"object-storage page missing protocol adapter token: {token}")
+    require("...incoming" not in obj_lower, "all 5 Object Storage protocols must be Active (no ...incoming)")
 
     for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "manual/", "benchmarks/"):
         require(

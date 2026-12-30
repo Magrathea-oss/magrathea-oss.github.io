@@ -3668,6 +3668,7 @@ code {
 .api-method--post { background: #16a34a; }
 .api-method--delete { background: #dc2626; }
 .api-method--head { background: #7c3aed; }
+.api-method--other { background: #0f766e; }
 
 .api-uri {
   font-family: var(--mono);
@@ -3675,4 +3676,177 @@ code {
   padding: 0.18rem 0.5rem;
   border-radius: 0.35rem;
   background: var(--surface-muted);
+}
+
+/* AWS-Grade Master-Detail API Reference Workbench inside User Manual */
+.aws-api-workbench {
+  display: grid;
+  grid-template-columns: minmax(15.5rem, 19rem) minmax(0, 1fr);
+  gap: 1.15rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+@media (max-width: 64rem) {
+  .aws-api-workbench {
+    grid-template-columns: 1fr;
+  }
+}
+
+.aws-api-sidebar {
+  position: sticky;
+  top: calc(var(--header-height) + 0.85rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  max-height: calc(100vh - var(--header-height) - 2rem);
+}
+
+@media (max-width: 64rem) {
+  .aws-api-sidebar {
+    position: static;
+    max-height: 22rem;
+  }
+}
+
+.aws-api-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.5rem;
+}
+
+.aws-api-group-label {
+  margin: 0.55rem 0 0.2rem;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.aws-api-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.38rem 0.52rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.aws-api-item-btn:hover {
+  background: var(--surface-muted);
+  border-color: var(--line);
+}
+
+.aws-api-item-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--accent);
+  font-weight: 760;
+}
+
+.aws-api-item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aws-api-detail {
+  padding: 1.25rem 1.35rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  min-width: 0;
+}
+
+.aws-api-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.aws-api-title-row h3 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  color: var(--ink);
+}
+
+.aws-api-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.6rem;
+  margin: 0.9rem 0 1.1rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  border: 1px solid var(--line);
+  font-size: 0.81rem;
+}
+
+.aws-api-meta-strip span {
+  display: block;
+  font-size: 0.69rem;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.aws-api-meta-strip code {
+  font-size: 0.79rem;
+  font-weight: 650;
+  word-break: break-all;
+}
+
+.aws-api-sec {
+  margin-top: 1.35rem;
+}
+
+.aws-api-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.48rem;
+}
+
+.aws-api-sec h4 {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 760;
+  color: var(--ink);
+}
+
+.aws-api-empty {
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--ink-muted);
 }

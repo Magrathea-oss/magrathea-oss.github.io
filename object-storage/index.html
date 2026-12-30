@@ -48,9 +48,6 @@
           <nav id="site-nav" class="site-nav" aria-label="Object Storage navigation">
             <a href="../">← Suite</a>
             <a href="#protocols" aria-current="true">Protocols</a>
-            <a href="pipeline/">Pipeline &amp; YAML</a>
-            <a href="s3tables/">S3 Tables</a>
-            <a href="api/">API Reference</a>
             <a href="manual/">User Manual</a>
             <a href="benchmarks/">Benchmarks</a>
             <a
@@ -524,71 +521,16 @@
         </div>
       </section>
 
-      <section id="deep-references" class="section section--compact section--panel" aria-labelledby="deep-ref-title">
-        <div class="shell">
-          <div class="section-heading">
-            <h2 id="deep-ref-title">Pipeline YAML Builder, S3 Tables Lakehouse &amp; Complete API Reference</h2>
-            <p class="section-note">
-              Dedicated technical references covering every modifiable saving-pipeline block,
-              built-in Apache Iceberg tables, all 111 S3 operations, ACLs, proper WORM Legal Hold,
-              and NIST Post-Quantum cryptography.
-            </p>
-          </div>
-          <div class="protocol-grid">
-            <article class="protocol-card">
-              <h3>Modular Saving Pipeline &amp; YAML Builder</h3>
-              <p>
-                Animated multi-stage data-flow diagram, per-block option tables
-                (<code>DEDUP → COMPRESS → CRYPT → Reed-Solomon EC</code>), canonical SHA-256
-                <code>parameterHash</code> interchangeability across Storage Classes, and an
-                interactive clickable editor exporting standalone <code>.yaml</code> policy files.
-              </p>
-              <a class="product-link" href="pipeline/">
-                <span>Open Pipeline &amp; YAML Builder</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            </article>
-
-            <article class="protocol-card">
-              <h3>S3 Tables &amp; Apache Iceberg Lakehouse</h3>
-              <p>
-                Zero-Postgres transactional data lakehouse exposing both AWS S3 Tables
-                (<code>/tables</code>) and Apache Iceberg REST Catalog v1 (<code>/iceberg/v1</code>)
-                with optimistic CAS commits, snapshot time-travel, pure-Java <code>PAR1</code>
-                Parquet scans, and DuckDB / PyIceberg / Spark / Trino guides.
-              </p>
-              <a class="product-link" href="s3tables/">
-                <span>Open S3 Tables Guide</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            </article>
-
-            <article class="protocol-card">
-              <h3>Complete API, ACL &amp; Cryptography Reference</h3>
-              <p>
-                AWS-style searchable reference for all 111 S3 operations, S3 Tables, Magrathea Drive
-                (<code>/sync/v1</code>), WebDAV, and Admin APIs—plus all 7 Canned ACLs, explicit XML
-                grants, proper regulatory WORM <code>LegalHold</code> semantics, and NIST FIPS
-                203/204/205 Post-Quantum <code>PARANOID_MODE</code>.
-              </p>
-              <a class="product-link" href="api/">
-                <span>Open Complete API Reference</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            </article>
-          </div>
-        </div>
-      </section>
-
       <section id="user-manual" class="section section--compact section--panel" aria-labelledby="manual-callout-title">
         <div class="shell">
           <div class="callout-strip">
             <div>
-              <h2 id="manual-callout-title">Complete User Manual — Quickstart, Web UI &amp; Everyday Scenarios</h2>
+              <h2 id="manual-callout-title">Complete User Manual — Setup, Web UI, Pipeline Builder, S3 Tables &amp; AWS-Grade API Reference</h2>
               <p>
-                Step-by-step illustrated manual covering 2-minute installation, managing buckets and
-                files in the Dark-mode Web UI, temporary signed share links, 1-click version
-                recovery, device mounts, space quotas, and practical everyday recipes.
+                Unified chapter-tree manual covering 2-minute installation, Web UI workflows, the
+                animated Modular Saving Pipeline &amp; clickable YAML Storage-Class builder, S3 Tables
+                &amp; Apache Iceberg Lakehouse, ACLs &amp; Post-Quantum cryptography, all-YAML
+                configuration, the operation-by-operation API Reference, and everyday scenarios.
               </p>
             </div>
             <a class="product-link" href="manual/">

@@ -245,6 +245,16 @@
         activateChapter(chapters[0]?.dataset.chapter, null, false);
         return;
       }
+      if (clean.startsWith("api-group-")) {
+        activateChapter("api-reference-chapter", null, false);
+        window.dispatchEvent(new CustomEvent("magrathea:select-api-group", { detail: clean.slice("api-group-".length) }));
+        return;
+      }
+      if (clean.startsWith("api-") && clean !== "api-reference-chapter") {
+        activateChapter("api-reference-chapter", null, false);
+        window.dispatchEvent(new CustomEvent("magrathea:select-api-op", { detail: clean.slice("api-".length) }));
+        return;
+      }
       const directChapter = chapters.find((ch) => ch.dataset.chapter === clean);
       if (directChapter) {
         activateChapter(clean, null, updateHash);
@@ -262,7 +272,14 @@
     chapterLinks.forEach((link) => {
       link.addEventListener("click", (event) => {
         event.preventDefault();
-        activateChapter(link.dataset.chapterLink, link.dataset.sectionLink || null, true);
+        const sec = link.dataset.sectionLink || null;
+        if (sec && sec.startsWith("api-group-")) {
+          activateChapter("api-reference-chapter", null, false);
+          history.replaceState(null, "", `#${sec}`);
+          window.dispatchEvent(new CustomEvent("magrathea:select-api-group", { detail: sec.slice("api-group-".length) }));
+          return;
+        }
+        activateChapter(link.dataset.chapterLink, sec, true);
       });
     });
 
@@ -683,30 +700,253 @@
     updateBuilder();
   }
 
-  // AWS-Style API Reference Live Search & Protocol Filter
-  const apiExplorer = document.querySelector("[data-api-explorer]");
-  if (apiExplorer) {
-    const searchInput = apiExplorer.querySelector("[data-api-search]");
-    const groupSelect = apiExplorer.querySelector("[data-api-group-filter]");
-    const cards = [...apiExplorer.querySelectorAll("[data-api-op]")];
-    const countLabel = apiExplorer.querySelector("[data-api-count]");
+  // AWS-Grade Single-Operation API Reference Workbench (208 individual operations)
+  const awsWorkbench = document.querySelector("[data-aws-api-workbench]");
+  const apiCatalog = Array.isArray(window.MAGRATHEA_API_CATALOG) ? window.MAGRATHEA_API_CATALOG : [];
+  if (awsWorkbench && apiCatalog.length) {
+    const searchInput = awsWorkbench.querySelector("[data-aws-api-search]");
+    const groupSelect = awsWorkbench.querySelector("[data-aws-api-group]");
+    const countBadge = awsWorkbench.querySelector("[data-aws-api-count]");
+    const opListEl = awsWorkbench.querySelector("[data-aws-api-list]");
+    const detailEl = awsWorkbench.querySelector("[data-aws-api-detail]");
 
-    const filterOps = () => {
-      const q = (searchInput?.value || "").trim().toLowerCase();
-      const grp = groupSelect?.value || "all";
-      let shown = 0;
-      cards.forEach((card) => {
-        const matchesGrp = grp === "all" || card.getAttribute("data-api-group") === grp;
-        const matchesQ = !q || (card.textContent || "").toLowerCase().includes(q);
-        const vis = matchesGrp && matchesQ;
-        card.hidden = !vis;
-        if (vis) shown += 1;
-      });
-      if (countLabel) countLabel.textContent = `${shown} matching operations`;
+    let activeOpName = apiCatalog[0].name;
+
+    const escapeHtml = (str) =>
+      String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const methodBadgeClass = (method) => {
+      const verb = String(method || "GET").split(/[ /]/)[0].toLowerCase();
+      if (["get", "put", "post", "delete", "head"].includes(verb)) {
+        return `api-method api-method--${verb}`;
+      }
+      return "api-method api-method--other";
     };
 
-    searchInput?.addEventListener("input", filterOps);
-    groupSelect?.addEventListener("change", filterOps);
-    filterOps();
+    const renderDetail = (op, pushHash = false) => {
+      if (!op || !detailEl) return;
+      activeOpName = op.name;
+      if (pushHash) {
+        history.replaceState(null, "", `#api-${op.name}`);
+      }
+
+      opListEl?.querySelectorAll("[data-op-btn]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-op-btn") === op.name);
+      });
+
+      const paramsRows = (op.requestParams || [])
+        .map(
+          ([pName, pLoc, pType, pReq, pDesc]) =>
+            `<tr><td><code>${escapeHtml(pName)}</code></td><td>${escapeHtml(pLoc)}</td><td><code>${escapeHtml(pType)}</code></td><td><strong>${escapeHtml(pReq)}</strong></td><td>${escapeHtml(pDesc)}</td></tr>`,
+        )
+        .join("");
+
+      const bodySection =
+        op.requestBody && op.requestBody.length
+          ? `<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Element / Field</th><th>Type</th><th>Required</th><th>Description &amp; Constraints</th></tr></thead><tbody>${op.requestBody
+              .map(
+                ([el, tp, rq, ds]) =>
+                  `<tr><td><code>${escapeHtml(el)}</code></td><td><code>${escapeHtml(tp)}</code></td><td><strong>${escapeHtml(rq)}</strong></td><td>${escapeHtml(ds)}</td></tr>`,
+              )
+              .join("")}</tbody></table></div>`
+          : `<p class="aws-api-empty">This operation does not take a request body.</p>`;
+
+      const respRows = (op.responseElements || [])
+        .map(
+          ([rEl, rLoc, rType, rDesc]) =>
+            `<tr><td><code>${escapeHtml(rEl)}</code></td><td>${escapeHtml(rLoc)}</td><td><code>${escapeHtml(rType)}</code></td><td>${escapeHtml(rDesc)}</td></tr>`,
+        )
+        .join("");
+
+      const errRows = (op.errors || [])
+        .map(
+          ([eCode, eHttp, eDesc]) =>
+            `<tr><td><code>${escapeHtml(eCode)}</code></td><td><code>${escapeHtml(eHttp)}</code></td><td>${escapeHtml(eDesc)}</td></tr>`,
+        )
+        .join("");
+
+      const statusTone = op.status === "config-only" ? "badge" : "badge badge--active";
+
+      detailEl.innerHTML = `
+        <div class="aws-api-title-row">
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <span class="${methodBadgeClass(op.method)}">${escapeHtml(op.method)}</span>
+            <h3>${escapeHtml(op.name)}</h3>
+          </div>
+          <span class="${statusTone}">${escapeHtml(op.status)}</span>
+        </div>
+
+        <div class="aws-api-meta-strip">
+          <div><span>Service Plane</span><code>${escapeHtml(op.service)}</code></div>
+          <div><span>HTTP Endpoint &amp; URI</span><code>${escapeHtml(op.method)} ${escapeHtml(op.uri)}</code></div>
+          <div><span>Required Permission / Scope</span><code>${escapeHtml(op.iam)}</code></div>
+        </div>
+
+        <p>${escapeHtml(op.description)}</p>
+        <div class="doc-callout doc-callout--note">
+          <strong>Authorization &amp; Access Evaluation:</strong> ${escapeHtml(op.authNotes)}
+        </div>
+
+        <section class="aws-api-sec">
+          <div class="aws-api-sec-head">
+            <h4>Request Syntax</h4>
+            <button type="button" class="copy-btn" data-inline-copy="${escapeHtml(op.requestSyntax)}">Copy Syntax</button>
+          </div>
+          <pre class="code-block"><code>${escapeHtml(op.requestSyntax)}</code></pre>
+        </section>
+
+        <section class="aws-api-sec">
+          <h4>URI, Query &amp; Header Request Parameters</h4>
+          ${
+            paramsRows
+              ? `<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Parameter</th><th>Location</th><th>Type</th><th>Required</th><th>Description</th></tr></thead><tbody>${paramsRows}</tbody></table></div>`
+              : `<p class="aws-api-empty">No additional URI or header parameters.</p>`
+          }
+        </section>
+
+        <section class="aws-api-sec">
+          <h4>Request Body Elements</h4>
+          ${bodySection}
+        </section>
+
+        <section class="aws-api-sec">
+          <div class="aws-api-sec-head">
+            <h4>Response Syntax</h4>
+            <button type="button" class="copy-btn" data-inline-copy="${escapeHtml(op.responseSyntax)}">Copy Response</button>
+          </div>
+          <pre class="code-block"><code>${escapeHtml(op.responseSyntax)}</code></pre>
+        </section>
+
+        <section class="aws-api-sec">
+          <h4>Response Headers &amp; Elements</h4>
+          ${
+            respRows
+              ? `<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Element / Header</th><th>Location</th><th>Type</th><th>Description</th></tr></thead><tbody>${respRows}</tbody></table></div>`
+              : `<p class="aws-api-empty">Standard HTTP status and correlation headers only (no response payload).</p>`
+          }
+        </section>
+
+        <section class="aws-api-sec">
+          <h4>Errors</h4>
+          ${
+            errRows
+              ? `<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th>Error Code</th><th>HTTP Status</th><th>Failure Condition &amp; Fail-Closed Semantics</th></tr></thead><tbody>${errRows}</tbody></table></div>`
+              : `<p class="aws-api-empty">Standard HTTP authentication and transport errors.</p>`
+          }
+        </section>
+
+        <section class="aws-api-sec">
+          <div class="aws-api-sec-head">
+            <h4>Examples (CLI &amp; Wire HTTP)</h4>
+            <button type="button" class="copy-btn" data-inline-copy="${escapeHtml(op.cliExample)}">Copy CLI Command</button>
+          </div>
+          <pre class="code-block"><code>${escapeHtml(op.cliExample)}</code></pre>
+        </section>
+      `;
+
+      detailEl.querySelectorAll("[data-inline-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const val = btn.getAttribute("data-inline-copy") || "";
+          try {
+            await navigator.clipboard.writeText(val);
+            const orig = btn.textContent;
+            btn.textContent = "Copied!";
+            setTimeout(() => {
+              btn.textContent = orig;
+            }, 1400);
+          } catch (_e) {
+            // Optional clipboard
+          }
+        });
+      });
+    };
+
+    const renderList = () => {
+      if (!opListEl) return;
+      const q = (searchInput?.value || "").trim().toLowerCase();
+      const grp = groupSelect?.value || "all";
+      const filtered = apiCatalog.filter((op) => {
+        if (grp !== "all" && op.group !== grp) return false;
+        if (!q) return true;
+        const hay = `${op.name} ${op.uri} ${op.method} ${op.iam} ${op.summary} ${op.service}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (countBadge) {
+        countBadge.textContent = `${filtered.length} of ${apiCatalog.length} operations`;
+      }
+
+      let currentGroup = "";
+      const html = [];
+      filtered.forEach((op) => {
+        if (op.groupTitle !== currentGroup) {
+          currentGroup = op.groupTitle;
+          html.push(`<li class="aws-api-group-label">${escapeHtml(currentGroup.replace(/^11\.\d+\s+/, ""))}</li>`);
+        }
+        const activeCls = op.name === activeOpName ? " is-active" : "";
+        const shortVerb = op.method.split(/[ /]/)[0];
+        html.push(
+          `<li><button type="button" class="aws-api-item-btn${activeCls}" data-op-btn="${escapeHtml(op.name)}"><span class="aws-api-item-name">${escapeHtml(op.name)}</span><span class="${methodBadgeClass(op.method)}">${escapeHtml(shortVerb)}</span></button></li>`,
+        );
+      });
+
+      opListEl.innerHTML = html.join("") || `<li class="aws-api-empty" style="padding:0.5rem;">No operations match filter.</li>`;
+      opListEl.querySelectorAll("[data-op-btn]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const found = apiCatalog.find((o) => o.name === btn.getAttribute("data-op-btn"));
+          if (found) renderDetail(found, true);
+        });
+      });
+
+      if (filtered.length && !filtered.some((o) => o.name === activeOpName)) {
+        renderDetail(filtered[0], false);
+      }
+    };
+
+    searchInput?.addEventListener("input", renderList);
+    groupSelect?.addEventListener("change", renderList);
+
+    window.addEventListener("magrathea:select-api-op", (ev) => {
+      const target = apiCatalog.find((o) => o.name.toLowerCase() === String(ev.detail || "").toLowerCase());
+      if (target) {
+        if (groupSelect) groupSelect.value = "all";
+        if (searchInput) searchInput.value = "";
+        activeOpName = target.name;
+        renderList();
+        renderDetail(target, false);
+      }
+    });
+
+    window.addEventListener("magrathea:select-api-group", (ev) => {
+      const grpId = String(ev.detail || "");
+      const firstInGrp = apiCatalog.find((o) => o.group === grpId);
+      if (groupSelect && firstInGrp) {
+        groupSelect.value = grpId;
+        if (searchInput) searchInput.value = "";
+        activeOpName = firstInGrp.name;
+        renderList();
+        renderDetail(firstInGrp, false);
+      }
+    });
+
+    const initialHash = (window.location.hash || "").replace(/^#/, "");
+    if (initialHash.startsWith("api-group-")) {
+      const grpId = initialHash.slice("api-group-".length);
+      const first = apiCatalog.find((o) => o.group === grpId);
+      if (groupSelect && first) {
+        groupSelect.value = grpId;
+        activeOpName = first.name;
+      }
+    } else if (initialHash.startsWith("api-") && initialHash !== "api-reference-chapter") {
+      const target = apiCatalog.find((o) => o.name.toLowerCase() === initialHash.slice("api-".length).toLowerCase());
+      if (target) activeOpName = target.name;
+    }
+
+    renderList();
+    renderDetail(apiCatalog.find((o) => o.name === activeOpName) || apiCatalog[0], false);
   }
 })();

@@ -75,15 +75,13 @@ PROTOCOL_SUBPAGES = (
 required_files = [
     "index.html",
     "object-storage/index.html",
-    "object-storage/pipeline/index.html",
-    "object-storage/s3tables/index.html",
-    "object-storage/api/index.html",
     "object-storage/manual/index.html",
     *PROTOCOL_SUBPAGES,
     "object-storage/benchmarks/index.html",
     "404.html",
     "assets/css/site.css",
     "assets/js/site.js",
+    "assets/js/api-catalog.js",
     "assets/img/magrathea-orbit.svg",
     "assets/img/magrathea-orbit.provenance.json",
     "assets/img/og-card.png",
@@ -99,9 +97,6 @@ for filename in required_files:
 
 index = parse(ROOT / "index.html")
 obj_page = parse(ROOT / "object-storage/index.html")
-pipeline_page = parse(ROOT / "object-storage/pipeline/index.html")
-s3tables_page = parse(ROOT / "object-storage/s3tables/index.html")
-api_page = parse(ROOT / "object-storage/api/index.html")
 manual_page = parse(ROOT / "object-storage/manual/index.html")
 proto_docs = {rel: parse(ROOT / rel) for rel in PROTOCOL_SUBPAGES}
 bench_page = parse(ROOT / "object-storage/benchmarks/index.html")
@@ -214,35 +209,13 @@ if obj_page:
         require(token in obj_lower, f"object-storage page missing protocol adapter token: {token}")
     require("...incoming" not in obj_lower, "all 5 Object Storage protocols must be Active (no ...incoming)")
 
-    for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "pipeline/", "s3tables/", "api/", "manual/", "benchmarks/"):
+    for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "manual/", "benchmarks/"):
         require(
             any(a.get("href") == target_href for a in obj_page.links),
             f"object-storage hub must link to dedicated subpage: {target_href}",
         )
 
     validate_links(obj_page, ROOT / "object-storage")
-
-if pipeline_page:
-    validate_common_hygiene(pipeline_page, "modular pipeline & YAML builder page")
-    for section_id in ("pipeline-visualizer", "yaml-builder", "pipeline-blocks", "parameter-hash"):
-        require(section_id in pipeline_page.ids, f"pipeline page must expose #{section_id}")
-    require("parameterHash" in pipeline_page.text, "pipeline page must document canonical parameterHash interchangeability")
-    validate_links(pipeline_page, ROOT / "object-storage/pipeline")
-
-if s3tables_page:
-    validate_common_hygiene(s3tables_page, "s3tables & iceberg lakehouse page")
-    for section_id in ("architecture", "operations", "engines", "maintenance"):
-        require(section_id in s3tables_page.ids, f"s3tables page must expose #{section_id}")
-    require("/iceberg/v1" in s3tables_page.text and "/tables" in s3tables_page.text, "s3tables page must document both /tables and /iceberg/v1")
-    validate_links(s3tables_page, ROOT / "object-storage/s3tables")
-
-if api_page:
-    validate_common_hygiene(api_page, "complete API, ACL & cryptography reference page")
-    for section_id in ("api-explorer", "acl-governance", "worm-legal-hold", "cryptography"):
-        require(section_id in api_page.ids, f"api page must expose #{section_id}")
-    for token in ("PutObjectLegalHold", "BucketOwnerEnforced", "ML-KEM-1024", "CreateTableBucket"):
-        require(token in api_page.text, f"api page missing required technical token: {token}")
-    validate_links(api_page, ROOT / "object-storage/api")
 
 if manual_page:
     validate_common_hygiene(manual_page, "object-storage user manual")
@@ -254,9 +227,40 @@ if manual_page:
         "devices",
         "administration",
         "adm-pipeline",
+        "pipeline-chapter",
+        "pipeline-visualizer",
+        "yaml-builder",
+        "pipeline-blocks",
+        "parameter-hash",
+        "s3tables-chapter",
+        "s3tables-architecture",
+        "s3tables-engines",
+        "s3tables-maintenance",
+        "acl-crypto-chapter",
+        "acl-governance",
+        "worm-legal-hold",
+        "cryptography",
+        "yaml-config-chapter",
+        "api-reference-chapter",
         "scenarios",
     ):
         require(section_id in manual_page.ids, f"user manual must expose #{section_id}")
+    for token in ("parameterHash", "/iceberg/v1", "/tables", "BucketOwnerEnforced", "PutObjectLegalHold", "ML-KEM-1024"):
+        require(token in manual_page.text, f"unified user manual missing required technical token: {token}")
+    api_catalog_path = ROOT / "assets/js/api-catalog.js"
+    if api_catalog_path.is_file():
+        api_js = api_catalog_path.read_text(encoding="utf-8")
+        prefix = "window.MAGRATHEA_API_CATALOG = "
+        idx = api_js.find(prefix)
+        require(idx != -1, "api-catalog.js must assign window.MAGRATHEA_API_CATALOG")
+        if idx != -1:
+            catalog_data = json.loads(api_js[idx + len(prefix):].rstrip().rstrip(";"))
+            require(len(catalog_data) >= 200, f"expected >= 200 individual AWS-style API operations, got {len(catalog_data)}")
+            op_names = {entry.get("name") for entry in catalog_data}
+            for must_have in ("CreateBucket", "PutObject", "GetObject", "ListObjectsV2", "PutObjectLegalHold", "PutObjectAcl", "SelectObjectContent", "CompleteMultipartUpload", "CreateTableBucket", "UpdateTableMetadataLocation", "IcebergCommitTransaction", "DriveStreamChanges", "WebDavLock", "AdminValidateStoragePolicy"):
+                require(must_have in op_names, f"api-catalog.js missing required operation: {must_have}")
+            for jargon in DEVELOPER_JARGON:
+                require(jargon not in api_js.lower(), f"api-catalog.js leaked developer jargon: {jargon}")
     require(len(manual_page.images) >= 10, f"user manual must embed all 10 live UI screenshots, got {len(manual_page.images)}")
     for img in manual_page.images:
         src = img.get("src", "")

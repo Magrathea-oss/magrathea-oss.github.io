@@ -487,13 +487,46 @@
         if (detail) detail.textContent = detailText;
         if (status) status.textContent = active ? "EXECUTED (Click to toggle)" : "SKIPPED (Click to enable)";
       };
-      syncNode("dedup", dedupOn, dedupOn ? `${fields.dedupScope?.value} · ${dedupAlgo} · ${Math.round(chunkBytes / 1024)} KiB` : "Bypassed (zero overhead)");
-      syncNode("compress", compOn, compOn ? `${compAlgo} · level ${compLevel}` : "Bypassed (raw stream)");
-      syncNode("crypt", cryptOn, cryptOn ? `${cryptMode} (${keyRef})` : "Bypassed (no policy CRYPT)");
-      syncNode("ec", true, ecOn ? `Reed-Solomon ${ecK}+${ecM} (${((ecK + ecM) / ecK).toFixed(2)}x)` : `Replication ${repl}x`);
+      syncNode("dedup", dedupOn, dedupOn ? `1:N DEDUP_CHUNK · ${fields.dedupScope?.value} · ${Math.round(chunkBytes / 1024)} KiB` : "Bypassed (no window split)");
+      syncNode("compress", compOn, compOn ? `1:1 ${compAlgo} · level ${compLevel}` : "Bypassed (raw stream)");
+      syncNode("crypt", cryptOn, cryptOn ? `1:1 ${cryptMode} (${keyRef})` : "Bypassed (no policy CRYPT)");
+      syncNode("ec", true, ecOn ? `1:N Reed-Solomon ${ecK}+${ecM} (${((ecK + ecM) / ecK).toFixed(2)}x)` : `1:1 Whole-Unit Replica ${repl}x`);
+
+      const ingestDetail = document.querySelector('[data-pipe-node="ingest"] [data-node-detail]');
+      if (ingestDetail) {
+        if (!dedupOn && !ecOn) {
+          ingestDetail.textContent = "1 FileUnit → WHOLE_OBJECT (0 chunks)";
+        } else if (dedupOn && !ecOn) {
+          ingestDetail.textContent = "1 FileUnit → Conditional DEDUP_CHUNK";
+        } else if (!dedupOn && ecOn) {
+          ingestDetail.textContent = `1 FileUnit → Conditional EC ${ecK}+${ecM} Shards`;
+        } else {
+          ingestDetail.textContent = `1 FileUnit → DEDUP_CHUNK → EC ${ecK}+${ecM}`;
+        }
+      }
+
       const manifestDetail = document.querySelector('[data-pipe-node="manifest"] [data-node-detail]');
       if (manifestDetail) {
         manifestDetail.textContent = `${sc} · ${durability} · ${fullHash.slice(0, 19)}…`;
+      }
+
+      const pkt1 = document.querySelector('[data-pipe-packet="1"]');
+      const pkt2 = document.querySelector('[data-pipe-packet="2"]');
+      const pkt3 = document.querySelector('[data-pipe-packet="3"]');
+      if (pkt1) {
+        pkt1.textContent = dedupOn
+          ? `1 FileUnit → ${Math.round(chunkBytes / 1024)} KiB DEDUP_CHUNK (${dedupAlgo})`
+          : "1 FileUnit (Unsplit Whole-Object Stream) → DEDUP Bypassed";
+      }
+      if (pkt2) {
+        const cLabel = compOn ? `${compAlgo} L${compLevel}` : "No Compress";
+        const eLabel = cryptOn ? cryptMode : "No Crypt";
+        pkt2.textContent = `1:1 Framed Transform (${cLabel} → ${eLabel})`;
+      }
+      if (pkt3) {
+        pkt3.textContent = ecOn
+          ? `4 MiB EC Stripes → ${ecK}+${ecM} GF(2^8) Shards → Manifest Commit`
+          : `Single WHOLE_OBJECT (${repl}x) → Manifest Commit`;
       }
 
       // Update interchangeability comparison badge

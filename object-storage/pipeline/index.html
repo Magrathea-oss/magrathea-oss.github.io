@@ -11,8 +11,8 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/pipeline/" />
     <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../../assets/css/site.css?v=20261230p1" />
-    <script src="../../assets/js/site.js?v=20261230p1" defer></script>
+    <link rel="stylesheet" href="../../assets/css/site.css?v=20261230p2" />
+    <script src="../../assets/js/site.js?v=20261230p2" defer></script>
     <title>Modular Saving Pipeline &amp; YAML Builder — Magrathea Object Storage</title>
   </head>
   <body>
@@ -117,12 +117,12 @@
               <div class="pipe-canvas-title">
                 <span>Live Streaming Write Path:</span>
                 <div class="pipe-legend" aria-label="Stage color legend">
-                  <span class="pipe-chip pipe-chip--ingest">0 · Ingest</span>
-                  <span class="pipe-chip pipe-chip--dedup">1 · DEDUP</span>
-                  <span class="pipe-chip pipe-chip--compress">2 · COMPRESS</span>
-                  <span class="pipe-chip pipe-chip--crypt">3 · CRYPT / PQC</span>
-                  <span class="pipe-chip pipe-chip--ec">4 · Reed-Solomon / Replica</span>
-                  <span class="pipe-chip pipe-chip--manifest">5 · Schema-4 Manifest</span>
+                  <span class="pipe-chip pipe-chip--ingest">Input · Whole-Object Stream</span>
+                  <span class="pipe-chip pipe-chip--dedup">1 · DEDUP (1:N)</span>
+                  <span class="pipe-chip pipe-chip--compress">2 · COMPRESS (1:1)</span>
+                  <span class="pipe-chip pipe-chip--crypt">3 · CRYPT / PQC (1:1)</span>
+                  <span class="pipe-chip pipe-chip--ec">4 · Reed-Solomon (1:N) / Replica</span>
+                  <span class="pipe-chip pipe-chip--manifest">Commit · Manifest Seal</span>
                 </div>
               </div>
               <button type="button" class="pipe-action-btn pipe-action-btn--ghost" data-pipe-anim-toggle aria-pressed="true">
@@ -131,13 +131,13 @@
             </div>
 
             <div class="pipe-flow-track" role="group" aria-label="Clickable modular pipeline blocks">
-              <div class="pipe-node pipe-node--ingest">
+              <div class="pipe-node pipe-node--ingest" data-pipe-node="ingest">
                 <div>
-                  <span class="pipe-node-step">Stage 0 · Ingress</span>
-                  <strong class="pipe-node-name">Stream Chunker</strong>
-                  <div class="pipe-node-detail">Inline &le; 64 KiB · Auto-Multipart &gt; 64 MiB</div>
+                  <span class="pipe-node-step">Input · Unsplit Flux</span>
+                  <strong class="pipe-node-name">Whole-Object Stream</strong>
+                  <div class="pipe-node-detail" data-node-detail>1 FileUnit → EC Shards (4+2)</div>
                 </div>
-                <span class="pipe-node-status">ALWAYS ACTIVE</span>
+                <span class="pipe-node-status">NO UPFRONT CHUNKER</span>
               </div>
 
               <button type="button" class="pipe-node pipe-node--dedup" data-pipe-node="dedup">
@@ -178,8 +178,8 @@
 
               <div class="pipe-node pipe-node--manifest" data-pipe-node="manifest">
                 <div>
-                  <span class="pipe-node-step">Stage 5 · Commit</span>
-                  <strong class="pipe-node-name">Schema-4 Seal</strong>
+                  <span class="pipe-node-step">Commit · Typed Artifacts</span>
+                  <strong class="pipe-node-name">Manifest Seal</strong>
                   <div class="pipe-node-detail" data-node-detail>STANDARD · ASYNC_VERIFIED</div>
                 </div>
                 <span class="pipe-node-status">IMMUTABLE INVERSE PLAN</span>
@@ -187,9 +187,9 @@
             </div>
 
             <div class="pipe-stream-lane" aria-hidden="true">
-              <span class="pipe-packet pipe-packet--1">Chunk #01 → Fingerprint → Frame</span>
-              <span class="pipe-packet pipe-packet--2">64 KiB Frame → Compress → AEAD / ML-KEM Seal</span>
-              <span class="pipe-packet pipe-packet--3">GF(2^8) Stripes k+m → Schema-4 Manifest Commit</span>
+              <span class="pipe-packet pipe-packet--1" data-pipe-packet="1">1 FileUnit (Unsplit Stream) → Bypass DEDUP</span>
+              <span class="pipe-packet pipe-packet--2" data-pipe-packet="2">1:1 Raw Stream (COMPRESS &amp; CRYPT Bypassed)</span>
+              <span class="pipe-packet pipe-packet--3" data-pipe-packet="3">4 MiB EC Stripes → 4+2 Shards → Manifest Commit</span>
             </div>
           </div>
 
@@ -378,18 +378,22 @@
       <section id="pipeline-blocks" class="section section--panel" aria-labelledby="blocks-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="blocks-title">Per-Stage Technical Specification: What Each Block Does, Purpose &amp; YAML Options</h2>
+            <h2 id="blocks-title">Per-Stage Technical Specification: Conditional Chunking, Purpose &amp; YAML Options</h2>
             <p class="section-note">
-              Stages always execute in canonical forward order on write
-              (<code>DEDUP → COMPRESS → CRYPT → ERASURE_CODING / REPLICATION</code>) and in exact
-              inverse order on read from the object's immutable <strong>Schema-4 Manifest</strong>.
+              There is <strong>no unconditional upfront chunking stage</strong>: every upload enters the
+              pipeline as one unsplit reactive stream (<code>FileUnit</code>). Segmentation (<code>1 → N</code>)
+              is strictly conditional—created <em>only</em> by <code>DEDUP</code> windows
+              (<code>DEDUP_CHUNK</code>), <code>ERASURE_CODING</code> stripes/shards
+              (<code>EC_DATA_SHARD</code> / <code>EC_PARITY_SHARD</code>), or protocol-level Multipart
+              uploads (<code>MULTIPART_PART</code>). When both <code>DEDUP</code> and <code>ERASURE_CODING</code>
+              are disabled, the object persists as a single unsplit <code>WHOLE_OBJECT</code>.
             </p>
           </div>
 
           <!-- Stage 1: DEDUP -->
           <article class="api-op-card">
-            <h3>Stage 1 — <code>DEDUP</code> (Content-Addressed Chunk Deduplication)</h3>
-            <p><strong>What it does:</strong> Splits incoming streams into bounded chunks (<code>4 KiB</code> to <code>1 GiB</code>, default <code>1 MiB</code>), computes a cryptographic or fast fingerprint (<code>SHA256</code>, <code>BLAKE2</code>, or <code>XXHASH</code>), and checks the reference-counted chunk index before executing downstream transforms. Identical chunks increment a durable reference counter and skip redundant compression, encryption, erasure coding, and disk I/O while holding an in-flight lease against concurrent garbage collection.</p>
+            <h3>Stage 1 — <code>DEDUP</code> (Conditional <code>1 → N</code> Window Segmentation &amp; Content-Addressed Deduplication)</h3>
+            <p><strong>What it does:</strong> Owns window chunking parameters (<code>chunkSizeBytes</code> and <code>alignment</code> live strictly inside <code>dedup</code>, never in a separate chunker stage). Only when <code>dedup.enabled: true</code> does this structural step split the incoming <code>FileUnit</code> stream into bounded <code>DEDUP_CHUNK</code> windows (<code>4 KiB</code> to <code>1 GiB</code>, default <code>1 MiB</code>), compute a fingerprint (<code>SHA256</code>, <code>BLAKE2</code>, or <code>XXHASH</code>), and check the reference-counted content-address index before downstream transforms. Identical windows increment a durable reference counter and skip redundant compression, encryption, erasure coding, and disk I/O while holding an in-flight GC pin. When <code>dedup.enabled: false</code>, zero chunk splitting occurs.</p>
             <p><strong>What it serves:</strong> Eliminates multi-terabyte duplication across VM images, macOS Time Machine <code>.sparsebundle</code> bands, Restic/Veeam periodic backups, container layers, and shared team folders.</p>
             <div class="doc-table-wrap">
               <table class="doc-table">
@@ -409,8 +413,8 @@
 
           <!-- Stage 2: COMPRESS -->
           <article class="api-op-card">
-            <h3>Stage 2 — <code>COMPRESS</code> (Bounded Streaming Frame Compression)</h3>
-            <p><strong>What it does:</strong> Compresses each unique chunk in bounded 64 KiB streaming frames <em>before</em> encryption (since encrypted ciphertext has high entropy and cannot be compressed). Incompressible chunks (such as JPEG, MP4, or pre-compressed Parquet files) automatically bypass expansion when compressed output exceeds input size.</p>
+            <h3>Stage 2 — <code>COMPRESS</code> (<code>1 → 1</code> Unit-Preserving Streaming Frame Compression)</h3>
+            <p><strong>What it does:</strong> Maps each incoming unit <code>1:1</code> without splitting it into separate chunk artifacts (<code>1 FileUnit → 1 CompressedFileUnit</code> as a single <code>WHOLE_OBJECT</code> when <code>DEDUP</code> is off, or <code>1 ChunkUnit → 1 ChunkUnit</code> when <code>DEDUP</code> is on), compressing in bounded 64 KiB internal codec frames <em>before</em> encryption (since ciphertext has high entropy and cannot be compressed).</p>
             <p><strong>What it serves:</strong> Cuts physical disk capacity and network replication bandwidth by 2×–6× on JSON, CSV, server access logs, SQL dumps, source archives, and Iceberg metadata.</p>
             <div class="doc-table-wrap">
               <table class="doc-table">
@@ -428,8 +432,8 @@
 
           <!-- Stage 3: CRYPT -->
           <article class="api-op-card">
-            <h3>Stage 3 — <code>CRYPT</code> (Authenticated Streaming AEAD &amp; Post-Quantum <code>PARANOID_MODE</code>)</h3>
-            <p><strong>What it does:</strong> Encrypts each compressed chunk in 64 KiB authenticated frames using unique per-frame nonces and authentication tags, binding ciphertext to key generation metadata resolved from the external YAML/key-ring file (never storing raw secret keys inside policy YAML). In <strong><code>PARANOID_MODE</code></strong>, Magrathea enforces <strong>NIST FIPS 203 (<code>ML-KEM-768</code> / <code>ML-KEM-1024</code>)</strong> lattice key encapsulation paired with <strong>NIST FIPS 204 (<code>ML-DSA</code>)</strong> manifest signatures over <code>AES-256-GCM</code>, rejecting any classical algorithm fail-closed.</p>
+            <h3>Stage 3 — <code>CRYPT</code> (<code>1 → 1</code> Authenticated Streaming AEAD &amp; Post-Quantum <code>PARANOID_MODE</code>)</h3>
+            <p><strong>What it does:</strong> Maps each incoming unit <code>1:1</code> (<code>1 FileUnit / CompressedFileUnit → 1 EncryptedFileUnit</code> without creating chunks when <code>DEDUP</code> is off, or per <code>ChunkUnit</code> when <code>DEDUP</code> is on) in 64 KiB authenticated frames using unique per-frame nonces, 1-based frame-ordinal AAD, and authentication tags resolved from the external key ring (never storing raw secret keys inside policy YAML). In <strong><code>PARANOID_MODE</code></strong>, Magrathea enforces <strong>NIST FIPS 203 (<code>ML-KEM-768</code> / <code>ML-KEM-1024</code>)</strong> lattice key encapsulation paired with <strong>NIST FIPS 204 (<code>ML-DSA</code>)</strong> signatures over <code>AES-256-GCM</code>, rejecting any classical algorithm fail-closed.</p>
             <p><strong>What it serves:</strong> Protects data at rest against disk theft, multi-tenant media reuse, and <em>harvest-now, decrypt-later</em> quantum adversaries without coupling protocol clients to customer key management.</p>
             <div class="doc-table-wrap">
               <table class="doc-table">
@@ -447,8 +451,8 @@
 
           <!-- Stage 4: ERASURE CODING vs REPLICATION -->
           <article class="api-op-card">
-            <h3>Stage 4 — <code>ERASURE_CODING</code> vs <code>REPLICATION</code> &amp; <code>durabilityProfile</code></h3>
-            <p><strong>What it does:</strong> Encodes encrypted frames using systematic Vandermonde/Cauchy <strong>Reed-Solomon over <code>GF(2^8)</code></strong> (L1-cached multiplication tables) into <code>k</code> data shards plus <code>m</code> parity shards so any <code>m</code> shard/node losses are reconstructed bit-for-bit—and serves <code>HTTP 206 Range GET</code> by reading only the intersecting data stripes. Alternatively, when Erasure Coding is disabled, <code>replication.factor</code> maintains whole-chunk replicas. Stacking EC and <code>replication.factor &gt; 1</code> simultaneously is rejected fail-closed.</p>
+            <h3>Stage 4 — <code>ERASURE_CODING</code> (Conditional <code>1 → N</code> Stripes/Shards) vs Whole-Unit <code>REPLICATION</code> &amp; <code>durabilityProfile</code></h3>
+            <p><strong>What it does:</strong> When <code>erasureCoding.enabled: true</code>, this structural step segments incoming units into bounded <code>4 MiB</code> stripes and encodes them via systematic <strong>Reed-Solomon over <code>GF(2^8)</code></strong> (64 KiB L1 multiplication tables + SIMD XOR) into <code>k</code> <code>EC_DATA_SHARD</code>s plus <code>m</code> <code>EC_PARITY_SHARD</code>s so any <code>m</code> shard/node losses are reconstructed bit-for-bit—and serves <code>HTTP 206 Range GET</code> by reading only the intersecting data stripes. When Erasure Coding is disabled, no EC segmentation occurs: the unit persists directly as a single <code>WHOLE_OBJECT</code> (or <code>DEDUP_CHUNK</code>s when <code>DEDUP</code> is active) replicated according to <code>replication.factor</code>. Stacking EC and <code>replication.factor &gt; 1</code> simultaneously is rejected fail-closed.</p>
             <p><strong>What it serves:</strong> Achieves enterprise fault tolerance at <code>1.33×–1.50×</code> storage overhead (e.g. <code>4+2</code> tolerates 2 simultaneous disk/voter failures at <code>1.5×</code> overhead, versus <code>3.0×</code> for 3-way replication) or <code>1.0×</code> zero-overhead streaming on <code>PLAIN</code> scratch tiers.</p>
             <div class="doc-table-wrap">
               <table class="doc-table">

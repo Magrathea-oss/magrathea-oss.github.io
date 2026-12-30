@@ -111,8 +111,8 @@ try {
   const reqRows = await desktop.locator("#requirements .req-table tbody tr").count();
   check(reqRows === 5, `expected 5 protocol namespace rows, got ${reqRows}`);
   check(
-    await desktop.locator("#adapter-timemachine .badge--incoming").textContent() === "...incoming",
-    "Time Machine row must display ...incoming badge",
+    (await desktop.locator("#adapter-timemachine .badge--active").textContent())?.trim() === "Active",
+    "Time Machine row must display Active badge",
   );
   check(
     await desktop.locator("#adapter-sync .badge--incoming").textContent() === "...incoming",

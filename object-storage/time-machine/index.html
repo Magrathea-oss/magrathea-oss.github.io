@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Magrathea Object Storage — Dedicated Apple Time Machine Protocol (...incoming): zero-Samba LAN auto-discovery and Migration Assistant restore over the unified S3 core."
+      content="Magrathea Object Storage — Dedicated Apple Time Machine Protocol: zero-Samba Bonjour/mDNS LAN auto-discovery, SMB3 Durable Handle v2 Wi-Fi drop recovery, and Migration Assistant restore over the unified S3 core."
     />
     <meta name="theme-color" content="#f5f8f7" />
     <meta name="color-scheme" content="light dark" />
@@ -13,10 +13,10 @@
     <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="../../assets/css/site.css?v=20261229a" />
     <script src="../../assets/js/site.js?v=20261229a" defer></script>
-    <title>Apple Time Machine Protocol (...incoming) — Magrathea Object Storage</title>
+    <title>Apple Time Machine Protocol — Magrathea Object Storage</title>
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to Apple Time Machine protocol preview</a>
+    <a class="skip-link" href="#main-content">Skip to Apple Time Machine protocol scenarios</a>
 
     <div class="ambient-backdrop" aria-hidden="true">
       <div class="ambient-glow ambient-glow--primary"></div>
@@ -38,7 +38,7 @@
         <div class="header-controls">
           <nav id="site-nav" class="site-nav" aria-label="Protocol page navigation">
             <a href="../">← All Protocols</a>
-            <a href="#scenarios" aria-current="true">Preview Scenario</a>
+            <a href="#scenarios" aria-current="true">Scenarios</a>
             <a href="../benchmarks/">Benchmarks</a>
             <a
               class="nav-pill"
@@ -94,27 +94,29 @@
             <a class="proto-pill" href="../s3/">S3 Protocol</a>
             <a class="proto-pill" href="../smb/">SMB / CIFS</a>
             <a class="proto-pill" href="../webdav/">WebDAV</a>
-            <a class="proto-pill proto-pill--incoming is-active" href="../time-machine/" aria-current="page">Time Machine · ...incoming</a>
+            <a class="proto-pill is-active" href="../time-machine/" aria-current="page">Time Machine</a>
             <a class="proto-pill proto-pill--incoming" href="../sync/">Sync &amp; Drive · ...incoming</a>
           </nav>
 
           <div class="proto-title-row">
             <h1 id="page-title">Apple Time Machine Protocol</h1>
-            <span class="badge badge--incoming">...incoming · Apple Time Machine Adapter</span>
+            <span class="badge badge--active"><i aria-hidden="true"></i> Active · Apple Time Machine Adapter</span>
           </div>
           <p class="lead">
-            <strong>Why a dedicated Time Machine adapter when Time Machine already works <a href="../smb/">over SMB</a>?</strong>
-            The SMB method requires running an external Samba (<code>smbd</code> + C VFS) daemon and
-            registering the share manually. This dedicated 4th adapter lives inside Magrathea itself,
-            announces the backup disk automatically on your LAN (mDNS/Bonjour), and writes the exact
-            same <code>.sparsebundle</code> band objects into your S3 bucket—so existing bundles stay
-            compatible without starting from scratch.
+            <strong>Why a dedicated Time Machine adapter alongside <a href="../smb/">Time Machine over SMB</a>?</strong>
+            The full SMB stack pairs Magrathea with an external Samba (<code>smbd</code> + C VFS)
+            daemon. This built-in 4th pure-Java adapter runs directly inside Magrathea with zero C
+            daemons, broadcasts <code>_adisk._tcp.local.</code> (<code>adVF=0x82</code>) over UDP
+            mDNS/Bonjour so macOS discovers your backup bucket automatically, survives mid-band
+            Wi-Fi disconnects via SMB3 Durable Handle v2 (<code>DH2Q</code>/<code>DH2C</code>), and
+            stores the exact same <code>.sparsebundle</code> objects in S3—100% interchangeable with
+            Samba backups.
           </p>
 
           <div class="proto-spec-strip">
-            <div><span>Discovery</span><code>Automatic LAN mDNS / Bonjour (_adisk._tcp)</code></div>
-            <div><span>External Daemon</span><code>None (runs directly inside Magrathea)</code></div>
-            <div><span>Bundle Compatibility</span><code>100% same S3 .sparsebundle layout as SMB Time Machine</code></div>
+            <div><span>Discovery</span><code>Built-in UDP mDNS / Bonjour (_adisk._tcp, adVF=0x82)</code></div>
+            <div><span>Wi-Fi Resilience</span><code>SMB3 AAPL + Durable Handle v2 (DH2Q/DH2C) + F_FULLFSYNC</code></div>
+            <div><span>Bundle Compatibility</span><code>100% interchangeable S3 .sparsebundle layout with SMB VFS</code></div>
           </div>
         </div>
       </section>
@@ -122,19 +124,20 @@
       <section id="scenarios" class="section section--panel" aria-labelledby="scenarios-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="scenarios-title">Incoming scenario — zero-setup Mac backup &amp; Migration Assistant restore</h2>
+            <h2 id="scenarios-title">Time Machine scenario — zero-Samba Mac auto-discovery, Wi-Fi resume &amp; full restore</h2>
             <p class="section-note">
-              Preview of the zero-terminal macOS workflow enabled by the dedicated Apple Time
-              Machine Adapter. For production Mac backups today, use <a href="../smb/">Time Machine over SMB</a>.
+              Click steps <strong>1–4</strong> on either side (or press <strong>Play</strong>) to
+              follow the single-container deployment, automatic macOS Bonjour discovery, wireless
+              sparsebundle backup, and full Mac restore.
             </p>
           </div>
 
           <div class="scenario-panels">
             <div class="scenario-panel" data-scenario-panel="tm-native">
-              <div class="anim-stage-card anim-stage-card--incoming" data-anim-player>
+              <div class="anim-stage-card" data-anim-player>
                 <div class="anim-window-bar">
                   <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-                  <span class="anim-window-title">macOS System Settings → Time Machine (...incoming)</span>
+                  <span class="anim-window-title">macOS System Settings → Time Machine (Zero-Samba Native)</span>
                   <button type="button" class="anim-play-btn" data-anim-toggle aria-pressed="false">Play</button>
                 </div>
 
@@ -143,42 +146,43 @@
                     <div class="anim-slide is-active" data-slide="0">
                       <div class="ui-mock">
                         <div class="ui-mock-header">
-                          <span class="ui-mock-title">System Settings · Add Backup Disk</span>
+                          <span class="ui-mock-title">System Settings · Add Backup Disk (Bonjour)</span>
                           <span class="ui-pill">Step 1 / 4</span>
                         </div>
                         <div class="ui-snapshot-list">
                           <div class="ui-snapshot is-current">
                             <span>Magrathea Time Machine (tm-backups)</span>
-                            <small>Auto-discovered on local Wi-Fi / Ethernet</small>
+                            <small>_adisk._tcp.local. · adVF=0x82 · Auto-discovered on LAN</small>
                           </div>
                         </div>
-                        <p class="ui-caption">Appears automatically in macOS without typing server URLs or running <code>sudo tmutil</code>.</p>
+                        <p class="ui-caption">Appears automatically in macOS Time Machine when <code>TIMEMACHINE_API_ENABLED=true</code>.</p>
                       </div>
                     </div>
 
                     <div class="anim-slide" data-slide="1">
                       <div class="ui-mock">
                         <div class="ui-mock-header">
-                          <span class="ui-mock-title">Wireless Hourly Sparsebundle Backup</span>
+                          <span class="ui-mock-title">Wireless Sparsebundle &amp; Wi-Fi Drop Resume</span>
                           <span class="ui-pill">Step 2 / 4</span>
                         </div>
                         <div class="ui-kv-list">
                           <div class="ui-kv"><span>Bundle</span><code>MacBookPro.sparsebundle</code></div>
-                          <div class="ui-kv"><span>Storage Target</span><code>s3://tm-backups/MacBookPro.sparsebundle/bands/*</code></div>
+                          <div class="ui-kv"><span>S3 Objects</span><code>s3://tm-backups/MacBookPro.sparsebundle/bands/*</code></div>
+                          <div class="ui-kv"><span>Durable Handle</span><code>SMB3 DH2Q / DH2C mid-band reconnect + auto-multipart</code></div>
                         </div>
-                        <div class="sim-progress sim-progress--animated"><span style="width: 74%"></span></div>
+                        <div class="sim-progress sim-progress--animated"><span style="width: 78%"></span></div>
                       </div>
                     </div>
 
                     <div class="anim-slide" data-slide="2">
                       <div class="ui-mock">
                         <div class="ui-mock-header">
-                          <span class="ui-mock-title">Direct S3 Off-Site Replication</span>
+                          <span class="ui-mock-title">1:1 S3 Off-Site Mirror &amp; SMB Portability</span>
                           <span class="ui-pill">Step 3 / 4</span>
                         </div>
                         <div class="ui-kv-list">
-                          <div class="ui-kv"><span>S3 Bucket</span><code>tm-backups/MacBookPro.sparsebundle/</code></div>
-                          <div class="ui-kv"><span>Off-Site Mirror</span><code>Syncable via Rclone/Restic without mounting on Mac</code></div>
+                          <div class="ui-kv"><span>S3 Bucket</span><code>s3://tm-backups/MacBookPro.sparsebundle/</code></div>
+                          <div class="ui-kv"><span>Interchangeable</span><code>Seamless migration between Samba VFS and Native Time Machine</code></div>
                         </div>
                       </div>
                     </div>
@@ -195,15 +199,15 @@
                           <strong>New or Reset Mac</strong>
                         </div>
                         <div class="sim-progress sim-progress--ok"><span style="width: 100%"></span></div>
-                        <p class="ui-caption">Select the discovered LAN disk in Migration Assistant to recover accounts, apps, and files.</p>
+                        <p class="ui-caption">Select the Bonjour-discovered network disk in Migration Assistant to recover accounts, apps, and files.</p>
                       </div>
                     </div>
                   </div>
 
                   <div class="anim-stepper" role="group" aria-label="Walkthrough steps">
                     <button type="button" class="step-dot is-active" data-goto-step="0">1. Auto-Discover</button>
-                    <button type="button" class="step-dot" data-goto-step="1">2. Hourly Backup</button>
-                    <button type="button" class="step-dot" data-goto-step="2">3. S3 Off-Site</button>
+                    <button type="button" class="step-dot" data-goto-step="1">2. Wireless Backup</button>
+                    <button type="button" class="step-dot" data-goto-step="2">3. S3 Portability</button>
                     <button type="button" class="step-dot" data-goto-step="3">4. Full Restore</button>
                   </div>
                 </div>
@@ -211,22 +215,30 @@
 
               <div class="howto-card">
                 <div class="howto-header">
-                  <span class="badge badge--incoming">...incoming · Apple Time Machine Adapter</span>
-                  <h3>Zero-Setup Mac Backup &amp; Recovery Workflow</h3>
+                  <span class="badge badge--active"><i aria-hidden="true"></i> Active · Apple Time Machine Adapter</span>
+                  <h3>Zero-Samba Mac Backup &amp; Recovery Workflow</h3>
                 </div>
 
                 <ol class="howto-steps howto-steps--synced" data-step-list>
                   <li class="is-active" data-step-item="0">
-                    <strong>Select the auto-discovered disk on your Mac:</strong> open <strong>System Settings → General → Time Machine → Add Backup Disk…</strong>, pick <strong>Magrathea Time Machine</strong> from the local network list, and enter your credentials.
+                    <strong>Enable built-in Time Machine &amp; select the Bonjour disk:</strong> start Magrathea with the built-in SMB3 + mDNS responder, create a <code>tm-backups</code> bucket, then pick <strong>Magrathea Time Machine</strong> in <strong>System Settings → General → Time Machine → Add Backup Disk…</strong>:
+                    <div class="cmd-line">
+                      <code>docker run -d --name magrathea-storage -p 8080:8080 -p 8081:8081 -p 445:10445 -p 5353:5353/udp -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e TIMEMACHINE_API_ENABLED=true -e TIMEMACHINE_MDNS_ADVERTISE_ADDRESS=192.168.1.50 -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest</code>
+                      <button type="button" class="copy-btn" data-copy="docker run -d --name magrathea-storage -p 8080:8080 -p 8081:8081 -p 445:10445 -p 5353:5353/udp -e SPRING_PROFILES_ACTIVE=storage-engine,developer -e TIMEMACHINE_API_ENABLED=true -e TIMEMACHINE_MDNS_ADVERTISE_ADDRESS=192.168.1.50 -v ./magrathea-data:/app/data/storage-engine ghcr.io/magrathea-oss/magrathea-objectstorage:latest">Copy</button>
+                    </div>
                   </li>
                   <li data-step-item="1">
-                    <strong>Automatic hourly sparsebundle writes:</strong> macOS streams 8 MiB band updates wirelessly; Magrathea stores each band directly inside the S3 bucket without external Samba processes.
+                    <strong>Automatic hourly sparsebundle writes &amp; Wi-Fi drop recovery:</strong> macOS negotiates Apple's <code>AAPL</code> extension (<code>F_FULLFSYNC</code>, Time Machine volume caps) and SMB3 Durable Handle v2 (<code>DH2Q</code>/<code>DH2C</code>) so transient laptop Wi-Fi drops resume in-flight band writes cleanly, switching large bands automatically to server-side S3 Multipart Upload.
                   </li>
                   <li data-step-item="2">
-                    <strong>Optional off-site S3 copy:</strong> because bands live as regular S3 objects in <code>s3://tm-backups/</code>, standard S3 tools can replicate completed bundles off-site.
+                    <strong>Off-site S3 replication &amp; Samba interoperability:</strong> every band lives as a regular S3 object under <code>s3://tm-backups/&lt;Mac&gt;.sparsebundle/</code>—ready for off-site <code>rclone sync</code> and 100% interchangeable with <a href="../smb/">Time Machine over SMB</a>:
+                    <div class="cmd-line">
+                      <code>rclone ls magrathea:tm-backups</code>
+                      <button type="button" class="copy-btn" data-copy="rclone ls magrathea:tm-backups">Copy</button>
+                    </div>
                   </li>
                   <li data-step-item="3">
-                    <strong>Browse files or migrate a full Mac:</strong> open <strong>Time Machine</strong> to restore individual files from any timestamp, or select the discovered network disk in <strong>Migration Assistant</strong> on a fresh Mac.
+                    <strong>Browse files or migrate a full Mac:</strong> enter the Time Machine timeline in Finder to recover individual files, or select the Bonjour-discovered <strong>Magrathea Time Machine</strong> disk in <strong>Migration Assistant</strong> (or macOS Recovery) to restore an entire Mac.
                   </li>
                 </ol>
               </div>

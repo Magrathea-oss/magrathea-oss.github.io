@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Magrathea Object Storage protocols: native S3, SMB/Samba VFS, and WebDAV over a single unified S3 storage engine, with Apple Time Machine and Dropbox-style Sync &amp; Drive incoming."
+      content="Magrathea Object Storage protocols: native S3, SMB/Samba VFS, WebDAV, and zero-Samba Apple Time Machine over a single unified S3 storage engine, with Dropbox-style Sync &amp; Drive incoming."
     />
     <meta name="theme-color" content="#f5f8f7" />
     <meta name="color-scheme" content="light dark" />
@@ -119,7 +119,7 @@
           <div class="section-heading">
             <h2 id="protocols-title">Protocols &amp; dedicated scenario guides</h2>
             <p class="section-note">
-              Three active protocols and two incoming protocol extensions. Select any protocol to
+              Four active protocols and one incoming protocol extension. Select any protocol to
               open its dedicated page with interactive walkthroughs and step-by-step commands.
             </p>
           </div>
@@ -194,25 +194,26 @@
               </a>
             </article>
 
-            <article class="protocol-card protocol-card--incoming">
+            <article class="protocol-card">
               <div class="protocol-card-top">
                 <div>
-                  <span class="proto-code">LAN mDNS + Sparsebundle</span>
+                  <span class="proto-code">SMB3 AAPL + UDP mDNS :5353</span>
                   <h3>Apple Time Machine Protocol</h3>
                 </div>
-                <span class="badge badge--incoming">...incoming</span>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
               </div>
               <p class="protocol-summary">
                 Eliminates the external Samba C daemon requirement for Mac backups: advertises the
-                backup target automatically on your LAN so macOS discovers it in System Settings,
-                storing the exact same <code>.sparsebundle</code> layout on S3.
+                backup disk automatically over Bonjour/mDNS (<code>_adisk._tcp</code>), recovers
+                seamlessly from mid-band Wi-Fi drops via SMB3 Durable Handles, and writes the exact
+                same <code>.sparsebundle</code> layout on S3.
               </p>
               <dl class="proto-meta">
                 <div><dt>Adapter</dt><dd>Apple Time Machine Adapter</dd></div>
-                <div><dt>Scenarios</dt><dd>Zero-setup Mac auto-discovery &amp; Migration Assistant restore</dd></div>
+                <div><dt>Scenarios</dt><dd>Zero-Samba Mac auto-discovery, Wi-Fi drop resume &amp; Migration Assistant restore</dd></div>
               </dl>
-              <a class="product-link product-link--incoming" href="time-machine/">
-                <span>Preview Time Machine Scenarios</span>
+              <a class="product-link" href="time-machine/">
+                <span>Open Time Machine Scenarios</span>
                 <span aria-hidden="true">→</span>
               </a>
             </article>
@@ -295,14 +296,14 @@
                   <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
                   <td><a class="table-action-btn" href="webdav/">WebDAV scenarios →</a></td>
                 </tr>
-                <tr id="adapter-timemachine" class="row--incoming">
+                <tr id="adapter-timemachine">
                   <td>
                     <strong>Apple Time Machine</strong>
                     <span class="req-sub">Apple Time Machine Adapter</span>
                   </td>
                   <td><code>tm-backups/MacBookPro.sparsebundle/bands/*</code></td>
-                  <td>8 MiB sparsebundle bands stored as S3 objects; LAN auto-discovery without Samba</td>
-                  <td><span class="badge badge--incoming">...incoming</span></td>
+                  <td>8 MiB sparsebundle bands stored as S3 objects (auto-multipart); Bonjour mDNS &amp; SMB3 Durable Handle v2</td>
+                  <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
                   <td><a class="table-action-btn" href="time-machine/">Time Machine →</a></td>
                 </tr>
                 <tr id="adapter-sync" class="row--incoming">
@@ -326,11 +327,12 @@
           <div class="section-heading">
             <h2 id="quickstart-title">Quick Start — standalone LAN server, credentials &amp; first bucket</h2>
             <p class="section-note">
-              In standalone LAN mode (<code>developer</code> profile), Magrathea runs with zero
-              external dependencies, accepts explicit initial root credentials, and serves both
-              <strong>S3</strong> and <strong>WebDAV</strong> on port <code>:8080</code>. Adding
-              <strong>SMB (<code>:445</code>)</strong> pairs the server with the Samba VFS gateway
-              container via Docker Compose.
+              In standalone LAN mode (<code>developer</code> profile), Magrathea runs in a single
+              container with zero external dependencies, serving <strong>S3</strong> and
+              <strong>WebDAV</strong> on <code>:8080</code> plus optional zero-Samba
+              <strong>Apple Time Machine</strong> (<code>TIMEMACHINE_API_ENABLED=true</code>).
+              General-purpose <strong>SMB (<code>:445</code>)</strong> folders pair the server with
+              the Samba VFS gateway container via Docker Compose.
             </p>
           </div>
 

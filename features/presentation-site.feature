@@ -11,12 +11,12 @@ Feature: Protocol-centric Magrathea OSS portal, dedicated protocol scenario page
 
   Scenario: Emphasize protocols on Object Storage and route each protocol to its dedicated scenarios page
     Given a visitor opens "/object-storage/"
-    Then the protocol directory and 1:1 namespace matrix present the three active protocols and two incoming protocol extensions:
+    Then the protocol directory and 1:1 namespace matrix present the four active protocols and one incoming protocol extension:
       | protocol                     | adapter                                      | status      | route          |
       | S3 Protocol                  | S3 Reactive API Adapter                      | Active      | s3/            |
       | SMB / CIFS Protocol          | Samba VFS Gateway Adapter                    | Active      | smb/           |
       | WebDAV Protocol              | WebDAV Reactive API Adapter                  | Active      | webdav/        |
-      | Apple Time Machine           | Apple Time Machine Adapter                   | ...incoming | time-machine/  |
+      | Apple Time Machine           | Apple Time Machine Adapter                   | Active      | time-machine/  |
       | Sync & Drive                 | Sync Control Adapter · Desktop GUI & CLI     | ...incoming | sync/          |
     And each protocol opens its dedicated page with step-synchronized visual previews and copyable commands
     And "/object-storage/benchmarks/" presents reproducible reference measurements citing MinIO's official benchmark documentation

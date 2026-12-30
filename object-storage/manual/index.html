@@ -348,6 +348,11 @@
                       <td>Always enabled</td>
                     </tr>
                     <tr>
+                      <td><code>:10445</code> (or <code>:445</code>) &amp; UDP <code>:5353</code></td>
+                      <td>Built-in zero-Samba <strong>Apple Time Machine</strong> (Bonjour/mDNS LAN auto-discovery &amp; Wi-Fi drop recovery)</td>
+                      <td>Enabled with <code>TIMEMACHINE_API_ENABLED=true</code></td>
+                    </tr>
+                    <tr>
                       <td><code>:445</code></td>
                       <td>Local <strong>SMB / CIFS</strong> network shares for Finder, Windows File Explorer, and SMB Time Machine</td>
                       <td>Enabled with Docker Compose Samba gateway</td>
@@ -769,7 +774,7 @@ docker compose up -d</code></pre>
             <section id="dev-cli" class="gitbook-section">
               <h3>5.3 Time Machine, Backup Apps &amp; Upcoming Magrathea Drive</h3>
               <ul class="doc-list">
-                <li><strong>macOS Time Machine:</strong> select your SMB-mounted backup bucket in <em>System Settings → General → Time Machine</em> today (see <a href="../smb/">SMB walkthrough</a>), with zero-Samba LAN auto-discovery incoming (<a href="../time-machine/">Time Machine preview</a>).</li>
+                <li><strong>macOS Time Machine (Zero-Samba or SMB):</strong> enable <code>TIMEMACHINE_API_ENABLED=true</code> for automatic Bonjour/mDNS LAN discovery in <em>System Settings → General → Time Machine</em> with zero C daemons (see <a href="../time-machine/">Time Machine walkthrough</a>), or back up over the Docker Compose SMB share (<a href="../smb/">SMB walkthrough</a>).</li>
                 <li><strong>S3 CLI, rclone &amp; Restic:</strong> point any S3-compatible tool at <code>http://your-server:8080</code> with path-style addressing (see <a href="../s3/">S3 walkthrough</a>).</li>
                 <li><strong>Magrathea Drive (incoming):</strong> graphical desktop client and CLI providing offline selective sync and Files On-Demand (<a href="../sync/">Sync &amp; Drive preview</a>).</li>
               </ul>
@@ -943,12 +948,12 @@ docker compose up -d</code></pre>
               <h3>7.2 Scenario B — Anti-Ransomware macOS Time Machine Backup with a 50 GiB Quota</h3>
               <p><strong>Goal:</strong> Back up a Mac automatically over Wi-Fi/Ethernet while capping space usage and protecting backups with WORM retention.</p>
               <ol class="doc-procedure">
-                <li>Start the Docker Compose stack with SMB enabled (<a href="#qs-compose" data-chapter-link="quickstart" data-section-link="qs-compose">Ch. 1.3</a>).</li>
+                <li>Start Magrathea either as a single container with <code>TIMEMACHINE_API_ENABLED=true</code> (mapping <code>-p 445:10445 -p 5353:5353/udp</code> for automatic Bonjour discovery) or via the Docker Compose SMB stack (<a href="#qs-compose" data-chapter-link="quickstart" data-section-link="qs-compose">Ch. 1.2–1.3</a>).</li>
                 <li>Create a bucket named <code>macbook-backup</code> with a <code>50 GiB</code> (or <code>500 GiB</code>) quota, <strong>SSE-S3 AES-256</strong>, and <strong>WORM Object Lock</strong> in <strong>Buckets &amp; Protection</strong> (<a href="#files-buckets" data-chapter-link="files" data-section-link="files-buckets">Ch. 3.1</a> &amp; <a href="#adm-quotas" data-chapter-link="administration" data-section-link="adm-quotas">Ch. 6.2</a>).</li>
-                <li>Create a dedicated account restricted to <code>macbook-backup</code> (<a href="#adm-keys" data-chapter-link="administration" data-section-link="adm-keys">Ch. 6.1</a>) and select <code>smb://your-server/macbook-backup</code> in macOS Time Machine (<a href="#dev-cli" data-chapter-link="devices" data-section-link="dev-cli">Ch. 5.3</a>).</li>
+                <li>Create a dedicated account restricted to <code>macbook-backup</code> (<a href="#adm-keys" data-chapter-link="administration" data-section-link="adm-keys">Ch. 6.1</a>) and select the auto-discovered <strong>Magrathea Time Machine</strong> disk (or <code>smb://your-server/macbook-backup</code>) in macOS Time Machine (<a href="#dev-cli" data-chapter-link="devices" data-section-link="dev-cli">Ch. 5.3</a>).</li>
               </ol>
               <p class="doc-inline-links">
-                Protocol deep-dives: <a href="../smb/">Time Machine over SMB →</a> · <a href="../time-machine/">Native Time Machine (incoming) →</a>
+                Protocol deep-dives: <a href="../time-machine/">Zero-Samba Time Machine guide →</a> · <a href="../smb/">Time Machine over SMB →</a>
               </p>
             </section>
 

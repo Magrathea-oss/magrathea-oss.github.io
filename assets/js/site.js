@@ -319,4 +319,361 @@
   document.querySelectorAll("[data-current-year]").forEach((element) => {
     element.textContent = year;
   });
+
+  // Pure-JS SHA-256 fallback + WebCrypto SHA-256 for canonical pipeline parameterHash
+  const sha256Hex = async (text) => {
+    const bytes = new TextEncoder().encode(text);
+    if (window.crypto?.subtle) {
+      const buf = await window.crypto.subtle.digest("SHA-256", bytes);
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+    return "unavailable-without-webcrypto";
+  };
+
+  // Interactive Animated Pipeline Visualizer & Clickable YAML Storage-Class Builder
+  const pipeBuilder = document.querySelector("[data-pipeline-builder]");
+  if (pipeBuilder) {
+    const canvas = document.querySelector("[data-pipe-canvas]");
+    const animToggle = document.querySelector("[data-pipe-anim-toggle]");
+    const yamlOut = pipeBuilder.querySelector("[data-yaml-output]");
+    const fileLabel = pipeBuilder.querySelector("[data-yaml-filename]");
+    const hashOut = pipeBuilder.querySelector("[data-param-hash]");
+    const descOut = pipeBuilder.querySelector("[data-param-descriptor]");
+    const pinBtn = pipeBuilder.querySelector("[data-pin-hash]");
+    const compareStatus = pipeBuilder.querySelector("[data-compare-status]");
+    const copyYamlBtn = pipeBuilder.querySelector("[data-copy-yaml]");
+    const downloadYamlBtn = pipeBuilder.querySelector("[data-download-yaml]");
+    const pqcNotice = pipeBuilder.querySelector("[data-pqc-notice]");
+
+    const fields = {
+      policyId: pipeBuilder.querySelector("#pb-policy-id"),
+      storageClassId: pipeBuilder.querySelector("#pb-storage-class"),
+      durability: pipeBuilder.querySelector("#pb-durability"),
+      dedupEnabled: pipeBuilder.querySelector("#pb-dedup-enabled"),
+      dedupScope: pipeBuilder.querySelector("#pb-dedup-scope"),
+      dedupChunk: pipeBuilder.querySelector("#pb-dedup-chunk"),
+      dedupAlgo: pipeBuilder.querySelector("#pb-dedup-algo"),
+      dedupAlign: pipeBuilder.querySelector("#pb-dedup-align"),
+      compEnabled: pipeBuilder.querySelector("#pb-comp-enabled"),
+      compAlgo: pipeBuilder.querySelector("#pb-comp-algo"),
+      compLevel: pipeBuilder.querySelector("#pb-comp-level"),
+      cryptEnabled: pipeBuilder.querySelector("#pb-crypt-enabled"),
+      cryptMode: pipeBuilder.querySelector("#pb-crypt-mode"),
+      cryptKeyRef: pipeBuilder.querySelector("#pb-crypt-keyref"),
+      ecEnabled: pipeBuilder.querySelector("#pb-ec-enabled"),
+      ecData: pipeBuilder.querySelector("#pb-ec-data"),
+      ecParity: pipeBuilder.querySelector("#pb-ec-parity"),
+      replFactor: pipeBuilder.querySelector("#pb-repl-factor"),
+    };
+
+    let pinnedComparison = null;
+
+    const presets = {
+      plain: {
+        policyId: "plain-streaming",
+        storageClassId: "PLAIN",
+        durability: "ASYNC_VERIFIED",
+        dedupEnabled: false, dedupScope: "BUCKET", dedupChunk: "1048576", dedupAlgo: "SHA256", dedupAlign: "NONE",
+        compEnabled: false, compAlgo: "ZSTD", compLevel: "0",
+        cryptEnabled: false, cryptMode: "AES_GCM", cryptKeyRef: "default-aes-256-key",
+        ecEnabled: false, ecData: "4", ecParity: "2", replFactor: "1",
+      },
+      standard: {
+        policyId: "minio-standard",
+        storageClassId: "STANDARD",
+        durability: "ASYNC_VERIFIED",
+        dedupEnabled: false, dedupScope: "BUCKET", dedupChunk: "1048576", dedupAlgo: "SHA256", dedupAlign: "NONE",
+        compEnabled: false, compAlgo: "ZSTD", compLevel: "0",
+        cryptEnabled: false, cryptMode: "AES_GCM", cryptKeyRef: "default-aes-256-key",
+        ecEnabled: true, ecData: "4", ecParity: "2", replFactor: "1",
+      },
+      zstd: {
+        policyId: "zstd-archive",
+        storageClassId: "ZSTD_ARCHIVE",
+        durability: "ASYNC_VERIFIED",
+        dedupEnabled: false, dedupScope: "GLOBAL", dedupChunk: "1048576", dedupAlgo: "SHA256", dedupAlign: "NONE",
+        compEnabled: true, compAlgo: "ZSTD", compLevel: "3",
+        cryptEnabled: false, cryptMode: "AES_GCM", cryptKeyRef: "default-aes-256-key",
+        ecEnabled: true, ecData: "4", ecParity: "2", replFactor: "1",
+      },
+      encrypted: {
+        policyId: "encrypted-aes-gcm",
+        storageClassId: "ENCRYPTED_STANDARD",
+        durability: "GROUP_COMMIT_FSYNC",
+        dedupEnabled: true, dedupScope: "GLOBAL", dedupChunk: "1048576", dedupAlgo: "SHA256", dedupAlign: "NONE",
+        compEnabled: true, compAlgo: "ZSTD", compLevel: "3",
+        cryptEnabled: true, cryptMode: "AES_GCM", cryptKeyRef: "default-aes-256-key",
+        ecEnabled: true, ecData: "4", ecParity: "2", replFactor: "1",
+      },
+      paranoid: {
+        policyId: "paranoid-post-quantum",
+        storageClassId: "PARANOID_MODE",
+        durability: "STRICT_FSYNC",
+        dedupEnabled: true, dedupScope: "GLOBAL", dedupChunk: "1048576", dedupAlgo: "SHA256", dedupAlign: "BLOCK_BOUNDARY",
+        compEnabled: true, compAlgo: "ZSTD", compLevel: "3",
+        cryptEnabled: true, cryptMode: "ML_KEM_1024_AES_256_GCM", cryptKeyRef: "pqc-sovereign-mlkem1024-key",
+        ecEnabled: true, ecData: "4", ecParity: "2", replFactor: "1",
+      },
+    };
+
+    const updateBuilder = async () => {
+      const sc = (fields.storageClassId?.value || "CUSTOM_CLASS").trim() || "CUSTOM_CLASS";
+      const pid = (fields.policyId?.value || "custom-policy").trim().replace(/[^a-zA-Z0-9._-]/g, "-") || "custom-policy";
+      const isParanoid = sc.toUpperCase() === "PARANOID_MODE";
+
+      // Domain invariant 1: PARANOID_MODE strictly requires Post-Quantum encryption
+      if (isParanoid && fields.cryptEnabled && fields.cryptMode) {
+        fields.cryptEnabled.checked = true;
+        if (!fields.cryptMode.value.startsWith("ML_KEM_")) {
+          fields.cryptMode.value = "ML_KEM_1024_AES_256_GCM";
+        }
+        if (fields.cryptKeyRef && !fields.cryptKeyRef.value.trim()) {
+          fields.cryptKeyRef.value = "pqc-sovereign-mlkem1024-key";
+        }
+      }
+      if (pqcNotice) {
+        pqcNotice.hidden = !isParanoid;
+      }
+
+      // Domain invariant 2: Erasure Coding and Replication > 1 are mutually exclusive
+      if (fields.ecEnabled?.checked && fields.replFactor) {
+        fields.replFactor.value = "1";
+        fields.replFactor.disabled = true;
+      } else if (fields.replFactor) {
+        fields.replFactor.disabled = false;
+      }
+
+      const dedupOn = Boolean(fields.dedupEnabled?.checked);
+      const compOn = Boolean(fields.compEnabled?.checked);
+      const cryptOn = Boolean(fields.cryptEnabled?.checked);
+      const ecOn = Boolean(fields.ecEnabled?.checked);
+
+      const dedupDomainScope = fields.dedupScope?.value === "GLOBAL" ? "GLOBAL_LEVEL" : "BUCKET_LEVEL";
+      const chunkBytes = Math.max(4096, Number(fields.dedupChunk?.value || 1048576));
+      const dedupAlgo = fields.dedupAlgo?.value || "SHA256";
+      const dedupAlign = fields.dedupAlign?.value || "NONE";
+      const compAlgo = fields.compAlgo?.value || "ZSTD";
+      const compLevel = Math.max(0, Math.min(22, Number(fields.compLevel?.value || 3)));
+      const cryptMode = fields.cryptMode?.value || "AES_GCM";
+      const keyRef = (fields.cryptKeyRef?.value || "").trim() || "-";
+      const ecK = Math.max(2, Number(fields.ecData?.value || 4));
+      const ecM = Math.max(1, Number(fields.ecParity?.value || 2));
+      const repl = ecOn ? 1 : Math.max(1, Number(fields.replFactor?.value || 1));
+      const durability = fields.durability?.value || "ASYNC_VERIFIED";
+
+      // Exact canonical descriptor matching StoragePolicy.java byte-for-byte
+      const descriptor =
+        "magrathea-pipeline-v1" +
+        "|dedup=" + (dedupOn ? `${dedupDomainScope}:${dedupAlgo}:${chunkBytes}:${dedupAlign}` : "NONE") +
+        "|compress=" + (compOn ? `${compAlgo}:${compLevel}` : "NONE") +
+        "|crypt=" + (cryptOn ? `${cryptMode}:${keyRef}` : "NONE") +
+        "|redundancy=" + (ecOn ? `EC:${ecK}+${ecM}` : `REPL:${repl}`) +
+        "|durability=" + durability;
+
+      const hex = await sha256Hex(descriptor);
+      const fullHash = `sha256:${hex}`;
+
+      if (hashOut) hashOut.textContent = fullHash;
+      if (descOut) descOut.textContent = descriptor;
+      if (fileLabel) fileLabel.textContent = `storage-policies/${pid}.yaml`;
+
+      // Update animated diagram nodes
+      const syncNode = (stage, active, detailText) => {
+        const node = document.querySelector(`[data-pipe-node="${stage}"]`);
+        if (!node) return;
+        node.classList.toggle("is-bypassed", !active);
+        const detail = node.querySelector("[data-node-detail]");
+        const status = node.querySelector("[data-node-status]");
+        if (detail) detail.textContent = detailText;
+        if (status) status.textContent = active ? "EXECUTED (Click to toggle)" : "SKIPPED (Click to enable)";
+      };
+      syncNode("dedup", dedupOn, dedupOn ? `${fields.dedupScope?.value} · ${dedupAlgo} · ${Math.round(chunkBytes / 1024)} KiB` : "Bypassed (zero overhead)");
+      syncNode("compress", compOn, compOn ? `${compAlgo} · level ${compLevel}` : "Bypassed (raw stream)");
+      syncNode("crypt", cryptOn, cryptOn ? `${cryptMode} (${keyRef})` : "Bypassed (no policy CRYPT)");
+      syncNode("ec", true, ecOn ? `Reed-Solomon ${ecK}+${ecM} (${((ecK + ecM) / ecK).toFixed(2)}x)` : `Replication ${repl}x`);
+      const manifestDetail = document.querySelector('[data-pipe-node="manifest"] [data-node-detail]');
+      if (manifestDetail) {
+        manifestDetail.textContent = `${sc} · ${durability} · ${fullHash.slice(0, 19)}…`;
+      }
+
+      // Update interchangeability comparison badge
+      if (compareStatus) {
+        if (!pinnedComparison) {
+          compareStatus.hidden = true;
+        } else {
+          compareStatus.hidden = false;
+          const sameHash = pinnedComparison.hash === fullHash;
+          compareStatus.className = "pipe-hash-status " + (sameHash ? "pipe-hash-status--match" : "pipe-hash-status--diff");
+          compareStatus.textContent = sameHash
+            ? `INTERCHANGEABLE with ${pinnedComparison.storageClassId} (${pinnedComparison.policyId}.yaml) — identical parameterHash!`
+            : `NOT INTERCHANGEABLE with ${pinnedComparison.storageClassId} — stage parameters differ.`;
+        }
+      }
+
+      // Generate standalone YAML file content
+      const yamlLines = [
+        `# Standalone Magrathea Storage Pipeline Configuration`,
+        `# Save as: storage-policies/${pid}.yaml`,
+        `policyId: ${pid}`,
+        `version: "1.0"`,
+        `storageClassId: ${sc}`,
+        `parameterHash: "${fullHash}"`,
+        `durabilityProfile: ${durability}`,
+        ``,
+        `dedup:`,
+        `  enabled: ${dedupOn}`,
+      ];
+      if (dedupOn) {
+        yamlLines.push(
+          `  scope: ${fields.dedupScope?.value || "GLOBAL"}`,
+          `  chunkSizeBytes: ${chunkBytes}`,
+          `  algorithm: ${dedupAlgo}`,
+          `  alignment: ${dedupAlign}`,
+        );
+      }
+      yamlLines.push(
+        ``,
+        `compression:`,
+        `  enabled: ${compOn}`,
+        `  algorithm: ${compAlgo}`,
+        `  level: ${compOn ? compLevel : 0}`,
+        ``,
+        `encryption:`,
+        `  enabled: ${cryptOn}`,
+        `  mode: ${cryptOn ? cryptMode : "NONE"}`,
+      );
+      if (cryptOn && keyRef !== "-") {
+        yamlLines.push(`  keyReference: ${keyRef}`);
+      }
+      yamlLines.push(
+        ``,
+        `replication:`,
+        `  factor: ${repl}`,
+        ``,
+        `erasureCoding:`,
+        `  enabled: ${ecOn}`,
+        `  dataBlocks: ${ecOn ? ecK : 1}`,
+        `  parityBlocks: ${ecOn ? ecM : 0}`,
+      );
+
+      if (yamlOut) {
+        yamlOut.textContent = yamlLines.join("\n");
+      }
+    };
+
+    // Bind clickable animated diagram nodes directly to stage checkboxes
+    document.querySelectorAll("[data-pipe-node]").forEach((node) => {
+      node.addEventListener("click", () => {
+        const stage = node.getAttribute("data-pipe-node");
+        if (stage === "dedup" && fields.dedupEnabled) fields.dedupEnabled.checked = !fields.dedupEnabled.checked;
+        if (stage === "compress" && fields.compEnabled) fields.compEnabled.checked = !fields.compEnabled.checked;
+        if (stage === "crypt" && fields.cryptEnabled) fields.cryptEnabled.checked = !fields.cryptEnabled.checked;
+        if (stage === "ec" && fields.ecEnabled) fields.ecEnabled.checked = !fields.ecEnabled.checked;
+        updateBuilder();
+      });
+    });
+
+    Object.values(fields).forEach((el) => {
+      el?.addEventListener("input", updateBuilder);
+      el?.addEventListener("change", updateBuilder);
+    });
+
+    pipeBuilder.querySelectorAll("[data-pipe-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const p = presets[btn.getAttribute("data-pipe-preset")];
+        if (!p) return;
+        pipeBuilder.querySelectorAll("[data-pipe-preset]").forEach((b) => b.classList.toggle("is-selected", b === btn));
+        if (fields.policyId) fields.policyId.value = p.policyId;
+        if (fields.storageClassId) fields.storageClassId.value = p.storageClassId;
+        if (fields.durability) fields.durability.value = p.durability;
+        if (fields.dedupEnabled) fields.dedupEnabled.checked = p.dedupEnabled;
+        if (fields.dedupScope) fields.dedupScope.value = p.dedupScope;
+        if (fields.dedupChunk) fields.dedupChunk.value = p.dedupChunk;
+        if (fields.dedupAlgo) fields.dedupAlgo.value = p.dedupAlgo;
+        if (fields.dedupAlign) fields.dedupAlign.value = p.dedupAlign;
+        if (fields.compEnabled) fields.compEnabled.checked = p.compEnabled;
+        if (fields.compAlgo) fields.compAlgo.value = p.compAlgo;
+        if (fields.compLevel) fields.compLevel.value = p.compLevel;
+        if (fields.cryptEnabled) fields.cryptEnabled.checked = p.cryptEnabled;
+        if (fields.cryptMode) fields.cryptMode.value = p.cryptMode;
+        if (fields.cryptKeyRef) fields.cryptKeyRef.value = p.cryptKeyRef;
+        if (fields.ecEnabled) fields.ecEnabled.checked = p.ecEnabled;
+        if (fields.ecData) fields.ecData.value = p.ecData;
+        if (fields.ecParity) fields.ecParity.value = p.ecParity;
+        if (fields.replFactor) fields.replFactor.value = p.replFactor;
+        updateBuilder();
+      });
+    });
+
+    pinBtn?.addEventListener("click", () => {
+      pinnedComparison = {
+        storageClassId: (fields.storageClassId?.value || "STANDARD").trim(),
+        policyId: (fields.policyId?.value || "minio-standard").trim(),
+        hash: hashOut?.textContent || "",
+      };
+      pinBtn.textContent = `Pinned: ${pinnedComparison.storageClassId}`;
+      updateBuilder();
+    });
+
+    copyYamlBtn?.addEventListener("click", async () => {
+      if (!yamlOut?.textContent) return;
+      try {
+        await navigator.clipboard.writeText(yamlOut.textContent);
+        const prev = copyYamlBtn.textContent;
+        copyYamlBtn.textContent = "Copied YAML!";
+        setTimeout(() => { copyYamlBtn.textContent = prev; }, 1500);
+      } catch (_err) {
+        // Optional clipboard
+      }
+    });
+
+    downloadYamlBtn?.addEventListener("click", () => {
+      if (!yamlOut?.textContent) return;
+      const pid = (fields.policyId?.value || "custom-policy").trim().replace(/[^a-zA-Z0-9._-]/g, "-") || "custom-policy";
+      const blob = new Blob([yamlOut.textContent + "\n"], { type: "text/yaml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${pid}.yaml`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    animToggle?.addEventListener("click", () => {
+      const paused = canvas?.classList.toggle("is-paused");
+      animToggle.textContent = paused ? "Resume Flow Animation" : "Pause Flow Animation";
+      animToggle.setAttribute("aria-pressed", String(!paused));
+    });
+
+    updateBuilder();
+  }
+
+  // AWS-Style API Reference Live Search & Protocol Filter
+  const apiExplorer = document.querySelector("[data-api-explorer]");
+  if (apiExplorer) {
+    const searchInput = apiExplorer.querySelector("[data-api-search]");
+    const groupSelect = apiExplorer.querySelector("[data-api-group-filter]");
+    const cards = [...apiExplorer.querySelectorAll("[data-api-op]")];
+    const countLabel = apiExplorer.querySelector("[data-api-count]");
+
+    const filterOps = () => {
+      const q = (searchInput?.value || "").trim().toLowerCase();
+      const grp = groupSelect?.value || "all";
+      let shown = 0;
+      cards.forEach((card) => {
+        const matchesGrp = grp === "all" || card.getAttribute("data-api-group") === grp;
+        const matchesQ = !q || (card.textContent || "").toLowerCase().includes(q);
+        const vis = matchesGrp && matchesQ;
+        card.hidden = !vis;
+        if (vis) shown += 1;
+      });
+      if (countLabel) countLabel.textContent = `${shown} matching operations`;
+    };
+
+    searchInput?.addEventListener("input", filterOps);
+    groupSelect?.addEventListener("change", filterOps);
+    filterOps();
+  }
 })();

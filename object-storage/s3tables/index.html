@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Magrathea Object Storage — S3 Tables &amp; Apache Iceberg REST Catalog v1 Lakehouse: Table Buckets, Namespaces, Optimistic CAS Commits, Snapshot Time-Travel, Pure-Java Parquet PAR1 Engine, Automatic Compaction, and DuckDB / PyIceberg / Spark / Trino integration."
+    />
+    <meta name="theme-color" content="#f5f8f7" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/s3tables/" />
+    <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="../../assets/css/site.css?v=20261230p1" />
+    <script src="../../assets/js/site.js?v=20261230p1" defer></script>
+    <title>S3 Tables &amp; Apache Iceberg Lakehouse — Magrathea Object Storage</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to S3 Tables &amp; Apache Iceberg Lakehouse documentation</a>
+
+    <div class="ambient-backdrop" aria-hidden="true">
+      <div class="ambient-glow ambient-glow--primary"></div>
+      <div class="ambient-glow ambient-glow--secondary"></div>
+    </div>
+
+    <header class="site-header" data-site-header>
+      <div class="shell header-bar">
+        <a class="brand" href="../" aria-label="Return to Magrathea Object Storage overview">
+          <span class="brand-mark">
+            <img src="../../assets/img/magrathea-orbit.svg" alt="" width="28" height="28" />
+          </span>
+          <span class="brand-text">
+            <strong>Magrathea</strong>
+            <span class="brand-tag">S3 Tables &amp; Iceberg</span>
+          </span>
+        </a>
+
+        <div class="header-controls">
+          <nav id="site-nav" class="site-nav" aria-label="S3 Tables navigation">
+            <a href="../">← Object Storage</a>
+            <a href="#architecture" aria-current="true">Architecture</a>
+            <a href="#operations">Control &amp; Catalog APIs</a>
+            <a href="#engines">DuckDB / Spark / PyIceberg</a>
+            <a href="#maintenance">Maintenance &amp; YAML</a>
+            <a href="../pipeline/">Pipeline &amp; YAML</a>
+            <a href="../api/">API Reference</a>
+            <a href="../manual/">User Manual</a>
+            <a
+              class="nav-pill"
+              href="https://github.com/Magrathea-oss/magrathea-objectstorage"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </nav>
+
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch color theme" title="Switch light / dark theme">
+            <svg class="icon-sun" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <circle cx="10" cy="10" r="3.6" />
+              <path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M15.7 4.3l-1.4 1.4M5.7 14.3l-1.4 1.4" stroke-linecap="round"/>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+              <path d="M16.4 12.6A6.8 6.8 0 0 1 7.4 3.6a6.9 6.9 0 1 0 9 9Z" stroke-linejoin="round"/>
+            </svg>
+          </button>
+
+          <button class="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+            <span>Menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="hero-strip hero-strip--compact" aria-labelledby="page-title">
+        <div class="shell hero-intro">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="../../">Magrathea Suite</a>
+            <span aria-hidden="true">/</span>
+            <a href="../">Object Storage</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">S3 Tables &amp; Apache Iceberg Lakehouse</span>
+          </nav>
+
+          <p class="pill-eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            AWS S3 Tables Control Plane (<code>/tables</code>) · Apache Iceberg REST Catalog v1 (<code>/iceberg/v1</code>) · Pure-Java Parquet (<code>PAR1</code>)
+          </p>
+          <h1 id="page-title">S3 Tables &amp; Built-In Apache Iceberg Lakehouse</h1>
+          <p class="lead">
+            Magrathea integrates an enterprise-grade <strong>S3 Tables</strong> control plane and a
+            standards-compliant <strong>Apache Iceberg REST Catalog v1</strong> directly into port
+            <code>:8080</code>—requiring zero external PostgreSQL metastore, zero Hive daemon, and
+            zero external JVM dependencies—backed by the same Modular Saving Pipeline (including
+            Reed-Solomon Erasure Coding and Post-Quantum <code>PARANOID_MODE</code>).
+          </p>
+
+          <div class="proto-spec-strip">
+            <div><span>AWS S3 Tables REST</span><code>http://your-server:8080/tables</code></div>
+            <div><span>Iceberg REST Catalog v1</span><code>http://your-server:8080/iceberg/v1</code></div>
+            <div><span>OAuth2 / Vended Credentials</span><code>POST /iceberg/v1/oauth/tokens</code></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. ARCHITECTURE & CAPABILITIES -->
+      <section id="architecture" class="section" aria-labelledby="arch-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="arch-title">Core Lakehouse Building Blocks</h2>
+            <p class="section-note">
+              Dual-surface compatibility: manage governance and lifecycle via AWS S3 Tables REST APIs
+              (<code>/tables</code>) while query engines attach directly to <code>/iceberg/v1</code>.
+            </p>
+          </div>
+
+          <div class="protocol-grid">
+            <article class="protocol-card">
+              <h3>1. Table Buckets &amp; Hierarchical Namespaces</h3>
+              <p>
+                Each <strong>Table Bucket</strong> (addressed by name or full ARN
+                <code>arn:aws:s3tables:us-east-1:000000000000:bucket/&lt;name&gt;</code>) provisions a
+                dedicated warehouse S3 bucket and LSM-backed catalog namespace tree supporting
+                multi-level namespaces (encoded with unit-separator <code>0x1F</code> per Iceberg REST OpenAPI).
+              </p>
+            </article>
+
+            <article class="protocol-card">
+              <h3>2. Optimistic CAS Commits &amp; Multi-Table Transactions</h3>
+              <p>
+                Table mutations validate every Iceberg commit requirement
+                (<code>assert-ref-snapshot-id</code>, <code>assert-current-schema-id</code>,
+                <code>assert-table-uuid</code>, <code>assert-default-spec-id</code>) atomically via
+                compare-and-swap (<code>versionToken</code>), returning HTTP <code>409 CommitFailedException</code>
+                on concurrent writer conflicts without corrupting table state.
+              </p>
+            </article>
+
+            <article class="protocol-card">
+              <h3>3. Snapshot Time-Travel &amp; Pure-Java <code>PAR1</code> Parquet Engine</h3>
+              <p>
+                Inspect live columnar rows directly from the Web Console (<em>Tables &amp; Lakehouse</em>)
+                or via <code>GET /tables/.../preview?snapshotId=...&amp;columns=colA,colB&amp;limit=50</code>.
+                Magrathea's built-in pure-Java <code>PAR1</code> Parquet reader reads only the footer
+                and projected column byte-ranges over targeted stripe <code>Range GET</code>.
+              </p>
+            </article>
+
+            <article class="protocol-card">
+              <h3>4. Live S3 Metadata Tables (<code>_inventory</code> &amp; <code>_journal</code>)</h3>
+              <p>
+                Enabling <code>CreateBucketMetadataTableConfiguration</code> on any S3 bucket
+                automatically materializes queryable Iceberg tables for live bucket inventory
+                (<code>key</code>, <code>size</code>, <code>etag</code>, <code>storage_class</code>,
+                <code>encryption_status</code>) and append-only object mutation journals.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. COMPLETE S3 TABLES & ICEBERG REST OPERATIONS -->
+      <section id="operations" class="section section--panel" aria-labelledby="ops-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="ops-title">Complete S3 Tables &amp; Iceberg REST Endpoint Matrix</h2>
+            <p class="section-note">
+              Authenticate with AWS SigV4, HTTP Basic, or OAuth2 Bearer tokens exchanged at
+              <code>POST /iceberg/v1/oauth/tokens</code>.
+            </p>
+          </div>
+
+          <div class="doc-table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Operation</th>
+                  <th>Method &amp; URI</th>
+                  <th>Purpose &amp; Key Parameters</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>CreateTableBucket</code></td><td><code>PUT /tables</code></td><td>Creates a Table Bucket (<code>{"name": "analytics-lake"}</code>) and returns its <code>arn</code> and default maintenance policy.</td></tr>
+                <tr><td><code>ListTableBuckets</code></td><td><code>GET /tables?prefix=</code></td><td>Lists Table Buckets with optional prefix filtering.</td></tr>
+                <tr><td><code>GetTableBucket</code> / <code>DeleteTableBucket</code></td><td><code>GET | DELETE /tables/{tableBucketARN}</code></td><td>Reads metadata or deletes an empty Table Bucket (<code>409 Conflict</code> if namespaces remain).</td></tr>
+                <tr><td><code>Put/Get/DeleteTableBucketPolicy</code></td><td><code>PUT | GET | DELETE /tables/{tableBucketARN}/policy</code></td><td>Attaches, inspects, or removes a JSON resource policy on the Table Bucket.</td></tr>
+                <tr><td><code>Put/GetTableBucketMaintenanceConfiguration</code></td><td><code>PUT | GET /tables/{tableBucketARN}/maintenance</code></td><td>Configures automatic snapshot expiration (<code>maxSnapshotAgeHours</code>, <code>minSnapshotsToKeep</code>) and orphan cleanup.</td></tr>
+                <tr><td><code>CreateNamespace</code> / <code>ListNamespaces</code></td><td><code>PUT | GET /tables/{tableBucketARN}/namespaces</code></td><td>Creates or lists namespaces (<code>{"namespace": ["sales", "eu"], "properties": {"owner": "bi"}}</code>).</td></tr>
+                <tr><td><code>GetNamespace</code> / <code>DeleteNamespace</code></td><td><code>GET | DELETE /tables/{tableBucketARN}/namespaces/{ns}</code></td><td>Inspects properties or drops an empty namespace.</td></tr>
+                <tr><td><code>CreateTable</code> / <code>ListTables</code></td><td><code>PUT | GET /tables/{tableBucketARN}/namespaces/{ns}/tables</code></td><td>Creates an Iceberg v2 table with typed schema &amp; partition spec, or lists tables in the namespace.</td></tr>
+                <tr><td><code>GetTable</code> / <code>DeleteTable</code></td><td><code>GET | DELETE /tables/{tableBucketARN}/namespaces/{ns}/tables/{name}?purge=true</code></td><td>Returns full Iceberg v2 metadata, current snapshot, and warehouse URI, or drops/purges the table.</td></tr>
+                <tr><td><code>RenameTable</code></td><td><code>PUT /tables/{tableBucketARN}/namespaces/{ns}/tables/{name}/rename</code></td><td>Atomically renames a table within or across namespaces (<code>{"newNamespaceName": "curated", "newName": "orders_v2"}</code>).</td></tr>
+                <tr><td><code>Get/UpdateTableMetadataLocation</code></td><td><code>GET | PUT /tables/{tableBucketARN}/namespaces/{ns}/tables/{name}/metadata-location</code></td><td>CAS metadata pointer swap guarded by <code>versionToken</code>.</td></tr>
+                <tr><td><code>Put/Get/DeleteTablePolicy</code></td><td><code>PUT | GET | DELETE /tables/{tableBucketARN}/namespaces/{ns}/tables/{name}/policy</code></td><td>Manages fine-grained per-table resource policies.</td></tr>
+                <tr><td><code>Put/GetTableMaintenanceConfiguration</code></td><td><code>PUT | GET /tables/{tableBucketARN}/namespaces/{ns}/tables/{name}/maintenance</code></td><td>Overrides compaction, snapshot expiration, and unreferenced file removal per table (plus <code>GET .../maintenance-job-status</code>).</td></tr>
+                <tr><td><code>PreviewTable</code></td><td><code>GET /tables/{tableBucketARN}/namespaces/{ns}/tables/{name}/preview</code></td><td>Column-projected <code>PAR1</code> Parquet scan with optional <code>?snapshotId=</code> or <code>?asOfTimestampMs=</code> time-travel.</td></tr>
+                <tr><td><code>Iceberg GetConfig</code> &amp; <code>OAuth2 Token</code></td><td><code>GET /iceberg/v1/config?warehouse=</code> · <code>POST /iceberg/v1/oauth/tokens</code></td><td>Auto-configures Iceberg clients with <code>s3.endpoint</code>, <code>s3.path-style-access=true</code>, and optional vended S3 credentials.</td></tr>
+                <tr><td><code>Iceberg Catalog CRUD &amp; CAS Commit</code></td><td><code>/iceberg/v1/{prefix}/namespaces/.../tables/{table}</code> · <code>POST .../transactions/commit</code></td><td>Full Apache Iceberg REST Catalog v1 OpenAPI for Spark, Trino, DuckDB, PyIceberg, Flink, and Polars.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ENGINE CONNECTIVITY EXAMPLES -->
+      <section id="engines" class="section" aria-labelledby="engines-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="engines-title">Connecting Query Engines (DuckDB, PyIceberg, Spark, Trino &amp; CLI)</h2>
+            <p class="section-note">
+              Every query engine below reads and commits directly against Magrathea over standard HTTP/HTTPS.
+            </p>
+          </div>
+
+          <div class="protocol-grid">
+            <article class="protocol-card">
+              <h3>1. Unified <code>magrathea</code> CLI &amp; <code>curl</code></h3>
+              <pre class="code-block"><code># Create a Table Bucket &amp; list tables via CLI
+magrathea table list --endpoint http://127.0.0.1:8080 \
+  --access-key "$AWS_ACCESS_KEY_ID" --secret-key "$AWS_SECRET_ACCESS_KEY"
+
+# Create Table Bucket, Namespace &amp; Iceberg v2 Table via REST
+curl -X PUT http://127.0.0.1:8080/tables \
+  -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"name":"analytics-lake"}'
+
+curl -X PUT http://127.0.0.1:8080/tables/analytics-lake/namespaces \
+  -u "$AWS_ACCESS_KEY_ID:$AWS_SECRET_ACCESS_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"namespace":["sales"],"properties":{"department":"revenue"}}'</code></pre>
+            </article>
+
+            <article class="protocol-card">
+              <h3>2. DuckDB (Zero-Install Local Analytics)</h3>
+              <pre class="code-block"><code>INSTALL iceberg;
+LOAD iceberg;
+
+CREATE SECRET magrathea_s3 (
+  TYPE S3,
+  KEY_ID 'AKIA...',
+  SECRET 'your-secret-key',
+  ENDPOINT '127.0.0.1:8080',
+  URL_STYLE 'path',
+  USE_SSL false
+);
+
+ATTACH 'analytics-lake' AS lake (
+  TYPE ICEBERG,
+  ENDPOINT 'http://127.0.0.1:8080/iceberg/v1',
+  AUTHORIZATION_TYPE 'oauth2',
+  TOKEN 'AKIA...:your-secret-key'
+);
+
+SELECT region, SUM(amount) FROM lake.sales.orders GROUP BY region;</code></pre>
+            </article>
+
+            <article class="protocol-card">
+              <h3>3. Python (<code>PyIceberg</code> &amp; <code>Polars</code>)</h3>
+              <pre class="code-block"><code>from pyiceberg.catalog.rest import RestCatalog
+import polars as pl
+
+catalog = RestCatalog(
+    name="magrathea",
+    uri="http://127.0.0.1:8080/iceberg/v1",
+    warehouse="analytics-lake",
+    credential="AKIA...:your-secret-key",
+    **{
+        "s3.endpoint": "http://127.0.0.1:8080",
+        "s3.access-key-id": "AKIA...",
+        "s3.secret-access-key": "your-secret-key",
+        "s3.path-style-access": "true",
+    },
+)
+
+tbl = catalog.load_table("sales.orders")
+print(pl.scan_iceberg(tbl).filter(pl.col("amount") &gt; 100).collect())</code></pre>
+            </article>
+
+            <article class="protocol-card">
+              <h3>4. Apache Spark &amp; Trino (Time-Travel SQL)</h3>
+              <pre class="code-block"><code># Apache Spark 3.5+ with Iceberg REST Catalog v1
+spark-sql \
+  --packages org.apache.iceberg:iceberg-spark-runtime-3.5_2.12:1.7.1,org.apache.iceberg:iceberg-aws-bundle:1.7.1 \
+  --conf spark.sql.catalog.magrathea=org.apache.iceberg.spark.SparkCatalog \
+  --conf spark.sql.catalog.magrathea.type=rest \
+  --conf spark.sql.catalog.magrathea.uri=http://127.0.0.1:8080/iceberg/v1 \
+  --conf spark.sql.catalog.magrathea.warehouse=analytics-lake \
+  --conf spark.sql.catalog.magrathea.credential=AKIA...:your-secret-key \
+  --conf spark.sql.catalog.magrathea.s3.endpoint=http://127.0.0.1:8080 \
+  --conf spark.sql.catalog.magrathea.s3.path-style-access=true \
+  -e "SELECT * FROM magrathea.sales.orders VERSION AS OF 1;"</code></pre>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. MAINTENANCE & YAML CONFIGURATION -->
+      <section id="maintenance" class="section section--panel" aria-labelledby="maint-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="maint-title">Declarative YAML Configuration &amp; Background Maintenance</h2>
+            <p class="section-note">
+              Like every subsystem in Magrathea, S3 Tables and Iceberg maintenance policies are
+              configured in <code>application.yml</code> and paired with standalone
+              <code>storage-policies/*.yaml</code> files.
+            </p>
+          </div>
+
+          <pre class="code-block"><code># application.yml — S3 Tables &amp; Apache Iceberg REST Catalog v1
+s3tables:
+  api:
+    enabled: true
+    tables-base-path: /tables
+    iceberg-base-path: /iceberg/v1
+    default-region: us-east-1
+    public-s3-endpoint: http://127.0.0.1:8080
+  maintenance:
+    snapshot-expiration-enabled: true
+    max-snapshot-age-hours: 168
+    min-snapshots-to-keep: 5
+    orphan-file-cleanup-enabled: true
+    orphan-min-age-hours: 24</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-bar">
+        <p>© <span data-current-year>2026</span> Magrathea OSS · S3 Tables &amp; Apache Iceberg Lakehouse Guide.</p>
+        <div class="footer-links">
+          <a href="../">Object Storage</a>
+          <a href="../pipeline/">Pipeline &amp; YAML</a>
+          <a href="../api/">API Reference</a>
+          <a href="../manual/">User Manual</a>
+          <a href="../benchmarks/">Benchmarks</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -20,8 +20,8 @@
     <meta property="og:image" content="https://magrathea-oss.github.io/assets/img/og-card.png" />
     <link rel="canonical" href="https://magrathea-oss.github.io/object-storage/manual/" />
     <link rel="icon" href="../../assets/img/magrathea-orbit.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../../assets/css/site.css?v=20261229d" />
-    <script src="../../assets/js/site.js?v=20261229d" defer></script>
+    <link rel="stylesheet" href="../../assets/css/site.css?v=20261230p1" />
+    <script src="../../assets/js/site.js?v=20261230p1" defer></script>
     <title>User Manual — Magrathea Object Storage</title>
   </head>
   <body>
@@ -42,7 +42,9 @@
         <div class="header-controls">
           <nav id="site-nav" class="site-nav" aria-label="Object Storage navigation">
             <a href="../">← Overview</a>
-            <a href="../#protocols">Protocols</a>
+            <a href="../pipeline/">Pipeline &amp; YAML</a>
+            <a href="../s3tables/">S3 Tables</a>
+            <a href="../api/">API Reference</a>
             <a href="./" aria-current="page">User Manual</a>
             <a href="../benchmarks/">Benchmarks</a>
             <a
@@ -270,6 +272,75 @@
             </li>
 
             <!-- 7 -->
+            <li class="tree-node" data-tree-chapter="pipeline-chapter">
+              <div class="tree-row">
+                <button type="button" class="tree-chevron" data-tree-toggle="pipeline-chapter" aria-expanded="false" aria-label="Expand or collapse Chapter 7">
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <a href="#pipeline-chapter" class="tree-chapter-link" data-chapter-link="pipeline-chapter">
+                  <span class="tree-num">7.</span>
+                  <span>Modular Pipeline &amp; YAML Hash</span>
+                </a>
+              </div>
+              <ul class="tree-children" data-tree-children="pipeline-chapter">
+                <li><a href="#pipe-stages" class="tree-sub-link" data-chapter-link="pipeline-chapter" data-section-link="pipe-stages">7.1 DEDUP, COMPRESS, CRYPT &amp; EC</a></li>
+                <li><a href="#pipe-hash-yaml" class="tree-sub-link" data-chapter-link="pipeline-chapter" data-section-link="pipe-hash-yaml">7.2 Parameter Hash &amp; Separate YAMLs</a></li>
+              </ul>
+            </li>
+
+            <!-- 8 -->
+            <li class="tree-node" data-tree-chapter="s3tables-chapter">
+              <div class="tree-row">
+                <button type="button" class="tree-chevron" data-tree-toggle="s3tables-chapter" aria-expanded="false" aria-label="Expand or collapse Chapter 8">
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <a href="#s3tables-chapter" class="tree-chapter-link" data-chapter-link="s3tables-chapter">
+                  <span class="tree-num">8.</span>
+                  <span>S3 Tables &amp; Iceberg Lakehouse</span>
+                </a>
+              </div>
+              <ul class="tree-children" data-tree-children="s3tables-chapter">
+                <li><a href="#tbl-buckets" class="tree-sub-link" data-chapter-link="s3tables-chapter" data-section-link="tbl-buckets">8.1 Table Buckets, CAS &amp; Parquet</a></li>
+                <li><a href="#tbl-engines" class="tree-sub-link" data-chapter-link="s3tables-chapter" data-section-link="tbl-engines">8.2 DuckDB, PyIceberg, Spark &amp; Trino</a></li>
+              </ul>
+            </li>
+
+            <!-- 9 -->
+            <li class="tree-node" data-tree-chapter="acl-crypto-chapter">
+              <div class="tree-row">
+                <button type="button" class="tree-chevron" data-tree-toggle="acl-crypto-chapter" aria-expanded="false" aria-label="Expand or collapse Chapter 9">
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <a href="#acl-crypto-chapter" class="tree-chapter-link" data-chapter-link="acl-crypto-chapter">
+                  <span class="tree-num">9.</span>
+                  <span>ACLs, WORM Legal Hold &amp; Crypto</span>
+                </a>
+              </div>
+              <ul class="tree-children" data-tree-children="acl-crypto-chapter">
+                <li><a href="#sec-acls" class="tree-sub-link" data-chapter-link="acl-crypto-chapter" data-section-link="sec-acls">9.1 Canned/XML ACLs &amp; Ownership</a></li>
+                <li><a href="#sec-worm" class="tree-sub-link" data-chapter-link="acl-crypto-chapter" data-section-link="sec-worm">9.2 Proper WORM Legal Hold vs Leases</a></li>
+                <li><a href="#sec-pqc" class="tree-sub-link" data-chapter-link="acl-crypto-chapter" data-section-link="sec-pqc">9.3 Classical &amp; Post-Quantum Choices</a></li>
+              </ul>
+            </li>
+
+            <!-- 10 -->
+            <li class="tree-node" data-tree-chapter="yaml-config-chapter">
+              <div class="tree-row">
+                <button type="button" class="tree-chevron" data-tree-toggle="yaml-config-chapter" aria-expanded="false" aria-label="Expand or collapse Chapter 10">
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <a href="#yaml-config-chapter" class="tree-chapter-link" data-chapter-link="yaml-config-chapter">
+                  <span class="tree-num">10.</span>
+                  <span>All-YAML Configuration &amp; APIs</span>
+                </a>
+              </div>
+              <ul class="tree-children" data-tree-children="yaml-config-chapter">
+                <li><a href="#cfg-yaml" class="tree-sub-link" data-chapter-link="yaml-config-chapter" data-section-link="cfg-yaml">10.1 application.yml &amp; Profiles</a></li>
+                <li><a href="#cfg-api" class="tree-sub-link" data-chapter-link="yaml-config-chapter" data-section-link="cfg-api">10.2 Complete API Reference</a></li>
+              </ul>
+            </li>
+
+            <!-- 11 -->
             <li class="tree-node tree-node--corollary" data-tree-chapter="scenarios">
               <div class="tree-row">
                 <button
@@ -277,20 +348,20 @@
                   class="tree-chevron"
                   data-tree-toggle="scenarios"
                   aria-expanded="false"
-                  aria-label="Expand or collapse Chapter 7"
+                  aria-label="Expand or collapse Chapter 11"
                 >
                   <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
                 <a href="#scenarios" class="tree-chapter-link" data-chapter-link="scenarios">
-                  <span class="tree-num">7.</span>
+                  <span class="tree-num">11.</span>
                   <span>Corollary: Practical Scenarios</span>
                 </a>
               </div>
               <ul class="tree-children" data-tree-children="scenarios">
-                <li><a href="#sc-shared" class="tree-sub-link" data-chapter-link="scenarios" data-section-link="sc-shared">7.1 Shared Cross-OS Folder</a></li>
-                <li><a href="#sc-timemachine" class="tree-sub-link" data-chapter-link="scenarios" data-section-link="sc-timemachine">7.2 Bounded Mac Time Machine</a></li>
-                <li><a href="#sc-exchange" class="tree-sub-link" data-chapter-link="scenarios" data-section-link="sc-exchange">7.3 Account-Free File Exchange</a></li>
-                <li><a href="#sc-recovery" class="tree-sub-link" data-chapter-link="scenarios" data-section-link="sc-recovery">7.4 Mistake &amp; Overwrite Recovery</a></li>
+                <li><a href="#sc-shared" class="tree-sub-link" data-chapter-link="scenarios" data-section-link="sc-shared">11.1 Shared Cross-OS Folder</a></li>
+                <li><a href="#sc-timemachine" class="tree-sub-link" data-chapter-link="scenarios" data-section-link="sc-timemachine">11.2 Bounded Mac Time Machine</a></li>
+                <li><a href="#sc-exchange" class="tree-sub-link" data-chapter-link="scenarios" data-section-link="sc-exchange">11.3 Account-Free File Exchange</a></li>
+                <li><a href="#sc-recovery" class="tree-sub-link" data-chapter-link="scenarios" data-section-link="sc-recovery">11.4 Mistake &amp; Overwrite Recovery</a></li>
               </ul>
             </li>
           </ul>
@@ -598,7 +669,7 @@ docker compose up -d</code></pre>
               </p>
               <ul class="doc-list">
                 <li><strong>Rich inline previews:</strong> inspect <code>.csv</code> and <code>.tsv</code> spreadsheets rendered as formatted tables, read Markdown, JSON, and code inline, or view images and PDFs directly in the browser.</li>
-                <li><strong>Per-file WORM Legal Hold:</strong> toggle <strong>Enable Hold</strong> to lock an individual critical file against deletion independently of retention timers.</li>
+                <li><strong>Per-version WORM Legal Hold (on Object-Lock buckets):</strong> when WORM Object Lock is enabled on the bucket, toggle <strong>Enable Hold</strong> to place a regulatory litigation freeze (<code>Status=ON</code>) on a specific object version independently of retention timers (distinct from temporary WebDAV/SMB editing leases).</li>
                 <li><strong>Custom S3 Object Tags:</strong> attach searchable key/value labels (such as <code>department = finance-2026</code>) and click <strong>Save tags</strong>.</li>
               </ul>
 
@@ -977,20 +1048,245 @@ docker compose up -d</code></pre>
                 <span class="gitbook-pager-dir">← Previous chapter</span>
                 <strong>5. Connecting Devices &amp; Backups</strong>
               </a>
-              <a href="#scenarios" class="gitbook-pager-card gitbook-pager-card--next" data-chapter-link="scenarios">
+              <a href="#pipeline-chapter" class="gitbook-pager-card gitbook-pager-card--next" data-chapter-link="pipeline-chapter">
                 <span class="gitbook-pager-dir">Next chapter →</span>
-                <strong>7. Corollary: Practical Scenarios</strong>
+                <strong>7. Modular Pipeline &amp; YAML Hash</strong>
               </a>
             </nav>
           </article>
 
           <!-- ========================================================== -->
-          <!-- CHAPTER 7: COROLLARY PRACTICAL SCENARIOS                   -->
+          <!-- CHAPTER 7: MODULAR SAVING PIPELINE & PARAMETER HASH        -->
           <!-- ========================================================== -->
-          <article id="scenarios" class="gitbook-chapter" data-chapter="scenarios" data-chapter-title="7. Corollary: Practical Scenarios">
+          <article id="pipeline-chapter" class="gitbook-chapter" data-chapter="pipeline-chapter" data-chapter-title="7. Modular Pipeline &amp; YAML Hash">
             <header class="gitbook-chapter-head">
-              <span class="gitbook-chapter-badge">Chapter 7 of 7 · Corollary</span>
-              <h2>7. Corollary: Practical Everyday Scenarios</h2>
+              <span class="gitbook-chapter-badge">Chapter 7 of 11</span>
+              <h2>7. Modular Saving Pipeline, Parameter-Hash Interchangeability &amp; Separate YAML Files</h2>
+              <p class="gitbook-chapter-lead">
+                Every pipeline is defined in its own standalone <code>storage-policies/&lt;policy-id&gt;.yaml</code>
+                file and identified by both its <strong>Storage Class</strong> and a deterministic
+                <strong>SHA-256 Parameter Hash</strong>.
+              </p>
+            </header>
+
+            <section id="pipe-stages" class="gitbook-section">
+              <h3>7.1 Stage-by-Stage Reference &amp; Interactive YAML Builder</h3>
+              <p>
+                Open the dedicated <a href="../pipeline/"><strong>Modular Saving Pipeline &amp; Interactive YAML Builder →</strong></a>
+                to explore the multi-color animated data-flow diagram and click pipeline blocks to generate
+                ready-to-save YAML files:
+              </p>
+              <ul class="doc-list">
+                <li><strong><code>DEDUP</code>:</strong> <code>enabled</code>, <code>scope: BUCKET | GLOBAL</code>, <code>chunkSizeBytes: 4096..1073741824</code> (default <code>1048576</code>), <code>algorithm: SHA256 | BLAKE2 | XXHASH</code>, <code>alignment: NONE | BLOCK_BOUNDARY</code>.</li>
+                <li><strong><code>COMPRESS</code>:</strong> <code>enabled</code>, <code>algorithm: ZSTD | LZ4 | GZIP</code>, <code>level: 0..22</code> (64 KiB streaming frames with automatic incompressible-chunk bypass).</li>
+                <li><strong><code>CRYPT</code>:</strong> <code>enabled</code>, <code>mode: AES_GCM | ML_KEM_768_AES_256_GCM | ML_KEM_1024_AES_256_GCM</code>, <code>keyReference</code>. <strong><code>PARANOID_MODE</code> strictly admits only NIST Post-Quantum algorithms</strong> and fails closed on any classical cipher.</li>
+                <li><strong><code>ERASURE_CODING</code> vs <code>REPLICATION</code>:</strong> systematic Reed-Solomon <code>GF(2^8)</code> (<code>dataBlocks k &ge; 2</code>, <code>parityBlocks m &ge; 1</code>) or whole-chunk <code>replication.factor &ge; 1</code> (mutually exclusive), plus <code>durabilityProfile: ASYNC_VERIFIED | GROUP_COMMIT_FSYNC | STRICT_FSYNC</code>.</li>
+              </ul>
+            </section>
+
+            <section id="pipe-hash-yaml" class="gitbook-section">
+              <h3>7.2 Dual Identity (<code>storageClassId</code> + <code>parameterHash</code>) &amp; Separate YAML Files</h3>
+              <p>
+                Magrathea computes <code>sha256(magrathea-pipeline-v1|dedup=...|compress=...|crypt=...|redundancy=...|durability=...)</code>
+                for every loaded policy. Two distinct Storage Classes (e.g. <code>STANDARD</code> and
+                <code>FINANCE_HOT_EC42</code>) configured with identical stage parameters share the exact
+                same <code>parameterHash</code> and appear in <code>interchangeableStorageClasses</code> on
+                <code>GET /admin/storage-policies</code>, enabling zero-copy Storage Class aliasing without
+                re-transcoding data. Each pipeline is saved in its own separate file
+                (<code>plain-streaming.yaml</code>, <code>minio-standard.yaml</code>, <code>zstd-archive.yaml</code>,
+                <code>encrypted-aes-gcm.yaml</code>, <code>paranoid-post-quantum.yaml</code>).
+              </p>
+            </section>
+
+            <nav class="gitbook-pager" aria-label="Chapter 7 pagination">
+              <a href="#administration" class="gitbook-pager-card" data-chapter-link="administration">
+                <span class="gitbook-pager-dir">← Previous chapter</span>
+                <strong>6. Administration &amp; Quotas</strong>
+              </a>
+              <a href="#s3tables-chapter" class="gitbook-pager-card gitbook-pager-card--next" data-chapter-link="s3tables-chapter">
+                <span class="gitbook-pager-dir">Next chapter →</span>
+                <strong>8. S3 Tables &amp; Iceberg Lakehouse</strong>
+              </a>
+            </nav>
+          </article>
+
+          <!-- ========================================================== -->
+          <!-- CHAPTER 8: S3 TABLES & APACHE ICEBERG LAKEHOUSE            -->
+          <!-- ========================================================== -->
+          <article id="s3tables-chapter" class="gitbook-chapter" data-chapter="s3tables-chapter" data-chapter-title="8. S3 Tables &amp; Iceberg Lakehouse">
+            <header class="gitbook-chapter-head">
+              <span class="gitbook-chapter-badge">Chapter 8 of 11</span>
+              <h2>8. S3 Tables &amp; Built-In Apache Iceberg REST Catalog v1 Lakehouse</h2>
+              <p class="gitbook-chapter-lead">
+                Run analytical SQL and time-travel queries directly on Magrathea with zero external
+                metastore databases. Full guide: <a href="../s3tables/">S3 Tables &amp; Lakehouse Reference →</a>.
+              </p>
+            </header>
+
+            <section id="tbl-buckets" class="gitbook-section">
+              <h3>8.1 Table Buckets, Namespaces, CAS Commits &amp; Pure-Java <code>PAR1</code> Parquet</h3>
+              <ul class="doc-list">
+                <li><strong>Control Plane (<code>/tables</code>):</strong> <code>Create/Get/List/DeleteTableBucket</code>, <code>Put/Get/DeleteTableBucketPolicy</code>, <code>Put/GetTableBucketMaintenanceConfiguration</code>, <code>Create/Get/List/DeleteNamespace</code>, <code>Create/Get/List/Delete/RenameTable</code>, <code>Get/UpdateTableMetadataLocation</code> (<code>versionToken</code> CAS), <code>Put/Get/DeleteTablePolicy</code>, <code>Put/GetTableMaintenanceConfiguration</code>, and <code>PreviewTable</code>.</li>
+                <li><strong>Catalog Data Plane (<code>/iceberg/v1</code>):</strong> OAuth2 token exchange (<code>POST /iceberg/v1/oauth/tokens</code>), auto-configuration (<code>GET /iceberg/v1/config</code>), atomic table commits &amp; multi-table <code>transactions/commit</code>, plus projected <code>PAR1</code> Parquet byte-range reads.</li>
+              </ul>
+            </section>
+
+            <section id="tbl-engines" class="gitbook-section">
+              <h3>8.2 Connecting DuckDB, PyIceberg, Polars, Apache Spark &amp; Trino</h3>
+              <p>
+                Open <strong>Tables &amp; Lakehouse</strong> in the Web Console
+                (<code>/workspace?section=tables</code>) or visit <a href="../s3tables/#engines">Engine Connectivity Examples</a>
+                for copy-paste connection snippets pre-filled with your Table Bucket, namespace, and snapshot ID.
+              </p>
+            </section>
+
+            <nav class="gitbook-pager" aria-label="Chapter 8 pagination">
+              <a href="#pipeline-chapter" class="gitbook-pager-card" data-chapter-link="pipeline-chapter">
+                <span class="gitbook-pager-dir">← Previous chapter</span>
+                <strong>7. Modular Pipeline &amp; YAML Hash</strong>
+              </a>
+              <a href="#acl-crypto-chapter" class="gitbook-pager-card gitbook-pager-card--next" data-chapter-link="acl-crypto-chapter">
+                <span class="gitbook-pager-dir">Next chapter →</span>
+                <strong>9. ACLs, WORM Legal Hold &amp; Crypto</strong>
+              </a>
+            </nav>
+          </article>
+
+          <!-- ========================================================== -->
+          <!-- CHAPTER 9: ACLs, PROPER WORM LEGAL HOLD & CRYPTOGRAPHY     -->
+          <!-- ========================================================== -->
+          <article id="acl-crypto-chapter" class="gitbook-chapter" data-chapter="acl-crypto-chapter" data-chapter-title="9. ACLs, WORM Legal Hold &amp; Crypto">
+            <header class="gitbook-chapter-head">
+              <span class="gitbook-chapter-badge">Chapter 9 of 11</span>
+              <h2>9. S3 ACLs, Proper WORM Legal Hold &amp; Cryptographic Choices</h2>
+              <p class="gitbook-chapter-lead">
+                Complete access-control, WORM compliance, and classical/Post-Quantum cryptographic
+                reference. Deep-dive schemas: <a href="../api/#acl-governance">API, ACL &amp; Cryptography Reference →</a>.
+              </p>
+            </header>
+
+            <section id="sec-acls" class="gitbook-section">
+              <h3>9.1 All 7 Canned ACLs, Explicit XML Grants &amp; <code>BucketOwnerEnforced</code></h3>
+              <p>
+                Magrathea supports all 7 S3 Canned ACLs (<code>private</code>, <code>public-read</code>,
+                <code>public-read-write</code>, <code>authenticated-read</code>, <code>bucket-owner-read</code>,
+                <code>bucket-owner-full-control</code>, <code>log-delivery-write</code>), explicit
+                <code>&lt;AccessControlPolicy&gt;</code> grants (<code>READ</code>, <code>WRITE</code>,
+                <code>READ_ACP</code>, <code>WRITE_ACP</code>, <code>FULL_CONTROL</code>), and
+                <code>x-amz-grant-*</code> headers persisted in YAML sidecars—governed by
+                <code>PutPublicAccessBlock</code> and <code>PutBucketOwnershipControls</code>
+                (<code>BucketOwnerEnforced</code> disables legacy ACLs in favor of IAM Policies &amp; ABAC).
+              </p>
+            </section>
+
+            <section id="sec-worm" class="gitbook-section">
+              <h3>9.2 Regulatory WORM <code>PutObjectLegalHold</code> vs. Cooperative WebDAV/SMB Leases</h3>
+              <p>
+                <code>PutObjectLegalHold</code> (<code>PUT /{bucket}/{key}?legal-hold</code> with strict
+                <code>&lt;LegalHold&gt;&lt;Status&gt;ON|OFF&lt;/Status&gt;&lt;/LegalHold&gt;</code>) is a
+                <strong>regulatory WORM litigation hold</strong> for Object-Lock-enabled buckets governed
+                by <code>s3:PutObjectLegalHold</code>. Cooperative desktop editing locks from WebDAV
+                <code>LOCK</code>/<code>UNLOCK</code> and SMB VFS use separate token-bound metadata
+                leases (<code>x-amz-meta-magrathea-lock-token</code>) and <strong>never modify or clear
+                regulatory S3 WORM Legal Hold or Retention</strong>.
+              </p>
+            </section>
+
+            <section id="sec-pqc" class="gitbook-section">
+              <h3>9.3 Classical &amp; NIST Post-Quantum Cryptographic Choices</h3>
+              <p>
+                Classical layers use <code>AES-256-GCM</code> (SSE-S3, SSE-C, SSE-KMS, and pipeline
+                <code>AES_GCM</code>), <code>HMAC-SHA256</code> (SigV4 &amp; Scoped Admin Tokens),
+                <code>TLS 1.3</code> / UUID-bound <code>mTLS X.509v3</code>, and Kerberos
+                <code>AES256-CTS-HMAC-SHA1-96</code>. <strong><code>PARANOID_MODE</code> is strictly
+                Post-Quantum-only</strong>: it mandates <strong>NIST FIPS 203 <code>ML-KEM-1024</code> /
+                <code>ML-KEM-768</code></strong> encapsulation and <strong>NIST FIPS 204
+                <code>ML-DSA-87</code> / <code>ML-DSA-65</code></strong> (+ <strong>FIPS 205
+                <code>SLH-DSA</code></strong> anchors), failing closed on any non-Post-Quantum algorithm.
+              </p>
+            </section>
+
+            <nav class="gitbook-pager" aria-label="Chapter 9 pagination">
+              <a href="#s3tables-chapter" class="gitbook-pager-card" data-chapter-link="s3tables-chapter">
+                <span class="gitbook-pager-dir">← Previous chapter</span>
+                <strong>8. S3 Tables &amp; Iceberg Lakehouse</strong>
+              </a>
+              <a href="#yaml-config-chapter" class="gitbook-pager-card gitbook-pager-card--next" data-chapter-link="yaml-config-chapter">
+                <span class="gitbook-pager-dir">Next chapter →</span>
+                <strong>10. All-YAML Configuration &amp; APIs</strong>
+              </a>
+            </nav>
+          </article>
+
+          <!-- ========================================================== -->
+          <!-- CHAPTER 10: ALL-YAML CONFIGURATION & COMPLETE API REF      -->
+          <!-- ========================================================== -->
+          <article id="yaml-config-chapter" class="gitbook-chapter" data-chapter="yaml-config-chapter" data-chapter-title="10. All-YAML Configuration &amp; APIs">
+            <header class="gitbook-chapter-head">
+              <span class="gitbook-chapter-badge">Chapter 10 of 11</span>
+              <h2>10. Declarative All-YAML Configuration &amp; Complete API Reference</h2>
+              <p class="gitbook-chapter-lead">
+                All server profiles, storage pipelines, device catalogs, disk sets, Helm charts, and
+                ACL sidecars are stored in clean YAML files.
+              </p>
+            </header>
+
+            <section id="cfg-yaml" class="gitbook-section">
+              <h3>10.1 <code>application.yml</code>, <code>application-developer.yml</code> &amp; <code>application-production.yml</code></h3>
+              <pre class="code-block"><code># application.yml (excerpt — pair with storage-policies/*.yaml)
+spring:
+  profiles:
+    default: storage-engine
+storage:
+  engine:
+    inline-max-bytes: 65536
+    policies:
+      dir: /etc/magrathea/storage-policies   # One separate .yaml file per pipeline!
+    filesystem:
+      root: /var/lib/magrathea/data
+      async-io-threads: 32
+      read-threads: 32
+s3:
+  api:
+    enabled: true
+  security:
+    enabled: true
+admin:
+  api:
+    enabled: true
+  server:
+    port: 8081</code></pre>
+            </section>
+
+            <section id="cfg-api" class="gitbook-section">
+              <h3>10.2 Complete AWS-Style API Reference</h3>
+              <p>
+                Browse every single REST operation across S3 (111 routes), S3 Tables (<code>/tables</code>),
+                Apache Iceberg REST Catalog v1 (<code>/iceberg/v1</code>), Magrathea Drive (<code>/sync/v1</code>),
+                WebDAV RFC 4918 (<code>/webdav</code>), and Admin/STS in the dedicated
+                <a href="../api/"><strong>Complete API Reference →</strong></a>.
+              </p>
+            </section>
+
+            <nav class="gitbook-pager" aria-label="Chapter 10 pagination">
+              <a href="#acl-crypto-chapter" class="gitbook-pager-card" data-chapter-link="acl-crypto-chapter">
+                <span class="gitbook-pager-dir">← Previous chapter</span>
+                <strong>9. ACLs, WORM Legal Hold &amp; Crypto</strong>
+              </a>
+              <a href="#scenarios" class="gitbook-pager-card gitbook-pager-card--next" data-chapter-link="scenarios">
+                <span class="gitbook-pager-dir">Next chapter →</span>
+                <strong>11. Corollary: Practical Scenarios</strong>
+              </a>
+            </nav>
+          </article>
+
+          <!-- ========================================================== -->
+          <!-- CHAPTER 11: COROLLARY PRACTICAL SCENARIOS                  -->
+          <!-- ========================================================== -->
+          <article id="scenarios" class="gitbook-chapter" data-chapter="scenarios" data-chapter-title="11. Corollary: Practical Scenarios">
+            <header class="gitbook-chapter-head">
+              <span class="gitbook-chapter-badge">Chapter 11 of 11 · Corollary</span>
+              <h2>11. Corollary: Practical Everyday Scenarios</h2>
               <p class="gitbook-chapter-lead">
                 Four end-to-end recipes combining Chapters 1–6 for common home, studio, and small
                 team setups, with cross-links to the interactive protocol command guides.
@@ -1046,10 +1342,10 @@ docker compose up -d</code></pre>
               </p>
             </section>
 
-            <nav class="gitbook-pager" aria-label="Chapter 7 pagination">
-              <a href="#administration" class="gitbook-pager-card" data-chapter-link="administration">
+            <nav class="gitbook-pager" aria-label="Chapter 11 pagination">
+              <a href="#yaml-config-chapter" class="gitbook-pager-card" data-chapter-link="yaml-config-chapter">
                 <span class="gitbook-pager-dir">← Previous chapter</span>
-                <strong>6. Administration &amp; Quotas</strong>
+                <strong>10. All-YAML Configuration &amp; APIs</strong>
               </a>
               <span></span>
             </nav>

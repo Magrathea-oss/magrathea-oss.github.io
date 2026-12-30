@@ -50,6 +50,7 @@
             <a href="../manual/">User Manual</a>
             <a href="#measurements" aria-current="true">Warp &amp; CPU</a>
             <a href="#sustained">5-Regime Suite</a>
+            <a href="#native">Native Binary</a>
             <a href="#conformance">S3 Conformance</a>
             <a href="#reproduce">Reproduce</a>
             <a
@@ -382,10 +383,113 @@
         </div>
       </section>
 
-      <section id="conformance" class="section section--panel" aria-labelledby="conformance-title">
+      <section id="native" class="section section--panel" aria-labelledby="native-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="conformance-title">3. S3 ecosystem conformance &amp; 5-algorithm checksum matrix</h2>
+            <h2 id="native-title">3. Zero-JVM GraalVM 25 native binary vs JVM baseline (<code>v0.5.1</code>)</h2>
+            <p class="section-note">
+              Same machine (<code>AMD Ryzen AI Max+ 395</code>, <code>Linux 7.3.9</code>), same
+              <code>-Xmx1g</code> bound, same 5-regime script: compares the JVM baseline against the
+              standalone GraalVM CE 25.0.2 native server (<code>275 MB</code> ELF64 requiring only
+              <code>libc.so.6</code> &amp; <code>libz.so.1</code>, zero JVM) and the hardware-tuned
+              <code>-march=native</code> build enabling <code>SHA-NI</code>, <code>AES-NI</code>,
+              <code>CLMUL</code>, and <code>AVX2</code>/<code>AVX-512</code> (and ARMv8
+              <code>AES</code>/<code>SHA2</code>/<code>PMULL</code> on Raspberry Pi 5).
+            </p>
+          </div>
+
+          <div class="table-wrap bench-table-wrap">
+            <table class="req-table bench-table">
+              <thead>
+                <tr>
+                  <th scope="col">Metric / Regime (<code>-Xmx1g</code>)</th>
+                  <th scope="col">JVM OpenJDK 27 (<code>v0.4.0</code>)</th>
+                  <th scope="col">Native Portable (<code>x86-64-v3</code>)</th>
+                  <th scope="col">Native Tuned (<code>-march=native</code>)</th>
+                  <th scope="col">Impact vs JVM</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <strong>Cold Boot &amp; Idle RAM (<code>VmRSS</code>)</strong>
+                    <span class="req-sub">Full server + Web Console SPA + 5-language User Manual</span>
+                  </td>
+                  <td class="num-cell">~2.5 s<span class="req-sub">~946 MiB warm</span></td>
+                  <td class="num-cell"><strong>122 ms</strong><span class="req-sub">158.7 MiB idle</span></td>
+                  <td class="num-cell"><strong>122 ms</strong><span class="req-sub">158.7 MiB idle</span></td>
+                  <td><strong>~20× faster start</strong> · <strong>4.4× less idle RAM</strong> (ideal for Raspberry Pi 4/5 &amp; edge NAS).</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Regime 1 Steady-State Throughput &amp; CPU</strong>
+                    <span class="req-sub">8 windows × 1,000 signed 64 KiB ops (16 workers)</span>
+                  </td>
+                  <td class="num-cell">251 – 294 MiB/s<span class="req-sub">1.59 – 1.73 CPU-ms/req</span></td>
+                  <td class="num-cell">329 – 385 MiB/s<span class="req-sub">0.51 – 0.58 CPU-ms/req</span></td>
+                  <td class="num-cell"><strong>386.94 MiB/s peak</strong><span class="req-sub"><strong>0.48 CPU-ms/req</strong> (7.86 s/GiB)</span></td>
+                  <td><strong>3.3× less CPU/req</strong> · <strong>+31% peak throughput</strong> · P50 <strong>2.04 ms</strong>.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Regime 2 Cold NVMe &amp; Hot Page-Cache Read</strong>
+                    <span class="req-sub"><code>fsync</code> + <code>POSIX_FADV_DONTNEED</code> eviction</span>
+                  </td>
+                  <td class="num-cell">291.2 / 601.5 MiB/s<span class="req-sub">Cold P50 1.18 ms</span></td>
+                  <td class="num-cell"><strong>468.2 / 993.6 MiB/s</strong><span class="req-sub">Cold P50 0.47 ms</span></td>
+                  <td class="num-cell"><strong>439.8 / 743.9 MiB/s</strong><span class="req-sub">Cold P50 0.53 ms</span></td>
+                  <td><strong>+51–61% cold NVMe read</strong> · up to <strong>~1 GiB/s</strong> hot cache.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Regime 3 LSM Metadata at 10,000 Objects</strong>
+                    <span class="req-sub">Point <code>HEAD</code> · <code>ListObjectsV2</code> · Tag Search · RSS</span>
+                  </td>
+                  <td class="num-cell">0.995 / 3.91 / 2.40 ms<span class="req-sub">RSS 1,257 MiB</span></td>
+                  <td class="num-cell"><strong>0.359 / 0.76 / 0.55 ms</strong><span class="req-sub">RSS 573.5 MiB</span></td>
+                  <td class="num-cell"><strong>0.389 / 0.87 / 0.74 ms</strong><span class="req-sub">RSS 573.7 MiB</span></td>
+                  <td><strong>2.6–5.2× faster metadata</strong> · <strong>2.2× lower RSS</strong>.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Regime 4 <code>STANDARD</code> (EC 4+2) &amp; <code>ENCRYPTED_STANDARD</code></strong>
+                    <span class="req-sub">Reed-Solomon 4+2 + ZSTD JNI + AES-256-GCM</span>
+                  </td>
+                  <td class="num-cell">16.24 MiB/s (EC)<span class="req-sub">13.75 CPU-ms · P99 19.5 ms</span></td>
+                  <td class="num-cell">8.33 / 8.93 MiB/s<span class="req-sub">14.17 / 13.75 CPU-ms</span></td>
+                  <td class="num-cell"><strong>15.24 / 16.03 MiB/s</strong><span class="req-sub"><strong>7.92 / 7.08 CPU-ms</strong> · P99 <strong>9.2–9.9 ms</strong></span></td>
+                  <td><code>SHA-NI</code>/<code>AES-NI</code> give <strong>+80–83%</strong> over portable native, <strong>1.7× less CPU</strong> &amp; <strong>2× lower P99</strong> vs JVM.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Regime 4 Post-Quantum <code>PARANOID_MODE</code></strong>
+                    <span class="req-sub">DEDUP + ZSTD + ML-KEM-1024/ML-DSA-87/AES-GCM + EC 4+2 + STRICT_FSYNC</span>
+                  </td>
+                  <td class="num-cell">9.53 CPU-ms/req<span class="req-sub">P99 54.4 ms · Read 16.1 ms</span></td>
+                  <td class="num-cell">8.03 MiB/s<span class="req-sub">14.17 CPU-ms · P99 25.2 ms</span></td>
+                  <td class="num-cell"><strong>14.08 MiB/s</strong><span class="req-sub"><strong>8.33 CPU-ms</strong> · P99 <strong>22.7 ms</strong> · Read <strong>9.70 ms</strong></span></td>
+                  <td><strong>+75% vs portable native</strong> · <strong>2.4× lower P99</strong> &amp; faster verified read vs JVM.</td>
+                </tr>
+                <tr>
+                  <td>
+                    <strong>Native S3 Conformance &amp; Air-Gap Bundle</strong>
+                    <span class="req-sub"><code>magrathea-objectstorage</code> + <code>32 MB</code> static musl <code>magrathea</code> CLI</span>
+                  </td>
+                  <td class="num-cell">34 / 34 PASS<span class="req-sub">JVM JAR</span></td>
+                  <td class="num-cell"><strong>34 / 34 PASS (0.796 s)</strong><span class="req-sub">5 / 5 policies · 0 errors</span></td>
+                  <td class="num-cell"><strong>34 / 34 PASS</strong><span class="req-sub"><code>263 MB</code> <code>airgap-install.tar.zst</code></span></td>
+                  <td>Zero JVM required; offline SHA-256 verified install &amp; hardened <code>systemd</code> unit.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="conformance" class="section" aria-labelledby="conformance-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="conformance-title">4. S3 ecosystem conformance &amp; 5-algorithm checksum matrix</h2>
             <p class="section-note">
               Generated reproducibly by <code>scripts/conformance/run-s3-conformance-suite.sh</code>:
               <strong>34 / 34 (100.0%)</strong> functional wire probes across 10
@@ -438,7 +542,7 @@
         </div>
       </section>
 
-      <section id="reproduce" class="section" aria-labelledby="reproduce-title">
+      <section id="reproduce" class="section section--panel" aria-labelledby="reproduce-title">
         <div class="shell">
           <div class="repro-box repro-box--flush">
             <div class="repro-copy">
@@ -465,6 +569,10 @@
               <div class="cmd-line">
                 <code>MAGRATHEA_BENCH_PROFILE=full MAGRATHEA_S3_ENDPOINT=http://127.0.0.1:8080 MAGRATHEA_ACCESS_KEY=KEY MAGRATHEA_SECRET_KEY=SECRET ./scripts/benchmarks/run-sustained-suite.sh</code>
                 <button type="button" class="copy-btn" data-copy="MAGRATHEA_BENCH_PROFILE=full MAGRATHEA_S3_ENDPOINT=http://127.0.0.1:8080 MAGRATHEA_ACCESS_KEY=KEY MAGRATHEA_SECRET_KEY=SECRET ./scripts/benchmarks/run-sustained-suite.sh">Copy</button>
+              </div>
+              <div class="cmd-line">
+                <code>SPRING_PROFILES_ACTIVE=storage-engine,developer STORAGE_ENGINE_FILESYSTEM_ROOT=/nvme/magrathea-bench MAGRATHEA_ROOT_ACCESS_KEY=KEY MAGRATHEA_ROOT_SECRET_KEY=SECRET /opt/magrathea-objectstorage/bin/magrathea-objectstorage -Xmx1g</code>
+                <button type="button" class="copy-btn" data-copy="SPRING_PROFILES_ACTIVE=storage-engine,developer STORAGE_ENGINE_FILESYSTEM_ROOT=/nvme/magrathea-bench MAGRATHEA_ROOT_ACCESS_KEY=KEY MAGRATHEA_ROOT_SECRET_KEY=SECRET /opt/magrathea-objectstorage/bin/magrathea-objectstorage -Xmx1g">Copy</button>
               </div>
               <div class="cmd-line">
                 <code>MAGRATHEA_S3_ENDPOINT=http://127.0.0.1:8080 MAGRATHEA_ACCESS_KEY=KEY MAGRATHEA_SECRET_KEY=SECRET ./scripts/conformance/run-s3-conformance-suite.sh</code>

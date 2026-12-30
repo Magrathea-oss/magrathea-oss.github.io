@@ -134,7 +134,8 @@
                 <li><a href="#qs-ports" class="tree-sub-link" data-chapter-link="quickstart" data-section-link="qs-ports">1.1 Network Ports &amp; Requirements</a></li>
                 <li><a href="#qs-docker" class="tree-sub-link" data-chapter-link="quickstart" data-section-link="qs-docker">1.2 Single-Container Quickstart</a></li>
                 <li><a href="#qs-compose" class="tree-sub-link" data-chapter-link="quickstart" data-section-link="qs-compose">1.3 Full Stack with SMB (:445)</a></li>
-                <li><a href="#qs-first-login" class="tree-sub-link" data-chapter-link="quickstart" data-section-link="qs-first-login">1.4 First Browser Login &amp; Theme</a></li>
+                <li><a href="#qs-native" class="tree-sub-link" data-chapter-link="quickstart" data-section-link="qs-native">1.4 Native Binary, Raspberry Pi &amp; Air-Gap</a></li>
+                <li><a href="#qs-first-login" class="tree-sub-link" data-chapter-link="quickstart" data-section-link="qs-first-login">1.5 First Browser Login &amp; Theme</a></li>
               </ul>
             </li>
 
@@ -383,9 +384,11 @@
             <section id="qs-ports" class="gitbook-section">
               <h3>1.1 Network Ports &amp; Requirements</h3>
               <p>
-                Magrathea runs on any Linux host, NAS, or macOS/Windows workstation with
-                <strong>Docker</strong> (or <strong>Java 21</strong> when running the packaged JAR
-                directly). A standalone server exposes three clean network endpoints:
+                Magrathea runs as a <strong>zero-JVM native Linux binary</strong>
+                (<code>x86_64</code> and <strong>Raspberry Pi 4/5 <code>arm64</code></strong>,
+                starting in <code>~122 ms</code> with <code>~159 MiB</code> idle RAM), as a
+                <strong>Docker container</strong>, or on <strong>Java 21+</strong> when running the
+                portable JAR directly. A standalone server exposes four clean network endpoints:
               </p>
               <div class="doc-table-wrap">
                 <table class="doc-table">
@@ -483,8 +486,55 @@ docker compose up -d</code></pre>
               </div>
             </section>
 
+            <section id="qs-native" class="gitbook-section">
+              <h3>1.4 Option C — Zero-JVM Native Binary (Linux, Raspberry Pi 4/5 ARM64 &amp; Air-Gap)</h3>
+              <p>
+                For embedded Linux nodes, <strong>Raspberry Pi 4 / 5 (64-bit Raspberry Pi OS)</strong>,
+                low-RAM NAS boxes, and air-gapped networks without a JVM, deploy the standalone
+                GraalVM 25 native server (<code>magrathea-objectstorage</code>, requires only
+                standard <code>libc.so.6</code> &amp; <code>libz.so.1</code>) alongside the
+                <code>32 MB</code> statically linked <code>magrathea</code> CLI from the offline
+                <code>airgap-install.tar.zst</code> bundle:
+              </p>
+              <div class="doc-codeblock">
+                <div class="doc-codeblock-bar">
+                  <span>Terminal · Offline Air-Gap &amp; systemd Install (Linux x86_64 / Raspberry Pi ARM64)</span>
+                  <button
+                    type="button"
+                    class="copy-btn"
+                    data-copy="zstd -dc airgap-install.tar.zst | tar -xf - && sudo ./magrathea-airgap-bundle/install-airgap.sh && sudo cp /opt/magrathea-objectstorage/deploy/systemd/magrathea-objectstorage.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now magrathea-objectstorage"
+                  >
+                    Copy
+                  </button>
+                </div>
+                <pre><code># 1. Extract and verify every SHA-256 checksum offline (zero internet required)
+zstd -dc airgap-install.tar.zst | tar -xf -
+sudo ./magrathea-airgap-bundle/install-airgap.sh
+
+# 2. Enable the hardened systemd service (boots in ~122 ms, ~159 MiB idle RAM)
+sudo useradd --system --home-dir /opt/magrathea-objectstorage --shell /usr/sbin/nologin magrathea
+sudo mkdir -p /var/lib/magrathea-objectstorage
+sudo chown -R magrathea:magrathea /var/lib/magrathea-objectstorage /opt/magrathea-objectstorage
+sudo cp /opt/magrathea-objectstorage/deploy/systemd/magrathea-objectstorage.service /etc/systemd/system/
+sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now magrathea-objectstorage
+
+# 3. Verify health and benchmark with the 32 MB static native CLI
+/opt/magrathea-objectstorage/bin/magrathea status --endpoint http://127.0.0.1:8081</code></pre>
+              </div>
+              <div class="doc-callout doc-callout--tip">
+                <strong>Multi-arch container &amp; hardware-tuned builds:</strong> Build a zero-JVM
+                container for Raspberry Pi 4/5 with
+                <code>docker buildx build --platform linux/arm64 -f Dockerfile.native -t magrathea-native:arm64 .</code>,
+                or build directly on bare-metal hardware with <code>-Pnative,native-tuned</code>
+                (<code>-march=native</code>) to enable <code>SHA-NI</code>/<code>AES-NI</code> on
+                x86_64 and ARMv8 <code>AES</code>/<code>SHA2</code> crypto extensions on Raspberry Pi 5
+                (<code>+64–83%</code> EC &amp; Post-Quantum throughput, <code>0.48 CPU-ms/req</code>).
+                See <a href="../benchmarks/#native">Native Binary Benchmarks</a> for full measurements.
+              </div>
+            </section>
+
             <section id="qs-first-login" class="gitbook-section">
-              <h3>1.4 First Browser Sign-In, Quick-Connect &amp; Console Overview</h3>
+              <h3>1.5 First Browser Sign-In, Quick-Connect &amp; Console Overview</h3>
               <ol class="doc-procedure">
                 <li>Open <code>http://127.0.0.1:8081</code> (or <code>http://&lt;your-server-ip&gt;:8081</code> on your LAN). The default home screen opens the unified <strong>Storage Console</strong> sign-in page.</li>
                 <li>On a standalone LAN/homelab node, click <strong>Quick Connect (homelab-admin) →</strong> for 1-click first-boot entry—or sign in on the <strong>User &amp; Password</strong> tab with any user account you created.</li>

@@ -415,6 +415,53 @@
         </div>
       </section>
 
+      <section id="wan-pqc" class="section section--panel" aria-labelledby="wan-pqc-title">
+        <div class="shell">
+          <div class="section-heading">
+            <h2 id="wan-pqc-title">Geo-Distributed WAN Replication, Cold Tiering, Federation &amp; NIST Post-Quantum Security</h2>
+            <p class="section-note">
+              Built for geo-distributed infrastructure, long-horizon WORM compliance archives, and
+              Enterprise / Defense deployments—while preserving 1-command standalone LAN operation in
+              <code>developer</code> mode with zero mandatory external servers.
+            </p>
+          </div>
+
+          <div class="table-wrap">
+            <table class="req-table">
+              <thead>
+                <tr>
+                  <th scope="col">Capability</th>
+                  <th scope="col">Standards &amp; Algorithms</th>
+                  <th scope="col">Operational Behavior</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Async Multi-Site WAN Replication</strong></td>
+                  <td><code>PutBucketReplication</code> · On-disk WAL · <code>X25519MLKEM768</code></td>
+                  <td>Replicates across high-latency WAN links (Active-Passive &amp; loop-free Active-Active) with exponential backoff and automatic catch-up after WAN blackouts.</td>
+                </tr>
+                <tr>
+                  <td><strong>ILM Remote Cold Tiering</strong></td>
+                  <td>Lifecycle <code>&lt;Transition&gt;</code> · <code>GLACIER</code> / <code>DEEP_ARCHIVE</code></td>
+                  <td>Offloads cold payloads from hot NVMe to remote S3 or NAS cold storage, leaving a 0-byte PQC-sealed stub with verified rehydration via <code>RestoreObject</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>STS, OIDC, LDAP &amp; Kerberos Federation</strong></td>
+                  <td><code>AssumeRoleWithWebIdentity</code> · LDAP/AD · SPNEGO · X.509 PKI</td>
+                  <td>Issues temporary <code>ASIA...</code> sessions (fail-closed <code>X-Amz-Security-Token</code>), built-in air-gapped LDAP &amp; Kerberos KDC (STS + WebDAV <code>Negotiate</code>), and Local CA / <strong>Magrathea PKI</strong> certificates.</td>
+                </tr>
+                <tr>
+                  <td><strong>NIST Post-Quantum Cryptography</strong></td>
+                  <td>FIPS 203 <code>ML-KEM-1024</code> · FIPS 204 <code>ML-DSA-87</code> · FIPS 205 <code>SLH-DSA</code></td>
+                  <td>Strictly Post-Quantum-only <code>PARANOID_MODE</code>, hybrid <code>Ed25519 + ML-DSA-65 + SLH-DSA-SHA2-128s</code> Audit/WORM seals, and zero-copy DEK header re-wrapping without rewriting bulk ciphertext.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <section id="quickstart" class="section section--panel" aria-labelledby="quickstart-title">
         <div class="shell">
           <div class="section-heading">

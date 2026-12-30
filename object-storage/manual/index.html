@@ -265,6 +265,7 @@
                 <li><a href="#adm-routes" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-routes">6.5 Console Route Reference</a></li>
                 <li><a href="#adm-automation" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-automation">6.6 Webhooks, Tag Access &amp; Inventory</a></li>
                 <li><a href="#adm-tables" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-tables">6.7 S3 Tables &amp; Apache Iceberg Lakehouse</a></li>
+                <li><a href="#adm-wan-pqc" class="tree-sub-link" data-chapter-link="administration" data-section-link="adm-wan-pqc">6.8 WAN Replication, Tiering, IAM &amp; PQC</a></li>
               </ul>
             </li>
 
@@ -953,6 +954,21 @@ docker compose up -d</code></pre>
                 <li><strong>Multi-Writer CAS &amp; Snapshot Time-Travel:</strong> concurrent writers validate <code>assert-ref-snapshot-id</code> and <code>assert-table-uuid</code> atomically (persisted on disk via WAL/SSTable in single-node mode and Apache Ratis consensus across HA clusters), while the console's <strong>Snapshot Timeline</strong> previews historical snapshots in one click.</li>
                 <li><strong>Parquet Footer &amp; Column Pushdown via <code>Range GET</code>:</strong> analytical engines fetch only trailing Parquet footers (<code>PAR1</code>) and projected column byte slices (<code>HTTP 206 Partial Content</code>), skipping filtered row groups and unprojected columns even under Erasure Coding or Post-Quantum <code>PARANOID_MODE</code>.</li>
                 <li><strong>Live S3 Metadata Bridge &amp; Connect Engine Drawer:</strong> S3 <code>journal</code> and <code>inventory</code> bucket rules automatically materialize queryable Parquet tables under <code>s3_metadata</code>, calendar hygiene expires old snapshots and cleans unfenced orphan files, and the <strong>Connect Engine Drawer</strong> generates ready-to-run snippets for <strong>DuckDB</strong>, <strong>PyIceberg</strong>, <strong>Polars</strong>, <strong>Apache Spark</strong>, and <strong>Trino</strong>.</li>
+              </ul>
+            </section>
+
+            <section id="adm-wan-pqc" class="gitbook-section">
+              <h3>6.8 Multi-Site WAN Replication, Cold Tiering, Federation &amp; NIST Post-Quantum Seals</h3>
+              <p>
+                Magrathea supports geo-distributed WAN topologies, cold archive tiering, enterprise
+                identity federation, and full NIST Post-Quantum Cryptography while retaining
+                1-command standalone LAN operation in <code>developer</code> mode:
+              </p>
+              <ul class="doc-list">
+                <li><strong>Asynchronous Multi-Site WAN Replication (<code>PutBucketReplication</code>):</strong> replicate buckets to remote <code>http://</code> or <code>https://</code> S3 sites via a crash-safe on-disk WAL queue with exponential backoff, automatic post-blackout catch-up, quantum-safe <code>X25519MLKEM768</code> transport authentication, and loop-free Active-Passive or Active-Active convergence.</li>
+                <li><strong>ILM Remote Cold Tiering (<code>&lt;Transition&gt;</code> → <code>GLACIER</code> / <code>DEEP_ARCHIVE</code>):</strong> Lifecycle transition rules move aged payloads from hot NVMe to remote S3 or NAS cold storage, leaving a 0-byte verified stub sealed via <code>Ed25519 + ML-DSA-65</code> and transparently verifying &amp; rehydrating objects upon <code>RestoreObject</code>.</li>
+                <li><strong>STS Federation (OIDC, LDAP/AD, Kerberos/SPNEGO &amp; PKI):</strong> exchange OIDC tokens (<code>AssumeRoleWithWebIdentity</code>), LDAP credentials, or Kerberos/SPNEGO tickets for temporary <code>ASIA...</code> sessions (fail-closed <code>X-Amz-Security-Token</code>), authenticate WebDAV via <code>Authorization: Negotiate</code>, and provision <code>ML-DSA-65</code>-bound X.509 certificates via standalone Local CA or <strong>Magrathea PKI</strong>.</li>
+                <li><strong>NIST FIPS 203/204/205 Post-Quantum Seals &amp; Zero-Copy Re-Wrap:</strong> seal Audit Log checkpoints, WORM records, and snapshots with hybrid <code>Ed25519 + ML-DSA-65</code> plus stateless hash-based <code>SLH-DSA-SHA2-128s</code> root anchors, and rotate classical DEK headers into <code>Hybrid ML-KEM-1024</code> without rewriting bulk ciphertext.</li>
               </ul>
             </section>
 

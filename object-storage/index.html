@@ -549,32 +549,32 @@
           <div class="quality-index-strip quality-index-strip--standalone">
             <div class="quality-index-head">
               <div class="quality-index-title-group">
-                <span class="quality-index-kicker">S3 Quality Index · github.com/ceph/ceph @ c8ec34128db · Wave C</span>
+                <span class="quality-index-kicker">S3 Quality Index · github.com/ceph/ceph @ c8ec34128db · Wave D</span>
                 <h2 id="quality-index-title">Upstream Ceph <code>s3-tests</code> S3 Quality Index</h2>
               </div>
-              <a class="table-action-btn" href="benchmarks/#ceph-s3tests">View per-file scoreboard &amp; all 308 failures →</a>
+              <a class="table-action-btn" href="benchmarks/#ceph-s3tests">View per-file scoreboard &amp; all 221 failures →</a>
             </div>
             <p class="quality-index-note">
               Executed live against the unmodified upstream Ceph monorepo suite (<code>1,224</code>
-              canonical tests across 8 modules, <code>0</code> teardown errors): after <strong>Wave C</strong>
-              (<code>+284</code> newly passing tests vs baseline, <code>+94</code> vs Wave B), <strong>648 / 806 (80.4%)</strong>
-              standard AWS S3 core tests pass (up from <code>49.6%</code>; <code>650 / 871 = 74.6%</code>
+              canonical tests across 8 modules, <code>0</code> teardown errors): after <strong>Wave D</strong>
+              (<code>+371</code> newly passing tests vs baseline, <code>+87</code> vs Wave C), <strong>731 / 806 (90.7%)</strong>
+              standard AWS S3 core tests pass (up from <code>49.6%</code>; <code>733 / 871 = 84.2%</code>
               across all executed <code>not fails_on_aws</code> tests including sibling IAM/STS/S3Control APIs),
-              <strong>69 / 73 (94.5%)</strong> WORM Object Lock &amp; Legal Hold tests pass, and all
-              <strong>308</strong> remaining failures are transparently catalogued across 20 active engineering families.
+              <strong>73 / 73 (100.0%)</strong> WORM Object Lock &amp; Legal Hold tests and <strong>34 / 34 (100.0%)</strong>
+              S3 Select SQL tests pass, and all <strong>221</strong> remaining failures are transparently catalogued across 18 active engineering families.
             </p>
             <div class="quality-kpi-grid">
               <div class="quality-kpi">
-                <strong>648 / 806 (80.4%)</strong>
-                <span>Standard AWS S3 core executed (up from 49.6% · +248)</span>
+                <strong>731 / 806 (90.7%)</strong>
+                <span>Standard AWS S3 core executed (up from 49.6% · +331)</span>
               </div>
               <div class="quality-kpi">
-                <strong>734 / 1,224</strong>
-                <span>Full Ceph monorepo suite (734 pass · 308 fail · 182 skip)</span>
+                <strong>821 / 1,224</strong>
+                <span>Full Ceph monorepo suite (821 pass · 221 fail · 182 skip)</span>
               </div>
               <div class="quality-kpi">
-                <strong>69 / 73 (94.5%)</strong>
-                <span>WORM Object Lock &amp; Legal Hold (39/39 REST core)</span>
+                <strong>73 / 73 (100.0%)</strong>
+                <span>WORM Object Lock &amp; Legal Hold · 34/34 S3 Select SQL</span>
               </div>
               <div class="quality-kpi">
                 <strong>308 Failures · 0 Errors</strong>

@@ -569,7 +569,7 @@
                 </tr>
                 <tr>
                   <td><strong>Unmodified Upstream <code>github.com/ceph/ceph</code> (<code>src/test/rgw/s3-tests @ c8ec34128db</code>)</strong></td>
-                  <td>Full <code>1,224</code>-test upstream monorepo suite (<code>pytest</code> + <code>boto3</code>, 8 modules, <strong>Wave C</strong>): <strong>734 passed (+284 vs baseline, +94 vs Wave B), 308 failed (-284), 182 skipped, 0 teardown errors</strong>. On executed standard AWS S3 data/control-plane tests (<code>not fails_on_aws</code>), <strong>648 / 806 (80.4%, up from 49.6%)</strong> pass; WORM Object Lock &amp; Legal Hold reaches <strong>69 / 73 (94.5%)</strong> (<code>39 / 39</code> on standalone REST Object Lock). <a class="table-action-btn" href="#ceph-s3tests">All 308 failures ↓</a></td>
+                  <td>Full <code>1,224</code>-test upstream monorepo suite (<code>pytest</code> + <code>boto3</code>, 8 modules, <strong>Wave D</strong>): <strong>821 passed (+371 vs baseline, +87 vs Wave C), 221 failed (-371), 182 skipped, 0 teardown errors</strong>. On executed standard AWS S3 data/control-plane tests (<code>not fails_on_aws</code>), <strong>731 / 806 (90.7%, up from 49.6%)</strong> pass; WORM Object Lock &amp; Legal Hold reaches <strong>73 / 73 (100.0%)</strong> and S3 Select SQL reaches <strong>34 / 34 (100.0%)</strong>. <a class="table-action-btn" href="#ceph-s3tests">All 221 failures ↓</a></td>
                   <td class="num-cell"><strong>640 PASS · 0 errors</strong><span class="req-sub">566 / 806 AWS S3 core (70.2% · +20.6 pp)</span></td>
                 </tr>
                 <tr>
@@ -601,7 +601,7 @@
       <section id="ceph-s3tests" class="section section--panel" aria-labelledby="ceph-s3tests-title">
         <div class="shell">
           <div class="section-heading">
-            <h2 id="ceph-s3tests-title">5. Upstream Ceph <code>s3-tests</code> S3 Quality Index &amp; complete 308-failure inventory</h2>
+            <h2 id="ceph-s3tests-title">5. Upstream Ceph <code>s3-tests</code> S3 Quality Index &amp; complete 221-failure inventory</h2>
             <p class="section-note">
               Unmodified upstream functional suite from
               <a href="https://github.com/ceph/ceph/tree/main/src/test/rgw/s3-tests" target="_blank" rel="noopener noreferrer">github.com/ceph/ceph (<code>src/test/rgw/s3-tests</code>) ↗</a>
@@ -609,46 +609,46 @@
               <a href="https://github.com/ceph/ceph/commit/c8ec34128db1301f3aa53f178081c8a637b6c113" target="_blank" rel="noopener noreferrer"><code>c8ec34128db</code> ↗</a>
               (2027-01-01): all <strong>1,224</strong> canonical tests executed across 8 modules with
               <strong>0 teardown errors</strong> and zero cherry-picking.
-              <strong>Wave C progress:</strong> +94 newly passing tests over Wave B (<code>450 → 545 → 640 → 734</code>, +284 vs baseline, 0 regressions), lifting executed standard AWS S3 core pass rate from <code>49.6%</code> to <strong>80.4%</strong> (<code>400 / 806 → 486 / 806 → 566 / 806 → 648 / 806</code>).
+              <strong>Wave D progress:</strong> +87 newly passing tests over Wave C (<code>450 → 545 → 640 → 734 → 821</code>, +371 vs baseline, 0 regressions), lifting executed standard AWS S3 core pass rate from <code>49.6%</code> to <strong>90.7%</strong> (<code>400 / 806 → 486 / 806 → 566 / 806 → 648 / 806 → 731 / 806</code>), with WORM Object Lock (<code>73 / 73</code>) and S3 Select SQL (<code>34 / 34</code>) both at <strong>100.0%</strong>.
             </p>
           </div>
 
           <div class="quality-kpi-grid" style="margin-top: 0; margin-bottom: 1.25rem;">
             <div class="quality-kpi">
-              <strong>648 / 806 (80.4%)</strong>
-              <span>Standard AWS S3 core executed (up from 49.6% · +248)</span>
+              <strong>731 / 806 (90.7%)</strong>
+              <span>Standard AWS S3 core executed (up from 49.6% · +331)</span>
             </div>
             <div class="quality-kpi">
-              <strong>650 / 871 (74.6% exec.)</strong>
+              <strong>733 / 871 (84.2% exec.)</strong>
               <span>All <code>not fails_on_aws</code> tests (incl. IAM / STS / S3Control)</span>
             </div>
             <div class="quality-kpi">
-              <strong>734 / 1,224</strong>
-              <span>Full Ceph monorepo suite (734 pass · 308 fail · 182 skip)</span>
+              <strong>821 / 1,224</strong>
+              <span>Full Ceph monorepo suite (821 pass · 221 fail · 182 skip)</span>
             </div>
             <div class="quality-kpi">
-              <strong>69 / 73 (94.5%)</strong>
-              <span>WORM Object Lock &amp; Legal Hold (39/39 REST core)</span>
+              <strong>73 / 73 (100.0%)</strong>
+              <span>WORM Object Lock &amp; Legal Hold (0 failures)</span>
             </div>
             <div class="quality-kpi">
-              <strong>0 Teardown Errors</strong>
-              <span>100% clean bucket &amp; version cleanup across 1,224 tests</span>
+              <strong>34 / 34 (100.0%)</strong>
+              <span>S3 Select SQL Dialect &amp; 0 Teardown Errors</span>
             </div>
           </div>
 
           <div class="source-box" style="margin-bottom: 1.5rem;">
             <ul class="source-list">
               <li>
-                <strong>Conformance wave progression (Baseline → Wave A → Wave B → Wave C):</strong>
-                Baseline recorded <code>450</code> passed / <code>592</code> failed / <code>182</code> skipped (<code>400 / 806 = 49.6%</code> standard AWS S3 core). <strong>Wave A</strong> raised passing tests to <code>545</code> (<code>+95</code>, <code>60.3%</code> AWS S3 core). <strong>Wave B</strong> raised passing tests to <code>640</code> (<code>+95</code>, <code>70.2%</code> AWS S3 core) with <code>CopyObject</code> reaching <code>0</code> failures. <strong>Wave C</strong> (full <code>SSE-S3</code> / <code>SSE-C</code> / <code>SSE-KMS</code> encryption matrix across <code>PutObject</code>, <code>CopyObject</code>, <code>UploadPartCopy</code>, stitched multipart decryption, <code>BlockedEncryptionTypes</code>, and flexible checksums) raised passing tests to <strong>734</strong> (<code>+94</code> vs Wave B / <code>+284</code> vs baseline, <code>0</code> regressions), cutting failures to <strong>308</strong>, lifting standard AWS S3 core pass rate to <strong>80.4%</strong> (<code>+30.8 pp</code> vs baseline), cutting the Encryption family from <code>95</code> to <code>9</code> (<code>-86</code>, <code>0</code> <code>fails_on_aws</code> left), and clearing <code>Bucket &amp; Object Tagging</code> to <code>0</code> failures.
+                <strong>Conformance wave progression (Baseline → Wave A → Wave B → Wave C → Wave D):</strong>
+                Baseline recorded <code>450</code> passed / <code>592</code> failed / <code>182</code> skipped (<code>400 / 806 = 49.6%</code> standard AWS S3 core). <strong>Wave A</strong> raised passing tests to <code>545</code> (<code>+95</code>, <code>60.3%</code> AWS S3 core). <strong>Wave B</strong> raised passing tests to <code>640</code> (<code>+95</code>, <code>70.2%</code> AWS S3 core) with <code>CopyObject</code> reaching <code>0</code> failures. <strong>Wave C</strong> (full <code>SSE-S3</code> / <code>SSE-C</code> / <code>SSE-KMS</code> encryption matrix &amp; <code>BlockedEncryptionTypes</code>) raised passing tests to <code>734</code> (<code>+94</code>, <code>80.4%</code> AWS S3 core) and cleared <code>Bucket &amp; Object Tagging</code> to <code>0</code> failures. <strong>Wave D</strong> (HTML Browser Form <code>POST</code> with SigV2/SigV4 policy, CORS preflight &amp; <code>OPTIONS</code>, strict Bucket Lifecycle validation &amp; <code>x-amz-expiration</code>, full S3 Select SQL dialect with <code>JSON DOCUMENT</code>, aggregates, <code>IN</code>/<code>LIKE</code>/<code>BETWEEN</code> &amp; <code>Progress</code> frames, conditional <code>If-Match</code>/<code>If-None-Match</code> writes, and Multipart <code>FULL_OBJECT</code> GF(2) CRC combining) raised passing tests to <strong>821</strong> (<code>+87</code> vs Wave C / <code>+371</code> vs baseline, <code>0</code> regressions), cutting failures to <strong>221</strong>, lifting standard AWS S3 core pass rate to <strong>90.7%</strong> (<code>+41.1 pp</code> vs baseline), and clearing both <code>WORM Object Lock</code> (<code>73/73</code>) and <code>S3 Select SQL</code> (<code>34/34</code>) to <strong>0 failures</strong>.
               </li>
               <li>
                 <strong>Standard AWS subset (<code>-m "not fails_on_aws"</code>, 948 tests) vs Ceph RGW extensions (<code>@pytest.mark.fails_on_aws</code>, 276 tests):</strong>
-                Upstream Ceph marks <code>276</code> tests with <code>@pytest.mark.fails_on_aws</code> because they target Ceph RGW proprietary extensions or legacy behaviors that fail even against real Amazon S3 (<code>84</code> pass, <code>87</code> fail, <code>105</code> skip on Magrathea). The remaining <code>948</code> tests represent standard AWS compatibility (<code>650</code> pass, <code>221</code> fail, <code>77</code> skip).
+                Upstream Ceph marks <code>276</code> tests with <code>@pytest.mark.fails_on_aws</code> because they target Ceph RGW proprietary extensions or legacy behaviors that fail even against real Amazon S3 (<code>88</code> pass, <code>83</code> fail, <code>105</code> skip on Magrathea). The remaining <code>948</code> tests represent standard AWS compatibility (<code>733</code> pass, <code>138</code> fail, <code>77</code> skip).
               </li>
               <li>
                 <strong>S3 data/control-plane modules vs sibling AWS service suites:</strong>
-                Within the 4 S3 core modules (<code>test_s3.py</code>, <code>test_headers.py</code>, <code>test_s3select.py</code>, <code>test_utils.py</code>), <strong>648 of 806 executed standard AWS tests (80.4%)</strong> pass. The other <code>63</code> standard failures and <code>66</code> skips belong to separate AWS Query-protocol sibling APIs (<code>test_sts.py</code>: 37 fail / 3 skip; <code>test_iam.py</code>: 25 fail / 63 skip; <code>test_s3control.py</code>: 1 fail).
+                Within the 4 S3 core modules (<code>test_s3.py</code>, <code>test_headers.py</code>, <code>test_s3select.py</code>, <code>test_utils.py</code>), <strong>731 of 806 executed standard AWS tests (90.7%)</strong> pass. The other <code>63</code> standard failures and <code>66</code> skips belong to separate AWS Query-protocol sibling APIs (<code>test_sts.py</code>: 37 fail / 3 skip; <code>test_iam.py</code>: 25 fail / 63 skip; <code>test_s3control.py</code>: 1 fail).
               </li>
               <li>
                 <strong>Why 182 tests self-skip (<code>SKIPPED</code>):</strong>
@@ -677,11 +677,11 @@
                 <tr>
                   <td><code>test_s3.py</code></td>
                   <td class="num-cell">986</td>
-                  <td class="num-cell"><strong>661</strong></td>
-                  <td class="num-cell">216</td>
+                  <td class="num-cell"><strong>736</strong></td>
+                  <td class="num-cell">141</td>
                   <td class="num-cell">109</td>
                   <td class="num-cell">0</td>
-                  <td><code>712</code> (577 pass · 129 fail · 6 skip)</td>
+                  <td><code>712</code> (648 pass · 58 fail · 6 skip)</td>
                 </tr>
                 <tr>
                   <td><code>test_iam.py</code></td>
@@ -713,11 +713,11 @@
                 <tr>
                   <td><code>test_s3select.py</code></td>
                   <td class="num-cell">34</td>
-                  <td class="num-cell"><strong>22</strong></td>
-                  <td class="num-cell">12</td>
+                  <td class="num-cell"><strong>34</strong></td>
                   <td class="num-cell">0</td>
                   <td class="num-cell">0</td>
-                  <td><code>34</code> (22 pass · 12 fail · 0 skip)</td>
+                  <td class="num-cell">0</td>
+                  <td><code>34</code> (34 pass · 0 fail · 0 skip)</td>
                 </tr>
                 <tr>
                   <td><code>test_sns.py</code></td>
@@ -749,18 +749,18 @@
                 <tr>
                   <td><strong>Total (8 modules)</strong></td>
                   <td class="num-cell"><strong>1,224</strong></td>
-                  <td class="num-cell"><strong>734</strong></td>
-                  <td class="num-cell"><strong>308</strong></td>
+                  <td class="num-cell"><strong>821</strong></td>
+                  <td class="num-cell"><strong>221</strong></td>
                   <td class="num-cell"><strong>182</strong></td>
                   <td class="num-cell"><strong>0</strong></td>
-                  <td><strong><code>948</code> (650 pass · 221 fail · 77 skip)</strong></td>
+                  <td><strong><code>948</code> (733 pass · 138 fail · 77 skip)</strong></td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div class="section-heading" style="margin-top: 2rem;">
-            <h3>Failure families summary (20 active families · 308 failing tests; CopyObject &amp; Tagging at 0)</h3>
+            <h3>Failure families summary (18 active families · 221 failing tests; CopyObject, Tagging, Object Lock &amp; S3 Select at 0)</h3>
           </div>
           <div class="table-wrap bench-table-wrap">
             <table class="req-table bench-table">
@@ -783,152 +783,138 @@
                 </tr>
                 <tr>
                   <td class="num-cell">2</td>
-                  <td><a href="#fail-family-2">HTML Browser Form POST Object &amp; Presigned URL Edge Cases</a></td>
-                  <td class="num-cell"><strong>38</strong></td>
-                  <td class="num-cell">37</td>
-                  <td class="num-cell">1</td>
-                </tr>
-                <tr>
-                  <td class="num-cell">3</td>
-                  <td><a href="#fail-family-3">STS API (AssumeRole, AssumeRoleWithWebIdentity &amp; Session Policies)</a></td>
+                  <td><a href="#fail-family-2">STS API (AssumeRole, AssumeRoleWithWebIdentity &amp; Session Policies)</a></td>
                   <td class="num-cell"><strong>37</strong></td>
                   <td class="num-cell">37</td>
                   <td class="num-cell">0</td>
                 </tr>
                 <tr>
-                  <td class="num-cell">4</td>
-                  <td><a href="#fail-family-4">Bucket Lifecycle Rules, Storage-Class Transitions &amp; Restore</a></td>
-                  <td class="num-cell"><strong>32</strong></td>
-                  <td class="num-cell">14</td>
-                  <td class="num-cell">18</td>
-                </tr>
-                <tr>
-                  <td class="num-cell">5</td>
-                  <td><a href="#fail-family-5">Conditional Read/Delete Preconditions, Expect 100-continue &amp; Atomic Writes</a></td>
-                  <td class="num-cell"><strong>28</strong></td>
-                  <td class="num-cell">6</td>
-                  <td class="num-cell">22</td>
-                </tr>
-                <tr>
-                  <td class="num-cell">6</td>
-                  <td><a href="#fail-family-6">IAM API (Users, Roles, Inline/Managed Policies &amp; Cross-Account)</a></td>
+                  <td class="num-cell">3</td>
+                  <td><a href="#fail-family-3">IAM API (Users, Roles, Inline/Managed Policies &amp; Cross-Account)</a></td>
                   <td class="num-cell"><strong>25</strong></td>
                   <td class="num-cell">25</td>
                   <td class="num-cell">0</td>
                 </tr>
                 <tr>
-                  <td class="num-cell">7</td>
-                  <td><a href="#fail-family-7">ACLs, Object OwnershipControls &amp; Multi-User / Cross-Tenant Grants</a></td>
-                  <td class="num-cell"><strong>17</strong></td>
-                  <td class="num-cell">14</td>
+                  <td class="num-cell">4</td>
+                  <td><a href="#fail-family-4">Conditional Read/Delete Preconditions, Expect 100-continue &amp; Atomic Writes</a></td>
+                  <td class="num-cell"><strong>21</strong></td>
                   <td class="num-cell">3</td>
+                  <td class="num-cell">18</td>
                 </tr>
                 <tr>
-                  <td class="num-cell">8</td>
-                  <td><a href="#fail-family-8">HTTP Wire Headers, Malformed Auth, Date Skew &amp; Legacy AWS2/SigV2</a></td>
+                  <td class="num-cell">5</td>
+                  <td><a href="#fail-family-5">Bucket Lifecycle Rules, Storage-Class Transitions &amp; Restore</a></td>
+                  <td class="num-cell"><strong>19</strong></td>
+                  <td class="num-cell">1</td>
+                  <td class="num-cell">18</td>
+                </tr>
+                <tr>
+                  <td class="num-cell">6</td>
+                  <td><a href="#fail-family-6">HTTP Wire Headers, Malformed Auth, Date Skew &amp; Legacy AWS2/SigV2</a></td>
                   <td class="num-cell"><strong>17</strong></td>
                   <td class="num-cell">17</td>
                   <td class="num-cell">0</td>
                 </tr>
                 <tr>
+                  <td class="num-cell">7</td>
+                  <td><a href="#fail-family-7">Object Versioning, Delete Markers &amp; Concurrent Versioned Ops</a></td>
+                  <td class="num-cell"><strong>12</strong></td>
+                  <td class="num-cell">11</td>
+                  <td class="num-cell">1</td>
+                </tr>
+                <tr>
+                  <td class="num-cell">8</td>
+                  <td><a href="#fail-family-8">ACLs, Object OwnershipControls &amp; Multi-User / Cross-Tenant Grants</a></td>
+                  <td class="num-cell"><strong>11</strong></td>
+                  <td class="num-cell">8</td>
+                  <td class="num-cell">3</td>
+                </tr>
+                <tr>
                   <td class="num-cell">9</td>
-                  <td><a href="#fail-family-9">Multipart Upload Edge Cases &amp; GetObjectAttributes Pagination</a></td>
-                  <td class="num-cell"><strong>14</strong></td>
-                  <td class="num-cell">13</td>
+                  <td><a href="#fail-family-9">HTML Browser Form POST Object &amp; Presigned URL Edge Cases</a></td>
+                  <td class="num-cell"><strong>7</strong></td>
+                  <td class="num-cell">6</td>
                   <td class="num-cell">1</td>
                 </tr>
                 <tr>
                   <td class="num-cell">10</td>
-                  <td><a href="#fail-family-10">Object Versioning, Delete Markers &amp; Concurrent Versioned Ops</a></td>
-                  <td class="num-cell"><strong>12</strong></td>
-                  <td class="num-cell">11</td>
-                  <td class="num-cell">1</td>
+                  <td><a href="#fail-family-10">Bucket Policy Conditions, NotPrincipal &amp; PublicAccessBlock XML Validation</a></td>
+                  <td class="num-cell"><strong>6</strong></td>
+                  <td class="num-cell">4</td>
+                  <td class="num-cell">2</td>
                 </tr>
                 <tr>
                   <td class="num-cell">11</td>
-                  <td><a href="#fail-family-11">S3 Select SQL Dialect (Aggregations, JSON COUNT &amp; CAST/TRIM/COALESCE)</a></td>
-                  <td class="num-cell"><strong>12</strong></td>
-                  <td class="num-cell">12</td>
-                  <td class="num-cell">0</td>
+                  <td><a href="#fail-family-11">Multipart Upload Edge Cases &amp; GetObjectAttributes Pagination</a></td>
+                  <td class="num-cell"><strong>6</strong></td>
+                  <td class="num-cell">5</td>
+                  <td class="num-cell">1</td>
                 </tr>
                 <tr>
                   <td class="num-cell">12</td>
                   <td><a href="#fail-family-12">Server-Side Encryption Matrix (SSE-S3 / SSE-C / SSE-KMS &amp; Encrypted Copy)</a></td>
-                  <td class="num-cell"><strong>9</strong></td>
-                  <td class="num-cell">9</td>
+                  <td class="num-cell"><strong>5</strong></td>
+                  <td class="num-cell">5</td>
                   <td class="num-cell">0</td>
                 </tr>
                 <tr>
                   <td class="num-cell">13</td>
-                  <td><a href="#fail-family-13">Bucket Policy Conditions, NotPrincipal &amp; PublicAccessBlock XML Validation</a></td>
-                  <td class="num-cell"><strong>7</strong></td>
-                  <td class="num-cell">5</td>
-                  <td class="num-cell">2</td>
-                </tr>
-                <tr>
-                  <td class="num-cell">14</td>
-                  <td><a href="#fail-family-14">Bucket Naming Validation, Recreate Semantics &amp; RGW Usage Headers</a></td>
+                  <td><a href="#fail-family-13">Bucket Naming Validation, Recreate Semantics &amp; RGW Usage Headers</a></td>
                   <td class="num-cell"><strong>4</strong></td>
                   <td class="num-cell">1</td>
                   <td class="num-cell">3</td>
                 </tr>
                 <tr>
-                  <td class="num-cell">15</td>
-                  <td><a href="#fail-family-15">S3 Object Lock Cross-Feature Edge Cases (Browser POST &amp; Multi-User Bypass IAM)</a></td>
-                  <td class="num-cell"><strong>4</strong></td>
-                  <td class="num-cell">4</td>
+                  <td class="num-cell">14</td>
+                  <td><a href="#fail-family-14">Flexible Checksums &amp; Multipart Checksum Attributes</a></td>
+                  <td class="num-cell"><strong>3</strong></td>
+                  <td class="num-cell">3</td>
                   <td class="num-cell">0</td>
                 </tr>
                 <tr>
+                  <td class="num-cell">15</td>
+                  <td><a href="#fail-family-15">ListBuckets / ListObjects / ListObjectsV2 Pagination, Encoding &amp; RGW Unordered</a></td>
+                  <td class="num-cell"><strong>3</strong></td>
+                  <td class="num-cell">1</td>
+                  <td class="num-cell">2</td>
+                </tr>
+                <tr>
                   <td class="num-cell">16</td>
-                  <td><a href="#fail-family-16">Flexible Checksums &amp; Multipart Checksum Attributes</a></td>
+                  <td><a href="#fail-family-16">Object System Metadata Headers (Cache-Control, Expires, Unicode &amp; Legacy Torrent)</a></td>
                   <td class="num-cell"><strong>3</strong></td>
                   <td class="num-cell">3</td>
                   <td class="num-cell">0</td>
                 </tr>
                 <tr>
                   <td class="num-cell">17</td>
-                  <td><a href="#fail-family-17">ListBuckets / ListObjects / ListObjectsV2 Pagination, Encoding &amp; RGW Unordered</a></td>
-                  <td class="num-cell"><strong>3</strong></td>
+                  <td><a href="#fail-family-17">CORS Origin Wildcards &amp; Presigned Preflight Rules</a></td>
+                  <td class="num-cell"><strong>1</strong></td>
                   <td class="num-cell">1</td>
-                  <td class="num-cell">2</td>
+                  <td class="num-cell">0</td>
                 </tr>
                 <tr>
                   <td class="num-cell">18</td>
-                  <td><a href="#fail-family-18">Object System Metadata Headers (Cache-Control, Expires, Unicode &amp; Legacy Torrent)</a></td>
-                  <td class="num-cell"><strong>3</strong></td>
-                  <td class="num-cell">3</td>
-                  <td class="num-cell">0</td>
-                </tr>
-                <tr>
-                  <td class="num-cell">19</td>
-                  <td><a href="#fail-family-19">CORS Origin Wildcards &amp; Presigned Preflight Rules</a></td>
-                  <td class="num-cell"><strong>2</strong></td>
-                  <td class="num-cell">2</td>
-                  <td class="num-cell">0</td>
-                </tr>
-                <tr>
-                  <td class="num-cell">20</td>
-                  <td><a href="#fail-family-20">S3Control Account API (Account-Level PublicAccessBlock)</a></td>
+                  <td><a href="#fail-family-18">S3Control Account API (Account-Level PublicAccessBlock)</a></td>
                   <td class="num-cell"><strong>1</strong></td>
                   <td class="num-cell">1</td>
                   <td class="num-cell">0</td>
                 </tr>
                 <tr>
                   <td></td>
-                  <td><strong>Total Failing Tests (20 active families)</strong></td>
-                  <td class="num-cell"><strong>308</strong></td>
+                  <td><strong>Total Failing Tests (18 active families)</strong></td>
                   <td class="num-cell"><strong>221</strong></td>
-                  <td class="num-cell"><strong>87</strong></td>
+                  <td class="num-cell"><strong>138</strong></td>
+                  <td class="num-cell"><strong>83</strong></td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           <div class="section-heading" style="margin-top: 2rem;">
-            <h3>Complete unabridged list of all 308 failing tests</h3>
+            <h3>Complete unabridged list of all 221 failing tests</h3>
             <p class="section-note">
-              Every failing test from the pinned <code>ceph/ceph @ c8ec34128db</code> Wave C run is listed
+              Every failing test from the pinned <code>ceph/ceph @ c8ec34128db</code> Wave D run is listed
               below inside native HTML accordions (works with JavaScript disabled). Tests tagged
               <code>fails_on_aws</code> carry <code>@pytest.mark.fails_on_aws</code> in upstream Ceph.
             </p>
@@ -986,55 +972,7 @@
             </details>
             <details id="fail-family-2" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">2. HTML Browser Form POST Object &amp; Presigned URL Edge Cases</span>
-                <span class="failure-group-badges">
-                  <span class="badge badge--planned">38 failed</span> <span class="badge badge--active">37 AWS std</span> <span class="badge badge--incoming">1 fails_on_aws</span>
-                </span>
-              </summary>
-              <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_get_object"><span><code>test_s3.py::test_cors_presigned_get_object</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_get_object_tenant"><span><code>test_s3.py::test_cors_presigned_get_object_tenant</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_get_object_tenant_v2"><span><code>test_s3.py::test_cors_presigned_get_object_tenant_v2</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_get_object_v2"><span><code>test_s3.py::test_cors_presigned_get_object_v2</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_put_object"><span><code>test_s3.py::test_cors_presigned_put_object</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_put_object_tenant"><span><code>test_s3.py::test_cors_presigned_put_object_tenant</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_put_object_tenant_v2"><span><code>test_s3.py::test_cors_presigned_put_object_tenant_v2</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_put_object_v2"><span><code>test_s3.py::test_cors_presigned_put_object_v2</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_url_non_preflight"><span><code>test_s3.py::test_cors_presigned_url_non_preflight</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_action_malformed_attributes"><span><code>test_s3.py::test_post_action_malformed_attributes</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_authenticated_no_content_type"><span><code>test_s3.py::test_post_object_authenticated_no_content_type</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_authenticated_request"><span><code>test_s3.py::test_post_object_authenticated_request</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_case_insensitive_condition_fields"><span><code>test_s3.py::test_post_object_case_insensitive_condition_fields</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_condition_is_case_sensitive"><span><code>test_s3.py::test_post_object_condition_is_case_sensitive</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_empty_conditions"><span><code>test_s3.py::test_post_object_empty_conditions</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_escaped_field_values"><span><code>test_s3.py::test_post_object_escaped_field_values</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_expires_is_case_sensitive"><span><code>test_s3.py::test_post_object_expires_is_case_sensitive</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_ignored_header"><span><code>test_s3.py::test_post_object_ignored_header</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_invalid_content_length_argument"><span><code>test_s3.py::test_post_object_invalid_content_length_argument</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_invalid_date_format"><span><code>test_s3.py::test_post_object_invalid_date_format</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_missing_conditions_list"><span><code>test_s3.py::test_post_object_missing_conditions_list</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_missing_content_length_argument"><span><code>test_s3.py::test_post_object_missing_content_length_argument</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_missing_expires_condition"><span><code>test_s3.py::test_post_object_missing_expires_condition</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_missing_signature"><span><code>test_s3.py::test_post_object_missing_signature</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_no_key_specified"><span><code>test_s3.py::test_post_object_no_key_specified</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_set_invalid_success_code"><span><code>test_s3.py::test_post_object_set_invalid_success_code</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_set_key_from_filename"><span><code>test_s3.py::test_post_object_set_key_from_filename</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_set_non_numeric_success_code"><span><code>test_s3.py::test_post_object_set_non_numeric_success_code</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_set_success_code"><span><code>test_s3.py::test_post_object_set_success_code</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_success_redirect_action"><span><code>test_s3.py::test_post_object_success_redirect_action</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_tags_authenticated_request"><span><code>test_s3.py::test_post_object_tags_authenticated_request</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_tags_misspelled_root"><span><code>test_s3.py::test_post_object_tags_misspelled_root</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_upload_checksum"><span><code>test_s3.py::test_post_object_upload_checksum</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_upload_larger_than_chunk"><span><code>test_s3.py::test_post_object_upload_larger_than_chunk</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_upload_size_below_minimum"><span><code>test_s3.py::test_post_object_upload_size_below_minimum</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_upload_size_limit_exceeded"><span><code>test_s3.py::test_post_object_upload_size_limit_exceeded</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_upload_size_rgw_chunk_size_bug"><span><code>test_s3.py::test_post_object_upload_size_rgw_chunk_size_bug</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_user_specified_header"><span><code>test_s3.py::test_post_object_user_specified_header</code></span></li>
-              </ul>
-            </details>
-            <details id="fail-family-3" class="failure-group">
-              <summary class="failure-group-summary">
-                <span class="failure-group-title">3. STS API (AssumeRole, AssumeRoleWithWebIdentity &amp; Session Policies)</span>
+                <span class="failure-group-title">2. STS API (AssumeRole, AssumeRoleWithWebIdentity &amp; Session Policies)</span>
                 <span class="failure-group-badges">
                   <span class="badge badge--planned">37 failed</span> <span class="badge badge--active">37 AWS std</span>
                 </span>
@@ -1079,89 +1017,9 @@
                   <li data-failed-test="s3tests/functional/test_sts.py::test_swapping_role_policy_and_session_policy"><span><code>test_sts.py::test_swapping_role_policy_and_session_policy</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-4" class="failure-group">
+            <details id="fail-family-3" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">4. Bucket Lifecycle Rules, Storage-Class Transitions &amp; Restore</span>
-                <span class="failure-group-badges">
-                  <span class="badge badge--planned">32 failed</span> <span class="badge badge--active">14 AWS std</span> <span class="badge badge--incoming">18 fails_on_aws</span>
-                </span>
-              </summary>
-              <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_deletemarker_expiration"><span><code>test_s3.py::test_lifecycle_deletemarker_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_deletemarker_expiration_with_days_tag"><span><code>test_s3.py::test_lifecycle_deletemarker_expiration_with_days_tag</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration"><span><code>test_s3.py::test_lifecycle_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_after_retention_lapses"><span><code>test_s3.py::test_lifecycle_expiration_after_retention_lapses</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_date"><span><code>test_s3.py::test_lifecycle_expiration_date</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_days0"><span><code>test_s3.py::test_lifecycle_expiration_days0</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_header_head"><span><code>test_s3.py::test_lifecycle_expiration_header_head</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_header_put"><span><code>test_s3.py::test_lifecycle_expiration_header_put</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_header_tags_head"><span><code>test_s3.py::test_lifecycle_expiration_header_tags_head</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_newer_noncurrent"><span><code>test_s3.py::test_lifecycle_expiration_newer_noncurrent</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_newer_noncurrent_page_boundary_null_current"><span><code>test_s3.py::test_lifecycle_expiration_newer_noncurrent_page_boundary_null_current</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_newer_noncurrent_page_boundary_null_noncurrent"><span><code>test_s3.py::test_lifecycle_expiration_newer_noncurrent_page_boundary_null_noncurrent</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_noncur_tags1"><span><code>test_s3.py::test_lifecycle_expiration_noncur_tags1</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_size_gt"><span><code>test_s3.py::test_lifecycle_expiration_size_gt</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_size_lt"><span><code>test_s3.py::test_lifecycle_expiration_size_lt</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_tags2"><span><code>test_s3.py::test_lifecycle_expiration_tags2</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_versioned_tags2"><span><code>test_s3.py::test_lifecycle_expiration_versioned_tags2</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_get"><span><code>test_s3.py::test_lifecycle_get</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_get_no_id"><span><code>test_s3.py::test_lifecycle_get_no_id</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_id_too_long"><span><code>test_s3.py::test_lifecycle_id_too_long</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_invalid_status"><span><code>test_s3.py::test_lifecycle_invalid_status</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_multipart_expiration"><span><code>test_s3.py::test_lifecycle_multipart_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_noncur_expiration"><span><code>test_s3.py::test_lifecycle_noncur_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_noncur_expiration_size_null_version"><span><code>test_s3.py::test_lifecycle_noncur_expiration_size_null_version</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_noncurrent_expiration_skips_locked_version"><span><code>test_s3.py::test_lifecycle_noncurrent_expiration_skips_locked_version</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_same_id"><span><code>test_s3.py::test_lifecycle_same_id</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_set_content_md5"><span><code>test_s3.py::test_lifecycle_set_content_md5</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_set_content_md5_extra_byte"><span><code>test_s3.py::test_lifecycle_set_content_md5_extra_byte</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_set_content_md5_truncated"><span><code>test_s3.py::test_lifecycle_set_content_md5_truncated</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_set_invalid_date"><span><code>test_s3.py::test_lifecycle_set_invalid_date</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_transition_set_invalid_date"><span><code>test_s3.py::test_lifecycle_transition_set_invalid_date</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecyclev2_expiration"><span><code>test_s3.py::test_lifecyclev2_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-              </ul>
-            </details>
-            <details id="fail-family-5" class="failure-group">
-              <summary class="failure-group-summary">
-                <span class="failure-group-title">5. Conditional Read/Delete Preconditions, Expect 100-continue &amp; Atomic Writes</span>
-                <span class="failure-group-badges">
-                  <span class="badge badge--planned">28 failed</span> <span class="badge badge--active">6 AWS std</span> <span class="badge badge--incoming">22 fails_on_aws</span>
-                </span>
-              </summary>
-              <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_atomic_dual_conditional_write_1mb"><span><code>test_s3.py::test_atomic_dual_conditional_write_1mb</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_marker_expiration"><span><code>test_s3.py::test_delete_marker_expiration</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_current_if_match"><span><code>test_s3.py::test_delete_object_current_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_current_if_match_last_modified_time"><span><code>test_s3.py::test_delete_object_current_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_current_if_match_size"><span><code>test_s3.py::test_delete_object_current_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_if_match"><span><code>test_s3.py::test_delete_object_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_if_match_last_modified_time"><span><code>test_s3.py::test_delete_object_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_if_match_size"><span><code>test_s3.py::test_delete_object_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_version_if_match"><span><code>test_s3.py::test_delete_object_version_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_version_if_match_last_modified_time"><span><code>test_s3.py::test_delete_object_version_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_version_if_match_size"><span><code>test_s3.py::test_delete_object_version_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_current_if_match"><span><code>test_s3.py::test_delete_objects_current_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_current_if_match_last_modified_time"><span><code>test_s3.py::test_delete_objects_current_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_current_if_match_size"><span><code>test_s3.py::test_delete_objects_current_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_if_match"><span><code>test_s3.py::test_delete_objects_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_if_match_last_modified_time"><span><code>test_s3.py::test_delete_objects_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_if_match_size"><span><code>test_s3.py::test_delete_objects_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_version_if_match"><span><code>test_s3.py::test_delete_objects_version_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_version_if_match_last_modified_time"><span><code>test_s3.py::test_delete_objects_version_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_version_if_match_size"><span><code>test_s3.py::test_delete_objects_version_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_delete_key_bucket_gone"><span><code>test_s3.py::test_object_delete_key_bucket_gone</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_current_object_if_match"><span><code>test_s3.py::test_put_current_object_if_match</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_object_current_if_match"><span><code>test_s3.py::test_put_object_current_if_match</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_object_if_match"><span><code>test_s3.py::test_put_object_if_match</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_object_ifmatch_good"><span><code>test_s3.py::test_put_object_ifmatch_good</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_object_ifmatch_nonexisted_failed"><span><code>test_s3.py::test_put_object_ifmatch_nonexisted_failed</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_object_ifnonmatch_failed"><span><code>test_s3.py::test_put_object_ifnonmatch_failed</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_object_suspended_if_match"><span><code>test_s3.py::test_put_object_suspended_if_match</code></span></li>
-              </ul>
-            </details>
-            <details id="fail-family-6" class="failure-group">
-              <summary class="failure-group-summary">
-                <span class="failure-group-title">6. IAM API (Users, Roles, Inline/Managed Policies &amp; Cross-Account)</span>
+                <span class="failure-group-title">3. IAM API (Users, Roles, Inline/Managed Policies &amp; Cross-Account)</span>
                 <span class="failure-group-badges">
                   <span class="badge badge--planned">25 failed</span> <span class="badge badge--active">25 AWS std</span>
                 </span>
@@ -1194,36 +1052,69 @@
                   <li data-failed-test="s3tests/functional/test_iam.py::test_verify_conflicting_user_policy_statements"><span><code>test_iam.py::test_verify_conflicting_user_policy_statements</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-7" class="failure-group">
+            <details id="fail-family-4" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">7. ACLs, Object OwnershipControls &amp; Multi-User / Cross-Tenant Grants</span>
+                <span class="failure-group-title">4. Conditional Read/Delete Preconditions, Expect 100-continue &amp; Atomic Writes</span>
                 <span class="failure-group-badges">
-                  <span class="badge badge--planned">17 failed</span> <span class="badge badge--active">14 AWS std</span> <span class="badge badge--incoming">3 fails_on_aws</span>
+                  <span class="badge badge--planned">21 failed</span> <span class="badge badge--active">3 AWS std</span> <span class="badge badge--incoming">18 fails_on_aws</span>
                 </span>
               </summary>
               <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_header_acl_grants"><span><code>test_s3.py::test_bucket_header_acl_grants</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_policy_put_obj_grant"><span><code>test_s3.py::test_bucket_policy_put_obj_grant</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_recreate_new_acl"><span><code>test_s3.py::test_bucket_recreate_new_acl</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_recreate_overwrite_acl"><span><code>test_s3.py::test_bucket_recreate_overwrite_acl</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_put_object_tenant_with_acl"><span><code>test_s3.py::test_cors_presigned_put_object_tenant_with_acl</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_put_object_with_acl"><span><code>test_s3.py::test_cors_presigned_put_object_with_acl</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_get_nonpublicpolicy_acl_bucket_policy_status"><span><code>test_s3.py::test_get_nonpublicpolicy_acl_bucket_policy_status</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_list_buckets_anonymous"><span><code>test_s3.py::test_list_buckets_anonymous</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_header_acl_grants"><span><code>test_s3.py::test_object_header_acl_grants</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_raw_get_bucket_gone"><span><code>test_s3.py::test_object_raw_get_bucket_gone</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_raw_get_x_amz_expires_not_expired"><span><code>test_s3.py::test_object_raw_get_x_amz_expires_not_expired</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_raw_get_x_amz_expires_not_expired_tenant"><span><code>test_s3.py::test_object_raw_get_x_amz_expires_not_expired_tenant</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_anonymous_request"><span><code>test_s3.py::test_post_object_anonymous_request</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_tags_anonymous_request"><span><code>test_s3.py::test_post_object_tags_anonymous_request</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_bucket_acl_grant_group_read"><span><code>test_s3.py::test_put_bucket_acl_grant_group_read</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_bucket_ownership_bucket_owner_enforced"><span><code>test_s3.py::test_put_bucket_ownership_bucket_owner_enforced</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_versioned_object_acl_no_version_specified"><span><code>test_s3.py::test_versioned_object_acl_no_version_specified</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_marker_expiration"><span><code>test_s3.py::test_delete_marker_expiration</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_current_if_match"><span><code>test_s3.py::test_delete_object_current_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_current_if_match_last_modified_time"><span><code>test_s3.py::test_delete_object_current_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_current_if_match_size"><span><code>test_s3.py::test_delete_object_current_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_if_match"><span><code>test_s3.py::test_delete_object_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_if_match_last_modified_time"><span><code>test_s3.py::test_delete_object_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_if_match_size"><span><code>test_s3.py::test_delete_object_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_version_if_match"><span><code>test_s3.py::test_delete_object_version_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_version_if_match_last_modified_time"><span><code>test_s3.py::test_delete_object_version_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_object_version_if_match_size"><span><code>test_s3.py::test_delete_object_version_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_current_if_match"><span><code>test_s3.py::test_delete_objects_current_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_current_if_match_last_modified_time"><span><code>test_s3.py::test_delete_objects_current_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_current_if_match_size"><span><code>test_s3.py::test_delete_objects_current_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_if_match"><span><code>test_s3.py::test_delete_objects_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_if_match_last_modified_time"><span><code>test_s3.py::test_delete_objects_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_if_match_size"><span><code>test_s3.py::test_delete_objects_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_version_if_match"><span><code>test_s3.py::test_delete_objects_version_if_match</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_version_if_match_last_modified_time"><span><code>test_s3.py::test_delete_objects_version_if_match_last_modified_time</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_delete_objects_version_if_match_size"><span><code>test_s3.py::test_delete_objects_version_if_match_size</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_delete_key_bucket_gone"><span><code>test_s3.py::test_object_delete_key_bucket_gone</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_object_suspended_if_match"><span><code>test_s3.py::test_put_object_suspended_if_match</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-8" class="failure-group">
+            <details id="fail-family-5" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">8. HTTP Wire Headers, Malformed Auth, Date Skew &amp; Legacy AWS2/SigV2</span>
+                <span class="failure-group-title">5. Bucket Lifecycle Rules, Storage-Class Transitions &amp; Restore</span>
+                <span class="failure-group-badges">
+                  <span class="badge badge--planned">19 failed</span> <span class="badge badge--active">1 AWS std</span> <span class="badge badge--incoming">18 fails_on_aws</span>
+                </span>
+              </summary>
+              <ul class="failure-test-list">
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_deletemarker_expiration"><span><code>test_s3.py::test_lifecycle_deletemarker_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_deletemarker_expiration_with_days_tag"><span><code>test_s3.py::test_lifecycle_deletemarker_expiration_with_days_tag</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration"><span><code>test_s3.py::test_lifecycle_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_after_retention_lapses"><span><code>test_s3.py::test_lifecycle_expiration_after_retention_lapses</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_date"><span><code>test_s3.py::test_lifecycle_expiration_date</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_header_tags_head"><span><code>test_s3.py::test_lifecycle_expiration_header_tags_head</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_newer_noncurrent"><span><code>test_s3.py::test_lifecycle_expiration_newer_noncurrent</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_newer_noncurrent_page_boundary_null_current"><span><code>test_s3.py::test_lifecycle_expiration_newer_noncurrent_page_boundary_null_current</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_newer_noncurrent_page_boundary_null_noncurrent"><span><code>test_s3.py::test_lifecycle_expiration_newer_noncurrent_page_boundary_null_noncurrent</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_noncur_tags1"><span><code>test_s3.py::test_lifecycle_expiration_noncur_tags1</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_size_gt"><span><code>test_s3.py::test_lifecycle_expiration_size_gt</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_size_lt"><span><code>test_s3.py::test_lifecycle_expiration_size_lt</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_tags2"><span><code>test_s3.py::test_lifecycle_expiration_tags2</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_expiration_versioned_tags2"><span><code>test_s3.py::test_lifecycle_expiration_versioned_tags2</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_multipart_expiration"><span><code>test_s3.py::test_lifecycle_multipart_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_noncur_expiration"><span><code>test_s3.py::test_lifecycle_noncur_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_noncur_expiration_size_null_version"><span><code>test_s3.py::test_lifecycle_noncur_expiration_size_null_version</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecycle_noncurrent_expiration_skips_locked_version"><span><code>test_s3.py::test_lifecycle_noncurrent_expiration_skips_locked_version</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_lifecyclev2_expiration"><span><code>test_s3.py::test_lifecyclev2_expiration</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+              </ul>
+            </details>
+            <details id="fail-family-6" class="failure-group">
+              <summary class="failure-group-summary">
+                <span class="failure-group-title">6. HTTP Wire Headers, Malformed Auth, Date Skew &amp; Legacy AWS2/SigV2</span>
                 <span class="failure-group-badges">
                   <span class="badge badge--planned">17 failed</span> <span class="badge badge--active">17 AWS std</span>
                 </span>
@@ -1248,33 +1139,9 @@
                   <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_md5_empty"><span><code>test_headers.py::test_object_create_bad_md5_empty</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-9" class="failure-group">
+            <details id="fail-family-7" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">9. Multipart Upload Edge Cases &amp; GetObjectAttributes Pagination</span>
-                <span class="failure-group-badges">
-                  <span class="badge badge--planned">14 failed</span> <span class="badge badge--active">13 AWS std</span> <span class="badge badge--incoming">1 fails_on_aws</span>
-                </span>
-              </summary>
-              <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_get_multipart_checksum_object_attributes"><span><code>test_s3.py::test_get_multipart_checksum_object_attributes</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_head_bucket_usage_multipart_incomplete"><span><code>test_s3.py::test_head_bucket_usage_multipart_incomplete</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_checksum_sha256"><span><code>test_s3.py::test_multipart_checksum_sha256</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_copy_special_names"><span><code>test_s3.py::test_multipart_copy_special_names</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_copy_versioned"><span><code>test_s3.py::test_multipart_copy_versioned</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_put_object_suspended_if_none_match"><span><code>test_s3.py::test_multipart_put_object_suspended_if_none_match</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_resend_first_finishes_last"><span><code>test_s3.py::test_multipart_resend_first_finishes_last</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_reupload_checksum_and_etag"><span><code>test_s3.py::test_multipart_reupload_checksum_and_etag</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_upload_size_too_small"><span><code>test_s3.py::test_multipart_upload_size_too_small</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_use_cksum_helper_crc32"><span><code>test_s3.py::test_multipart_use_cksum_helper_crc32</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_use_cksum_helper_crc32c"><span><code>test_s3.py::test_multipart_use_cksum_helper_crc32c</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_use_cksum_helper_crc64nvme"><span><code>test_s3.py::test_multipart_use_cksum_helper_crc64nvme</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_use_cksum_helper_sha1"><span><code>test_s3.py::test_multipart_use_cksum_helper_sha1</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_use_cksum_helper_sha256"><span><code>test_s3.py::test_multipart_use_cksum_helper_sha256</code></span></li>
-              </ul>
-            </details>
-            <details id="fail-family-10" class="failure-group">
-              <summary class="failure-group-summary">
-                <span class="failure-group-title">10. Object Versioning, Delete Markers &amp; Concurrent Versioned Ops</span>
+                <span class="failure-group-title">7. Object Versioning, Delete Markers &amp; Concurrent Versioned Ops</span>
                 <span class="failure-group-badges">
                   <span class="badge badge--planned">12 failed</span> <span class="badge badge--active">11 AWS std</span> <span class="badge badge--incoming">1 fails_on_aws</span>
                 </span>
@@ -1294,56 +1161,52 @@
                   <li data-failed-test="s3tests/functional/test_s3.py::test_versioning_obj_suspended_copy"><span><code>test_s3.py::test_versioning_obj_suspended_copy</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-11" class="failure-group">
+            <details id="fail-family-8" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">11. S3 Select SQL Dialect (Aggregations, JSON COUNT &amp; CAST/TRIM/COALESCE)</span>
+                <span class="failure-group-title">8. ACLs, Object OwnershipControls &amp; Multi-User / Cross-Tenant Grants</span>
                 <span class="failure-group-badges">
-                  <span class="badge badge--planned">12 failed</span> <span class="badge badge--active">12 AWS std</span>
+                  <span class="badge badge--planned">11 failed</span> <span class="badge badge--active">8 AWS std</span> <span class="badge badge--incoming">3 fails_on_aws</span>
                 </span>
               </summary>
               <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_alias_cyclic_refernce"><span><code>test_s3select.py::test_alias_cyclic_refernce</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_column_sum_min_max"><span><code>test_s3select.py::test_column_sum_min_max</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_count_json_operation"><span><code>test_s3select.py::test_count_json_operation</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_count_operation"><span><code>test_s3select.py::test_count_operation</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_csv_definition"><span><code>test_s3select.py::test_csv_definition</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_generate_projection"><span><code>test_s3select.py::test_generate_projection</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_generate_where_clause"><span><code>test_s3select.py::test_generate_where_clause</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_json_column_sum_min_max"><span><code>test_s3select.py::test_json_column_sum_min_max</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_json_nullif_expressions"><span><code>test_s3select.py::test_json_nullif_expressions</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_lowerupper_expressions"><span><code>test_s3select.py::test_lowerupper_expressions</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_progress_expressions"><span><code>test_s3select.py::test_progress_expressions</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3select.py::test_schema_definition"><span><code>test_s3select.py::test_schema_definition</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_header_acl_grants"><span><code>test_s3.py::test_bucket_header_acl_grants</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_policy_put_obj_grant"><span><code>test_s3.py::test_bucket_policy_put_obj_grant</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_recreate_new_acl"><span><code>test_s3.py::test_bucket_recreate_new_acl</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_recreate_overwrite_acl"><span><code>test_s3.py::test_bucket_recreate_overwrite_acl</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_get_nonpublicpolicy_acl_bucket_policy_status"><span><code>test_s3.py::test_get_nonpublicpolicy_acl_bucket_policy_status</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_list_buckets_anonymous"><span><code>test_s3.py::test_list_buckets_anonymous</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_header_acl_grants"><span><code>test_s3.py::test_object_header_acl_grants</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_raw_get_bucket_gone"><span><code>test_s3.py::test_object_raw_get_bucket_gone</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_bucket_acl_grant_group_read"><span><code>test_s3.py::test_put_bucket_acl_grant_group_read</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_bucket_ownership_bucket_owner_enforced"><span><code>test_s3.py::test_put_bucket_ownership_bucket_owner_enforced</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_versioned_object_acl_no_version_specified"><span><code>test_s3.py::test_versioned_object_acl_no_version_specified</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-12" class="failure-group">
+            <details id="fail-family-9" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">12. Server-Side Encryption Matrix (SSE-S3 / SSE-C / SSE-KMS &amp; Encrypted Copy)</span>
+                <span class="failure-group-title">9. HTML Browser Form POST Object &amp; Presigned URL Edge Cases</span>
                 <span class="failure-group-badges">
-                  <span class="badge badge--planned">9 failed</span> <span class="badge badge--active">9 AWS std</span>
+                  <span class="badge badge--planned">7 failed</span> <span class="badge badge--active">6 AWS std</span> <span class="badge badge--incoming">1 fails_on_aws</span>
                 </span>
               </summary>
               <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_blocks_sse_c_by_default"><span><code>test_s3.py::test_bucket_blocks_sse_c_by_default</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_encryption_sse_c_multipart_bad_download"><span><code>test_s3.py::test_encryption_sse_c_multipart_bad_download</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_encryption_sse_c_other_key"><span><code>test_s3.py::test_encryption_sse_c_other_key</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_encryption_sse_c_post_object_authenticated_request"><span><code>test_s3.py::test_encryption_sse_c_post_object_authenticated_request</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_bucket_encryption_on_logging_target"><span><code>test_s3.py::test_put_bucket_encryption_on_logging_target</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_bucket_logging_blocked_encryption_target"><span><code>test_s3.py::test_put_bucket_logging_blocked_encryption_target</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_sse_kms_default_post_object_authenticated_request"><span><code>test_s3.py::test_sse_kms_default_post_object_authenticated_request</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_sse_kms_post_object_authenticated_request"><span><code>test_s3.py::test_sse_kms_post_object_authenticated_request</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_sse_s3_default_post_object_authenticated_request"><span><code>test_s3.py::test_sse_s3_default_post_object_authenticated_request</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_get_object_tenant_v2"><span><code>test_s3.py::test_cors_presigned_get_object_tenant_v2</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_get_object_v2"><span><code>test_s3.py::test_cors_presigned_get_object_v2</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_put_object_tenant_v2"><span><code>test_s3.py::test_cors_presigned_put_object_tenant_v2</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_put_object_v2"><span><code>test_s3.py::test_cors_presigned_put_object_v2</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_presigned_url_non_preflight"><span><code>test_s3.py::test_cors_presigned_url_non_preflight</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_action_malformed_attributes"><span><code>test_s3.py::test_post_action_malformed_attributes</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_post_object_escaped_field_values"><span><code>test_s3.py::test_post_object_escaped_field_values</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-13" class="failure-group">
+            <details id="fail-family-10" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">13. Bucket Policy Conditions, NotPrincipal &amp; PublicAccessBlock XML Validation</span>
+                <span class="failure-group-title">10. Bucket Policy Conditions, NotPrincipal &amp; PublicAccessBlock XML Validation</span>
                 <span class="failure-group-badges">
-                  <span class="badge badge--planned">7 failed</span> <span class="badge badge--active">5 AWS std</span> <span class="badge badge--incoming">2 fails_on_aws</span>
+                  <span class="badge badge--planned">6 failed</span> <span class="badge badge--active">4 AWS std</span> <span class="badge badge--incoming">2 fails_on_aws</span>
                 </span>
               </summary>
               <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_block_public_post_object"><span><code>test_s3.py::test_block_public_post_object</code></span></li>
                   <li data-failed-test="s3tests/functional/test_s3.py::test_block_public_restrict_public_buckets"><span><code>test_s3.py::test_block_public_restrict_public_buckets</code></span></li>
                   <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_list_unordered_policy_reject"><span><code>test_s3.py::test_bucket_list_unordered_policy_reject</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
                   <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_list_unordered_policy_require"><span><code>test_s3.py::test_bucket_list_unordered_policy_require</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
@@ -1352,9 +1215,40 @@
                   <li data-failed-test="s3tests/functional/test_s3.py::test_head_object_404_with_policy_prefix"><span><code>test_s3.py::test_head_object_404_with_policy_prefix</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-14" class="failure-group">
+            <details id="fail-family-11" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">14. Bucket Naming Validation, Recreate Semantics &amp; RGW Usage Headers</span>
+                <span class="failure-group-title">11. Multipart Upload Edge Cases &amp; GetObjectAttributes Pagination</span>
+                <span class="failure-group-badges">
+                  <span class="badge badge--planned">6 failed</span> <span class="badge badge--active">5 AWS std</span> <span class="badge badge--incoming">1 fails_on_aws</span>
+                </span>
+              </summary>
+              <ul class="failure-test-list">
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_head_bucket_usage_multipart_incomplete"><span><code>test_s3.py::test_head_bucket_usage_multipart_incomplete</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_copy_special_names"><span><code>test_s3.py::test_multipart_copy_special_names</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_copy_versioned"><span><code>test_s3.py::test_multipart_copy_versioned</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_put_object_suspended_if_none_match"><span><code>test_s3.py::test_multipart_put_object_suspended_if_none_match</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_resend_first_finishes_last"><span><code>test_s3.py::test_multipart_resend_first_finishes_last</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_multipart_upload_size_too_small"><span><code>test_s3.py::test_multipart_upload_size_too_small</code></span></li>
+              </ul>
+            </details>
+            <details id="fail-family-12" class="failure-group">
+              <summary class="failure-group-summary">
+                <span class="failure-group-title">12. Server-Side Encryption Matrix (SSE-S3 / SSE-C / SSE-KMS &amp; Encrypted Copy)</span>
+                <span class="failure-group-badges">
+                  <span class="badge badge--planned">5 failed</span> <span class="badge badge--active">5 AWS std</span>
+                </span>
+              </summary>
+              <ul class="failure-test-list">
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_blocks_sse_c_by_default"><span><code>test_s3.py::test_bucket_blocks_sse_c_by_default</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_encryption_sse_c_multipart_bad_download"><span><code>test_s3.py::test_encryption_sse_c_multipart_bad_download</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_encryption_sse_c_other_key"><span><code>test_s3.py::test_encryption_sse_c_other_key</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_bucket_encryption_on_logging_target"><span><code>test_s3.py::test_put_bucket_encryption_on_logging_target</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_put_bucket_logging_blocked_encryption_target"><span><code>test_s3.py::test_put_bucket_logging_blocked_encryption_target</code></span></li>
+              </ul>
+            </details>
+            <details id="fail-family-13" class="failure-group">
+              <summary class="failure-group-summary">
+                <span class="failure-group-title">13. Bucket Naming Validation, Recreate Semantics &amp; RGW Usage Headers</span>
                 <span class="failure-group-badges">
                   <span class="badge badge--planned">4 failed</span> <span class="badge badge--active">1 AWS std</span> <span class="badge badge--incoming">3 fails_on_aws</span>
                 </span>
@@ -1366,23 +1260,9 @@
                   <li data-failed-test="s3tests/functional/test_s3.py::test_head_bucket_usage"><span><code>test_s3.py::test_head_bucket_usage</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
               </ul>
             </details>
-            <details id="fail-family-15" class="failure-group">
+            <details id="fail-family-14" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">15. S3 Object Lock Cross-Feature Edge Cases (Browser POST &amp; Multi-User Bypass IAM)</span>
-                <span class="failure-group-badges">
-                  <span class="badge badge--planned">4 failed</span> <span class="badge badge--active">4 AWS std</span>
-                </span>
-              </summary>
-              <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_lock_post_object_bucket_without_lock"><span><code>test_s3.py::test_object_lock_post_object_bucket_without_lock</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_lock_post_object_invalid_fields"><span><code>test_s3.py::test_object_lock_post_object_invalid_fields</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_lock_post_object_overrides_default_retention"><span><code>test_s3.py::test_object_lock_post_object_overrides_default_retention</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_object_lock_post_object_retention_and_legal_hold"><span><code>test_s3.py::test_object_lock_post_object_retention_and_legal_hold</code></span></li>
-              </ul>
-            </details>
-            <details id="fail-family-16" class="failure-group">
-              <summary class="failure-group-summary">
-                <span class="failure-group-title">16. Flexible Checksums &amp; Multipart Checksum Attributes</span>
+                <span class="failure-group-title">14. Flexible Checksums &amp; Multipart Checksum Attributes</span>
                 <span class="failure-group-badges">
                   <span class="badge badge--planned">3 failed</span> <span class="badge badge--active">3 AWS std</span>
                 </span>
@@ -1393,9 +1273,9 @@
                   <li data-failed-test="s3tests/functional/test_s3.py::test_object_checksum_xxhash64"><span><code>test_s3.py::test_object_checksum_xxhash64</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-17" class="failure-group">
+            <details id="fail-family-15" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">17. ListBuckets / ListObjects / ListObjectsV2 Pagination, Encoding &amp; RGW Unordered</span>
+                <span class="failure-group-title">15. ListBuckets / ListObjects / ListObjectsV2 Pagination, Encoding &amp; RGW Unordered</span>
                 <span class="failure-group-badges">
                   <span class="badge badge--planned">3 failed</span> <span class="badge badge--active">1 AWS std</span> <span class="badge badge--incoming">2 fails_on_aws</span>
                 </span>
@@ -1406,9 +1286,9 @@
                   <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_listv2_unordered"><span><code>test_s3.py::test_bucket_listv2_unordered</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_aws in upstream Ceph">fails_on_aws</span></li>
               </ul>
             </details>
-            <details id="fail-family-18" class="failure-group">
+            <details id="fail-family-16" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">18. Object System Metadata Headers (Cache-Control, Expires, Unicode &amp; Legacy Torrent)</span>
+                <span class="failure-group-title">16. Object System Metadata Headers (Cache-Control, Expires, Unicode &amp; Legacy Torrent)</span>
                 <span class="failure-group-badges">
                   <span class="badge badge--planned">3 failed</span> <span class="badge badge--active">3 AWS std</span>
                 </span>
@@ -1419,21 +1299,20 @@
                   <li data-failed-test="s3tests/functional/test_s3.py::test_object_set_get_unicode_metadata"><span><code>test_s3.py::test_object_set_get_unicode_metadata</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-19" class="failure-group">
+            <details id="fail-family-17" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">19. CORS Origin Wildcards &amp; Presigned Preflight Rules</span>
+                <span class="failure-group-title">17. CORS Origin Wildcards &amp; Presigned Preflight Rules</span>
                 <span class="failure-group-badges">
-                  <span class="badge badge--planned">2 failed</span> <span class="badge badge--active">2 AWS std</span>
+                  <span class="badge badge--planned">1 failed</span> <span class="badge badge--active">1 AWS std</span>
                 </span>
               </summary>
               <ul class="failure-test-list">
                   <li data-failed-test="s3tests/functional/test_s3.py::test_cors_origin_response"><span><code>test_s3.py::test_cors_origin_response</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_cors_origin_wildcard"><span><code>test_s3.py::test_cors_origin_wildcard</code></span></li>
               </ul>
             </details>
-            <details id="fail-family-20" class="failure-group">
+            <details id="fail-family-18" class="failure-group">
               <summary class="failure-group-summary">
-                <span class="failure-group-title">20. S3Control Account API (Account-Level PublicAccessBlock)</span>
+                <span class="failure-group-title">18. S3Control Account API (Account-Level PublicAccessBlock)</span>
                 <span class="failure-group-badges">
                   <span class="badge badge--planned">1 failed</span> <span class="badge badge--active">1 AWS std</span>
                 </span>

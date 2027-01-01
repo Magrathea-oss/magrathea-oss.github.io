@@ -177,6 +177,11 @@ if index:
         product_links == ["object-storage/"],
         f"only Object Storage may expose a direct product link on home; got {product_links}",
     )
+    require("s3-quality-home" in index.ids, "home page must expose #s3-quality-home")
+    require(
+        any(a.get("href") == "object-storage/benchmarks/#ceph-s3tests" for a in index.links),
+        "home page must link to object-storage/benchmarks/#ceph-s3tests",
+    )
     for other_repo in ("magrathea-git", "magrathea-pki", "magrathea-registry", "magrathea-cicd", "magrathea-identity"):
         require(other_repo not in lower, f"home page must not link to non-ObjectStorage product repo: {other_repo}")
 
@@ -209,11 +214,12 @@ if obj_page:
         require(token in obj_lower, f"object-storage page missing protocol adapter token: {token}")
     require("...incoming" not in obj_lower, "all 5 Object Storage protocols must be Active (no ...incoming)")
 
-    for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "manual/", "benchmarks/"):
+    for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "manual/", "benchmarks/", "benchmarks/#ceph-s3tests"):
         require(
             any(a.get("href") == target_href for a in obj_page.links),
             f"object-storage hub must link to dedicated subpage: {target_href}",
         )
+    require("s3-quality-index" in obj_page.ids, "object-storage page must expose #s3-quality-index")
 
     validate_links(obj_page, ROOT / "object-storage")
 
@@ -286,7 +292,7 @@ for rel, doc in proto_docs.items():
 
 if bench_page:
     validate_common_hygiene(bench_page, "benchmarks page")
-    for section_id in ("methodology", "measurements", "reproduce"):
+    for section_id in ("methodology", "measurements", "conformance", "ceph-s3tests", "reproduce"):
         require(section_id in bench_page.ids, f"benchmarks page must expose #{section_id}")
 
     for minio_doc_url in (
@@ -295,6 +301,19 @@ if bench_page:
         "https://docs.min.io/warp/reference/cli/run/",
     ):
         require(minio_doc_url in bench_page.text, f"benchmarks page missing MinIO source citation: {minio_doc_url}")
+
+    require(
+        "https://github.com/ceph/ceph/tree/main/src/test/rgw/s3-tests" in bench_page.text,
+        "benchmarks page missing upstream ceph/ceph s3-tests source citation",
+    )
+    require("c8ec34128db" in bench_page.text, "benchmarks page missing pinned ceph/ceph commit c8ec34128db")
+    failed_test_items = sum(
+        1 for tag, attrs in bench_page.attrs if tag == "li" and "data-failed-test" in attrs
+    )
+    require(
+        failed_test_items == 592,
+        f"benchmarks page must list all 592 failed ceph/ceph s3-tests items, got {failed_test_items}",
+    )
 
     validate_links(bench_page, ROOT / "object-storage/benchmarks")
 

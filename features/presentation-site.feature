@@ -14,7 +14,7 @@ Feature: Protocol-centric Magrathea OSS portal, dedicated protocol scenario page
     Then the protocol directory and 1:1 namespace matrix present all five active protocols:
       | protocol                     | adapter                                      | status      | route          |
       | S3 Protocol                  | S3 Reactive API Adapter                      | Active      | s3/            |
-      | SMB / CIFS Protocol          | Samba VFS Gateway Adapter                    | Active      | smb/           |
+      | SMB / CIFS Protocol          | Samba VFS Gateway Adapter                    | Planned     | smb/           |
       | WebDAV Protocol              | WebDAV Reactive API Adapter                  | Active      | webdav/        |
       | Apple Time Machine           | Apple Time Machine Adapter                   | Active      | time-machine/  |
       | Sync & Drive                 | Sync Control Adapter · Desktop GUI & CLI     | Active      | sync/          |

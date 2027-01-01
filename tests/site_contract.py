@@ -212,7 +212,8 @@ if obj_page:
         "sync control adapter",
     ):
         require(token in obj_lower, f"object-storage page missing protocol adapter token: {token}")
-    require("...incoming" not in obj_lower, "all 5 Object Storage protocols must be Active (no ...incoming)")
+    require("...incoming" not in obj_lower, "Object Storage protocols must not use legacy ...incoming label")
+    require("planned · sb-35" in obj_lower, "SMB / CIFS (:445 smbd + VFS) must be transparently marked Planned · SB-35")
 
     for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "manual/", "benchmarks/", "benchmarks/#ceph-s3tests"):
         require(
@@ -311,8 +312,8 @@ if bench_page:
         1 for tag, attrs in bench_page.attrs if tag == "li" and "data-failed-test" in attrs
     )
     require(
-        failed_test_items == 497,
-        f"benchmarks page must list all 497 failed ceph/ceph s3-tests items, got {failed_test_items}",
+        failed_test_items == 402,
+        f"benchmarks page must list all 402 failed ceph/ceph s3-tests items, got {failed_test_items}",
     )
 
     validate_links(bench_page, ROOT / "object-storage/benchmarks")

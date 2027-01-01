@@ -152,16 +152,17 @@
                   <span class="proto-code">TCP · :445 (smbd + VFS)</span>
                   <h3>SMB / CIFS Protocol</h3>
                 </div>
-                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
+                <span class="badge badge--planned">Planned · SB-35</span>
               </div>
               <p class="protocol-summary">
-                Exposes S3 buckets as standard SMB2/SMB3 shares through a Samba VFS module bridged
-                to Magrathea. Supports POSIX directory operations, macOS Time Machine
-                <code>.sparsebundle</code> bands, and automatic server-side multipart for large files.
+                Roadmap adapter targeting generic SMB2/SMB3 shares via a loadable Samba
+                <code>smbd</code> C VFS module (<code>SB-35</code>). For active macOS backups today,
+                use the standalone zero-Samba <strong>Apple Time Machine</strong> SMB3 responder on
+                <code>:10445</code>.
               </p>
               <dl class="proto-meta">
                 <div><dt>Adapter</dt><dd>Samba VFS Gateway Adapter</dd></div>
-                <div><dt>Scenarios</dt><dd>macOS Time Machine over SMB · Windows/Mac/Linux shares</dd></div>
+                <div><dt>Scenarios</dt><dd>Target Windows/Mac/Linux shares (<code>smbd</code> VFS planned)</dd></div>
               </dl>
               <a class="product-link" href="smb/">
                 <span>Open SMB Scenarios</span>
@@ -280,8 +281,8 @@
                     <span class="req-sub">Samba VFS Gateway Adapter</span>
                   </td>
                   <td><code>smb://your-server/workspace/docs/report.pdf</code></td>
-                  <td>Transparent server-side switch to S3 Multipart above 64 MiB; zero-copy rename</td>
-                  <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
+                  <td>Gateway protocol ready; full loadable <code>smbd</code> C VFS module &amp; random-write staging tracked on <code>SB-35</code></td>
+                  <td><span class="badge badge--planned">Planned · SB-35</span></td>
                   <td><a class="table-action-btn" href="smb/">SMB scenarios →</a></td>
                 </tr>
                 <tr id="adapter-webdav">
@@ -467,10 +468,11 @@
             <p class="section-note">
               In standalone LAN mode (<code>developer</code> profile), Magrathea runs in a single
               container with zero external dependencies, serving <strong>S3</strong> and
-              <strong>WebDAV</strong> on <code>:8080</code> plus optional zero-Samba
-              <strong>Apple Time Machine</strong> (<code>TIMEMACHINE_API_ENABLED=true</code>).
-              General-purpose <strong>SMB (<code>:445</code>)</strong> folders pair the server with
-              the Samba VFS gateway container via Docker Compose.
+              <strong>WebDAV</strong> on <code>:8080</code> plus built-in zero-Samba
+              <strong>Apple Time Machine</strong> (<code>TIMEMACHINE_API_ENABLED=true</code> on
+              <code>:10445</code>) and <strong>Magrathea Drive</strong> (<code>/sync/v1</code>).
+              General-purpose <code>smbd</code> (<code>:445</code>) VFS shares are tracked as
+              planned roadmap item <code>SB-35</code>.
             </p>
           </div>
 
@@ -498,13 +500,14 @@
 
             <div class="quickstart-card">
               <div class="quickstart-head">
-                <span class="step-kicker">Option B · Full Multi-Protocol Stack (+ SMB :445)</span>
+                <span class="step-kicker">Option B · 3-Node HA Cluster Stack (Docker Compose)</span>
                 <h3>2. Create your first shared bucket (<code>workspace</code>)</h3>
               </div>
               <p class="quickstart-note">
-                For SMB shares on port <code>:445</code>, run the repository Compose stack (which pairs
-                <code>magrathea-storage</code> with the <code>samba-vfs</code> daemon), then create the
-                <code>workspace</code> bucket once so every protocol can mount it:
+                For a 3-node Ratis + TLS high-availability cluster, run the repository
+                <code>docker-compose.yml</code> stack, then create the <code>workspace</code>
+                bucket once so every active protocol can mount it (generic <code>smbd :445</code>
+                VFS is planned on <code>SB-35</code>):
               </p>
               <div class="cmd-line">
                 <code>rclone mkdir magrathea:workspace</code>
@@ -514,7 +517,7 @@
                 <span><strong>Web UI:</strong> <code>http://your-server:8081</code></span>
                 <span><strong>S3:</strong> <code>http://your-server:8080</code></span>
                 <span><strong>WebDAV:</strong> <code>http://your-server:8080/webdav/workspace/</code></span>
-                <span><strong>SMB:</strong> <code>smb://your-server/workspace</code></span>
+                <span><strong>Time Machine:</strong> <code>smb://your-server:10445/workspace</code></span>
               </div>
             </div>
           </div>
@@ -546,36 +549,36 @@
           <div class="quality-index-strip quality-index-strip--standalone">
             <div class="quality-index-head">
               <div class="quality-index-title-group">
-                <span class="quality-index-kicker">S3 Quality Index · github.com/ceph/ceph @ c8ec34128db · Wave A</span>
+                <span class="quality-index-kicker">S3 Quality Index · github.com/ceph/ceph @ c8ec34128db · Wave B</span>
                 <h2 id="quality-index-title">Upstream Ceph <code>s3-tests</code> S3 Quality Index</h2>
               </div>
-              <a class="table-action-btn" href="benchmarks/#ceph-s3tests">View per-file scoreboard &amp; all 497 failures →</a>
+              <a class="table-action-btn" href="benchmarks/#ceph-s3tests">View per-file scoreboard &amp; all 402 failures →</a>
             </div>
             <p class="quality-index-note">
               Executed live against the unmodified upstream Ceph monorepo suite (<code>1,224</code>
-              canonical tests across 8 modules, <code>0</code> teardown errors): after <strong>Wave A</strong>
-              (<code>+95</code> newly passing tests vs baseline), <strong>486 / 806 (60.3%)</strong>
-              standard AWS S3 core tests pass (up from <code>49.6%</code>; <code>488 / 871 = 56.0%</code>
+              canonical tests across 8 modules, <code>0</code> teardown errors): after <strong>Wave B</strong>
+              (<code>+190</code> newly passing tests vs baseline, <code>+95</code> vs Wave A), <strong>566 / 806 (70.2%)</strong>
+              standard AWS S3 core tests pass (up from <code>49.6%</code>; <code>568 / 871 = 65.2%</code>
               across all executed <code>not fails_on_aws</code> tests including sibling IAM/STS/S3Control APIs),
-              <strong>66 / 73 (90.4%)</strong> WORM Object Lock &amp; Legal Hold tests pass, and all
-              <strong>497</strong> remaining failures are transparently catalogued across 22 engineering families.
+              <strong>69 / 73 (94.5%)</strong> WORM Object Lock &amp; Legal Hold tests pass, and all
+              <strong>402</strong> remaining failures are transparently catalogued across 21 active engineering families.
             </p>
             <div class="quality-kpi-grid">
               <div class="quality-kpi">
-                <strong>486 / 806 (60.3%)</strong>
-                <span>Standard AWS S3 core executed (up from 49.6% · +86)</span>
+                <strong>566 / 806 (70.2%)</strong>
+                <span>Standard AWS S3 core executed (up from 49.6% · +166)</span>
               </div>
               <div class="quality-kpi">
-                <strong>545 / 1,224</strong>
-                <span>Full Ceph monorepo suite (545 pass · 497 fail · 182 skip)</span>
+                <strong>640 / 1,224</strong>
+                <span>Full Ceph monorepo suite (640 pass · 402 fail · 182 skip)</span>
               </div>
               <div class="quality-kpi">
-                <strong>66 / 73 (90.4%)</strong>
+                <strong>69 / 73 (94.5%)</strong>
                 <span>WORM Object Lock &amp; Legal Hold (39/39 REST core)</span>
               </div>
               <div class="quality-kpi">
-                <strong>497 Failures · 0 Errors</strong>
-                <span>Down from 592 (-95) · all 22 families listed</span>
+                <strong>402 Failures · 0 Errors</strong>
+                <span>Down from 592 (-190) · all 21 active families listed</span>
               </div>
             </div>
           </div>

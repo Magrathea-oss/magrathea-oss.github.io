@@ -100,13 +100,14 @@
 
           <div class="proto-title-row">
             <h1 id="page-title">SMB / CIFS Protocol</h1>
-            <span class="badge badge--active"><i aria-hidden="true"></i> Active · Samba VFS Gateway Adapter</span>
+            <span class="badge badge--planned">Planned · Roadmap (SB-35)</span>
           </div>
           <p class="lead">
-            Pairs Samba (<code>smbd</code> on TCP <code>:445</code> with the C VFS module) to
-            Magrathea's internal S3 engine. Every bucket appears as a native SMB share; files
-            exceeding the configured threshold (default <code>64 MiB</code>) switch transparently to
-            S3 multipart storage without client changes.
+            Target architecture pairing Samba (<code>smbd</code> on TCP <code>:445</code> with a
+            loadable C VFS module) to Magrathea's internal S3 engine (currently planned on
+            <code>SB-35</code>; the native C VFS module is not yet loaded into <code>smbd</code>).
+            For active macOS backups today, use the standalone zero-Samba
+            <a href="../time-machine/">Apple Time Machine</a> SMB3 responder on <code>:10445</code>.
           </p>
 
           <div class="proto-spec-strip">

@@ -417,8 +417,8 @@
                     </tr>
                     <tr>
                       <td><code>:445</code></td>
-                      <td>Local <strong>SMB / CIFS</strong> network shares for Finder, Windows File Explorer, and SMB Time Machine</td>
-                      <td>Enabled with Docker Compose Samba gateway</td>
+                      <td>Generic <strong>SMB / CIFS</strong> network shares via <code>smbd</code> C VFS module</td>
+                      <td><strong>Planned (<code>SB-35</code>)</strong> — not active in current Compose stack</td>
                     </tr>
                   </tbody>
                 </table>
@@ -463,11 +463,13 @@
             </section>
 
             <section id="qs-compose" class="gitbook-section">
-              <h3>1.3 Option B — Full Stack with SMB Network Shares (<code>:445</code>)</h3>
+              <h3>1.3 Option B — 3-Node HA Cluster Stack (Docker Compose)</h3>
               <p>
-                To mount buckets as native <code>smb://</code> local network folders in Windows
-                Explorer, macOS Finder, or macOS Time Machine alongside S3 and WebDAV, start the
-                repository Docker Compose stack:
+                To run the 3-node Ratis + TLS high-availability cluster with nginx S3 load
+                balancing, start the repository <code>docker-compose.yml</code> stack (note:
+                generic <code>smbd</code> <code>:445</code> VFS shares are planned on
+                <code>SB-35</code> and not shipped in Compose today; macOS Time Machine backups are
+                active via the built-in zero-Samba <code>:10445</code> responder):
               </p>
               <div class="doc-codeblock">
                 <div class="doc-codeblock-bar">
@@ -539,7 +541,7 @@ sudo systemctl daemon-reload &amp;&amp; sudo systemctl enable --now magrathea-ob
                 <li>Open <code>http://127.0.0.1:8081</code> (or <code>http://&lt;your-server-ip&gt;:8081</code> on your LAN). The default home screen opens the unified <strong>Storage Console</strong> sign-in page.</li>
                 <li>On a standalone LAN/homelab node, click <strong>Quick Connect (homelab-admin) →</strong> for 1-click first-boot entry—or sign in on the <strong>User &amp; Password</strong> tab with any user account you created.</li>
                 <li>Pick your preferred language (<strong>English</strong>, <strong>Italiano</strong>, <strong>Español</strong>, <strong>Deutsch</strong>, or <strong>中文</strong>) and color theme (<strong>Light</strong>, <strong>Dark</strong>, or <strong>Auto</strong>) in the top bar.</li>
-                <li>The <strong>Overview</strong> dashboard displays live <strong>Storage Pool &amp; Disk Health</strong> bars, versioned/WORM bucket counts, active protocol badges (<code>S3 :8080</code>, <code>WebDAV /webdav</code>, <code>SMB :445</code>), and quick links in the persistent left sidebar.</li>
+                <li>The <strong>Overview</strong> dashboard displays live <strong>Storage Pool &amp; Disk Health</strong> bars, versioned/WORM bucket counts, active protocol badges (<code>S3 :8080</code>, <code>WebDAV /webdav</code>, <code>Time Machine</code>, <code>Drive /sync/v1</code>, plus <code>SMB :445 (Planned)</code>), and quick links in the persistent left sidebar.</li>
               </ol>
 
               <figure class="ui-shot-frame">

@@ -311,8 +311,8 @@ if bench_page:
         1 for tag, attrs in bench_page.attrs if tag == "li" and "data-failed-test" in attrs
     )
     require(
-        failed_test_items == 592,
-        f"benchmarks page must list all 592 failed ceph/ceph s3-tests items, got {failed_test_items}",
+        failed_test_items == 497,
+        f"benchmarks page must list all 497 failed ceph/ceph s3-tests items, got {failed_test_items}",
     )
 
     validate_links(bench_page, ROOT / "object-storage/benchmarks")

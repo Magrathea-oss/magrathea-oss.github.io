@@ -152,17 +152,17 @@
                   <span class="proto-code">TCP · :445 (smbd + VFS)</span>
                   <h3>SMB / CIFS Protocol</h3>
                 </div>
-                <span class="badge badge--planned">Planned · SB-35</span>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
               </div>
               <p class="protocol-summary">
-                Roadmap adapter targeting generic SMB2/SMB3 shares via a loadable Samba
-                <code>smbd</code> C VFS module (<code>SB-35</code>). For active macOS backups today,
-                use the standalone zero-Samba <strong>Apple Time Machine</strong> SMB3 responder on
-                <code>:10445</code>.
+                Production Samba 4.25.4 <code>smbd</code> + loadable C VFS module
+                (<code>vfs_magrathea</code> / <code>magrathea.so</code>, VFS ABI v53) with
+                S3-authoritative discovery, random-offset copy-on-write staging, &gt;8 MiB
+                streaming S3 Multipart commit, and S3 Bucket Policy + WORM Legal Hold enforcement.
               </p>
               <dl class="proto-meta">
                 <div><dt>Adapter</dt><dd>Samba VFS Gateway Adapter</dd></div>
-                <div><dt>Scenarios</dt><dd>Target Windows/Mac/Linux shares (<code>smbd</code> VFS planned)</dd></div>
+                <div><dt>Scenarios</dt><dd>Windows / macOS / Linux SMB2 &amp; SMB3 shares (verified live with <code>smbd</code>)</dd></div>
               </dl>
               <a class="product-link" href="smb/">
                 <span>Open SMB Scenarios</span>
@@ -281,8 +281,8 @@
                     <span class="req-sub">Samba VFS Gateway Adapter</span>
                   </td>
                   <td><code>smb://your-server/workspace/docs/report.pdf</code></td>
-                  <td>Gateway protocol ready; full loadable <code>smbd</code> C VFS module &amp; random-write staging tracked on <code>SB-35</code></td>
-                  <td><span class="badge badge--planned">Planned · SB-35</span></td>
+                  <td>Loadable Samba 4.25.4 <code>smbd</code> C VFS module (<code>vfs_magrathea</code>, VFS v53), random-offset CoW, &gt;8 MiB S3 Multipart &amp; WORM/Policy enforcement</td>
+                  <td><span class="badge badge--active"><i aria-hidden="true"></i> Active</span></td>
                   <td><a class="table-action-btn" href="smb/">SMB scenarios →</a></td>
                 </tr>
                 <tr id="adapter-webdav">
@@ -468,11 +468,11 @@
             <p class="section-note">
               In standalone LAN mode (<code>developer</code> profile), Magrathea runs in a single
               container with zero external dependencies, serving <strong>S3</strong> and
-              <strong>WebDAV</strong> on <code>:8080</code> plus built-in zero-Samba
+              <strong>WebDAV</strong> on <code>:8080</code>, built-in zero-Samba
               <strong>Apple Time Machine</strong> (<code>TIMEMACHINE_API_ENABLED=true</code> on
-              <code>:10445</code>) and <strong>Magrathea Drive</strong> (<code>/sync/v1</code>).
-              General-purpose <code>smbd</code> (<code>:445</code>) VFS shares are tracked as
-              planned roadmap item <code>SB-35</code>.
+              <code>:10445</code>), <strong>Magrathea Drive</strong> (<code>/sync/v1</code>), and
+              generic <strong>SMB / CIFS</strong> via Samba 4.25.4 <code>smbd</code> +
+              <code>vfs_magrathea</code> (<code>deploy/samba/run-smbd-gateway.sh</code>).
             </p>
           </div>
 
@@ -506,8 +506,8 @@
               <p class="quickstart-note">
                 For a 3-node Ratis + TLS high-availability cluster, run the repository
                 <code>docker-compose.yml</code> stack, then create the <code>workspace</code>
-                bucket once so every active protocol can mount it (generic <code>smbd :445</code>
-                VFS is planned on <code>SB-35</code>):
+                bucket once so every active protocol (S3, SMB/CIFS, WebDAV, Time Machine, Drive) can
+                mount it:
               </p>
               <div class="cmd-line">
                 <code>rclone mkdir magrathea:workspace</code>
@@ -552,23 +552,28 @@
                 <span class="quality-index-kicker">S3 Quality Index · github.com/ceph/ceph @ c8ec34128db · Wave G</span>
                 <h2 id="quality-index-title">Upstream Ceph <code>s3-tests</code> S3 Quality Index</h2>
               </div>
-              <a class="table-action-btn" href="benchmarks/#ceph-s3tests">View per-file scoreboard &amp; all 17 failures →</a>
+              <a class="table-action-btn" href="benchmarks/#ceph-s3tests">View scoreboard, exclusions &amp; all 17 failures →</a>
             </div>
             <p class="quality-index-note">
               Executed live against the unmodified upstream Ceph monorepo suite (<code>1,224</code>
               canonical tests across 8 modules, <code>0</code> teardown errors): after <strong>Wave G</strong>
-              (<code>+650</code> newly passing tests vs baseline, <code>+81</code> vs Wave F), <strong>931 / 944 (98.6%)</strong>
-              executed standard AWS tests pass across all 8 modules (up from <code>46.2%</code>; <strong>795 / 808 = 98.4%</strong>
-              on S3 core), with <strong>92 / 92 (100.0%)</strong> IAM, <strong>40 / 40 (100.0%)</strong> STS,
-              <strong>5 / 5 (100.0%)</strong> SNS, <strong>1 / 1 (100.0%)</strong> S3Control Account PAB,
-              <strong>73 / 73 (100.0%)</strong> WORM Object Lock &amp; Legal Hold, <strong>34 / 34 (100.0%)</strong>
-              S3 Select SQL, CORS, System Metadata &amp; <code>XXHASH64</code>/<code>XXHASH3</code>/<code>XXHASH128</code>
-              checksums all passing with zero failures, and all <strong>98</strong> remaining failures transparently catalogued across 12 active engineering families.
+              (<code>+650</code> newly passing tests vs baseline, <code>+81</code> vs Wave F), Magrathea achieves
+              <strong>931 / 931 (100.0%)</strong> on Ceph's executable Standard AWS CI filter
+              (<code>-m "not fails_on_aws and not fails_on_rgw and not sse_c_block_by_default"</code>)
+              and <strong>931 / 944 (98.6%)</strong> raw standard AWS (<strong>1,100 / 1,117 = 98.5%</strong>
+              of all executed tests including <strong>169 / 173 = 97.7%</strong> Ceph RGW extensions).
+              <code>IAM</code> (<strong>92 / 92</strong>), <code>STS</code> (<strong>40 / 40</strong>),
+              <code>SNS</code> (<strong>5 / 5</strong>), <code>S3Control</code> (<strong>1 / 1</strong>),
+              WORM Object Lock (<strong>73 / 73</strong>), and S3 Select SQL (<strong>34 / 34</strong>) all pass at
+              <strong>100.0%</strong>. All <strong>17</strong> remaining raw failures across <code>5</code> families
+              (<code>12</code> upstream <code>@fails_on_rgw</code> client-hook bugs, <code>1</code> mutually exclusive
+              <code>@sse_c_block_by_default</code> toggle, and <code>4</code> proprietary RGW <code>@fails_on_aws</code>
+              extensions) are transparently explained in the <a href="benchmarks/#ceph-s3tests-excluded">exclusions breakdown</a>.
             </p>
             <div class="quality-kpi-grid">
               <div class="quality-kpi">
-                <strong>931 / 944 (98.6%)</strong>
-                <span>All standard AWS executed (795/808 = 98.4% S3 core)</span>
+                <strong>931 / 931 (100.0%)</strong>
+                <span>Executable Standard AWS CI (931/944 raw · 13 upstream excluded)</span>
               </div>
               <div class="quality-kpi">
                 <strong>1,100 / 1,224</strong>
@@ -579,8 +584,8 @@
                 <span>92/92 IAM · 40/40 STS · 5/5 SNS · 73/73 Lock · 34/34 Select</span>
               </div>
               <div class="quality-kpi">
-                <strong>98 Failures · 0 Errors</strong>
-                <span>Down from 592 (-494) · all 12 active families listed</span>
+                <strong>17 Failures · 0 Errors</strong>
+                <span>Down from 592 (-575) · 5 active families (all explained)</span>
               </div>
             </div>
           </div>

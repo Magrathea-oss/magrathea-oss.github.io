@@ -569,8 +569,8 @@
                 </tr>
                 <tr>
                   <td><strong>Unmodified Upstream <code>github.com/ceph/ceph</code> (<code>src/test/rgw/s3-tests @ c8ec34128db</code>)</strong></td>
-                  <td>Full <code>1,224</code>-test upstream monorepo suite (<code>pytest</code> + <code>boto3</code>, 8 modules, <strong>Wave G</strong>): <strong>1,100 passed (+650 vs baseline, +81 vs Wave F), 17 failed (-575), 107 skipped, 0 teardown errors</strong> (98.5% of 1,117 executed). On all executed standard AWS tests (<code>not fails_on_aws</code>), <strong>931 / 944 (98.6%, 100% of solvable AWS tests)</strong> pass (<strong>795 / 808 = 98.4%</strong> S3 core); Ceph RGW extensions reach <strong>169 / 173 (97.7%)</strong>; <code>IAM</code> (<strong>92 / 92</strong>), <code>STS</code> (<strong>40 / 40</strong>), <code>SNS</code> (<strong>5 / 5</strong>), <code>S3Control</code> (<strong>1 / 1</strong>), WORM Object Lock (<strong>73 / 73</strong>), S3 Select SQL (<strong>34 / 34</strong>), Conditional Delete, ACLs, CORS, System Metadata, Multipart, Versioning &amp; Checksums all reach <strong>100.0%</strong>. <a class="table-action-btn" href="#ceph-s3tests">All 17 failures ↓</a></td>
-                  <td class="num-cell"><strong>640 PASS · 0 errors</strong><span class="req-sub">566 / 806 AWS S3 core (70.2% · +20.6 pp)</span></td>
+                  <td>Full <code>1,224</code>-test upstream monorepo suite (<code>pytest</code> + <code>boto3</code>, 8 modules, <strong>Wave G</strong>): <strong>1,100 passed (+650 vs baseline, +81 vs Wave F), 17 failed (-575), 107 skipped, 0 teardown errors</strong> (98.5% of 1,117 executed). On Ceph's executable Standard AWS CI filter (<code>not fails_on_aws and not fails_on_rgw and not sse_c_block_by_default</code>), <strong>931 / 931 (100.0%)</strong> pass (<strong>931 / 944 = 98.6%</strong> raw standard AWS); Ceph RGW extensions reach <strong>169 / 173 (97.7%)</strong>; <code>IAM</code> (<strong>92 / 92</strong>), <code>STS</code> (<strong>40 / 40</strong>), <code>SNS</code> (<strong>5 / 5</strong>), <code>S3Control</code> (<strong>1 / 1</strong>), WORM Object Lock (<strong>73 / 73</strong>), S3 Select SQL (<strong>34 / 34</strong>), Conditional Delete, ACLs, CORS, System Metadata, Multipart, Versioning &amp; Checksums all reach <strong>100.0%</strong>. <a class="table-action-btn" href="#ceph-s3tests-excluded">Exclusions &amp; all 17 failures ↓</a></td>
+                  <td class="num-cell"><strong>1,100 PASS · 0 errors</strong><span class="req-sub">931 / 931 AWS CI (100.0%)</span></td>
                 </tr>
                 <tr>
                   <td><strong>5-Algorithm S3 Flexible Checksums</strong></td>
@@ -584,8 +584,8 @@
                 </tr>
                 <tr>
                   <td><strong>Multi-Protocol &amp; Lakehouse Ecosystem</strong></td>
-                  <td>Unified <code>magrathea</code> CLI, <code>curl</code>, WebDAV RFC 4918 (<code>/webdav</code>), Native Apple Time Machine SMB3 (<code>:10445</code> Active; generic <code>smbd :445</code> VFS Planned <code>SB-35</code>), Magrathea Drive (<code>/sync/v1</code> HTTP/2 SSE + HTTP 206), and AWS S3 Tables (<code>/tables</code>) + Apache Iceberg REST Catalog v1 (<code>/iceberg/v1</code>) with pure-Java <code>PAR1</code> Parquet pushdown.</td>
-                  <td class="num-cell"><strong>PASS (4 Active · SMB Planned)</strong></td>
+                  <td>Unified <code>magrathea</code> CLI, <code>curl</code>, WebDAV RFC 4918 (<code>/webdav</code>), Samba 4.25.4 <code>smbd</code> + loadable <code>vfs_magrathea</code> (<code>:445</code> Active, verified live with <code>smbd</code>/<code>smbclient</code>/<code>libsmbclient</code>), Native Apple Time Machine SMB3 (<code>:10445</code> Active), Magrathea Drive (<code>/sync/v1</code> HTTP/2 SSE + HTTP 206), and AWS S3 Tables (<code>/tables</code>) + Apache Iceberg REST Catalog v1 (<code>/iceberg/v1</code>) with pure-Java <code>PAR1</code> Parquet pushdown.</td>
+                  <td class="num-cell"><strong>PASS (5 / 5 Active)</strong></td>
                 </tr>
                 <tr>
                   <td><strong>Transparent Known Limitations</strong></td>
@@ -615,16 +615,16 @@
 
           <div class="quality-kpi-grid" style="margin-top: 0; margin-bottom: 1.25rem;">
             <div class="quality-kpi">
-              <strong>931 / 944 (98.6%)</strong>
-              <span>All executed standard AWS tests (100% of solvable AWS tests)</span>
+              <strong>931 / 931 (100.0%)</strong>
+              <span>Executable Standard AWS CI (<code>not fails_on_aws and not fails_on_rgw and not sse_c_block_by_default</code>)</span>
             </div>
             <div class="quality-kpi">
-              <strong>795 / 808 (98.4%)</strong>
-              <span>Standard AWS S3 core executed (up from 49.6% · +395)</span>
+              <strong>931 / 944 (98.6%)</strong>
+              <span>Raw unfiltered Standard AWS (13 upstream client/default excluded)</span>
             </div>
             <div class="quality-kpi">
               <strong>1,100 / 1,224 (98.5%)</strong>
-              <span>Full Ceph monorepo suite (1,100 pass · 17 fail · 107 skip)</span>
+              <span>Full Ceph monorepo suite (1,100 pass · 17 fail · 107 skip · 0 errors)</span>
             </div>
             <div class="quality-kpi">
               <strong>169 / 173 (97.7%)</strong>
@@ -634,6 +634,28 @@
               <strong>100% IAM · STS · SNS · Lock</strong>
               <span>92/92 IAM · 40/40 STS · 5/5 SNS · 73/73 Object Lock · 34/34 Select</span>
             </div>
+          </div>
+
+          <div id="ceph-s3tests-excluded" class="source-box" style="margin-bottom: 1.5rem;">
+            <h3 style="margin-top: 0; margin-bottom: 0.75rem;">Excluded &amp; non-executable upstream tests — full transparent accounting</h3>
+            <ul class="source-list">
+              <li>
+                <strong>12 upstream <code>@pytest.mark.fails_on_rgw</code> client-hook tests (excluded by Ceph's own CI):</strong>
+                <strong>10</strong> tests in <code>test_headers.py</code> attempt to mutate <code>Authorization</code>, <code>Date</code>, or <code>Content-Length</code> inside a <code>botocore</code> <code>before-call.s3</code> hook, but modern <code>botocore</code>'s <code>S3SigV4Auth</code> / <code>HmacV1Auth</code> signer and <code>urllib3</code> overwrite or strip those headers <em>before any bytes leave the client</em>. The other <strong>2</strong> tests in <code>test_s3.py</code> contain upstream test bugs: <code>test_bucket_policy_put_obj_request_obj_tag</code> registers its tag-injection hook on <code>client</code> instead of <code>alt_client</code>, and <code>test_bucket_policy_set_condition_operator_end_with_IfExists</code> invokes <code>GetObject</code> as the authenticated bucket owner.
+              </li>
+              <li>
+                <strong>1 mutually exclusive <code>@pytest.mark.sse_c_block_by_default</code> cluster-default toggle:</strong>
+                <code>test_bucket_blocks_sse_c_by_default</code> expects a cluster configured to reject SSE-C on every new bucket by default, which is mutually exclusive in a single server run with <code>test_bucket_block_sse_c</code> and the 40 standard SSE-C encryption tests.
+              </li>
+              <li>
+                <strong>4 remaining <code>@pytest.mark.fails_on_aws</code> Ceph RGW proprietary extension tests (out of 173 executed, 97.7% passed):</strong>
+                <code>test_put_bucket_logging_tenant_s</code> (Ceph RGW multi-tenant <code>tenant$bucket</code> syntax), <code>test_bucket_logging_requester_assumed_role</code> (RGW STS assumed-role requester ARN logging quirk), and <code>test_lifecycle_expiration_newer_noncurrent_page_boundary_null_{current,noncurrent}</code> (RGW-specific 1,000-entry version pagination boundary semantics).
+              </li>
+              <li>
+                <strong>107 self-skipped tests (<code>SKIPPED</code>, down from 182):</strong>
+                Every remaining skip lives inside <code>test_s3.py</code>: <code>95</code> require Ceph's patched <code>botocore</code> client model (<code>PostBucketLoggingFlush</code> / journal logging) and <code>12</code> require an external <code>[s3 cloud]</code> RGW cloud-tiering target. All other 7 modules (<code>test_iam.py</code>, <code>test_sts.py</code>, <code>test_sns.py</code>, <code>test_s3control.py</code>, <code>test_s3select.py</code>, <code>test_headers.py</code>, <code>test_utils.py</code>) have <strong>0 skips</strong>.
+              </li>
+            </ul>
           </div>
 
           <div class="source-box" style="margin-bottom: 1.5rem;">
@@ -837,16 +859,16 @@
                 </span>
               </summary>
               <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_bucket_create_bad_authorization_empty"><span><code>test_headers.py::test_bucket_create_bad_authorization_empty</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_bucket_create_bad_authorization_invalid_aws2"><span><code>test_headers.py::test_bucket_create_bad_authorization_invalid_aws2</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_bucket_create_bad_authorization_none"><span><code>test_headers.py::test_bucket_create_bad_authorization_none</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_bucket_create_bad_date_none_aws2"><span><code>test_headers.py::test_bucket_create_bad_date_none_aws2</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_authorization_empty"><span><code>test_headers.py::test_object_create_bad_authorization_empty</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_authorization_incorrect_aws2"><span><code>test_headers.py::test_object_create_bad_authorization_incorrect_aws2</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_authorization_invalid_aws2"><span><code>test_headers.py::test_object_create_bad_authorization_invalid_aws2</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_authorization_none"><span><code>test_headers.py::test_object_create_bad_authorization_none</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_contentlength_none"><span><code>test_headers.py::test_object_create_bad_contentlength_none</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_date_none_aws2"><span><code>test_headers.py::test_object_create_bad_date_none_aws2</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_bucket_create_bad_authorization_empty"><span><code>test_headers.py::test_bucket_create_bad_authorization_empty</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (botocore overwrites before-call hook)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_bucket_create_bad_authorization_invalid_aws2"><span><code>test_headers.py::test_bucket_create_bad_authorization_invalid_aws2</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (botocore overwrites before-call hook)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_bucket_create_bad_authorization_none"><span><code>test_headers.py::test_bucket_create_bad_authorization_none</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (botocore overwrites before-call hook)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_bucket_create_bad_date_none_aws2"><span><code>test_headers.py::test_bucket_create_bad_date_none_aws2</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (botocore overwrites before-call hook)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_authorization_empty"><span><code>test_headers.py::test_object_create_bad_authorization_empty</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (botocore overwrites before-call hook)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_authorization_incorrect_aws2"><span><code>test_headers.py::test_object_create_bad_authorization_incorrect_aws2</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (botocore overwrites before-call hook)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_authorization_invalid_aws2"><span><code>test_headers.py::test_object_create_bad_authorization_invalid_aws2</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (botocore overwrites before-call hook)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_authorization_none"><span><code>test_headers.py::test_object_create_bad_authorization_none</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (botocore overwrites before-call hook)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_contentlength_none"><span><code>test_headers.py::test_object_create_bad_contentlength_none</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (urllib3/botocore overwrites Content-Length)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_headers.py::test_object_create_bad_date_none_aws2"><span><code>test_headers.py::test_object_create_bad_date_none_aws2</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (botocore overwrites before-call hook)">@fails_on_rgw</span></li>
               </ul>
             </details>
             <details id="fail-family-2" class="failure-group">
@@ -869,8 +891,8 @@
                 </span>
               </summary>
               <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_policy_put_obj_request_obj_tag"><span><code>test_s3.py::test_bucket_policy_put_obj_request_obj_tag</code></span></li>
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_policy_set_condition_operator_end_with_IfExists"><span><code>test_s3.py::test_bucket_policy_set_condition_operator_end_with_IfExists</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_policy_put_obj_request_obj_tag"><span><code>test_s3.py::test_bucket_policy_put_obj_request_obj_tag</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (hook registered on client instead of alt_client)">@fails_on_rgw</span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_policy_set_condition_operator_end_with_IfExists"><span><code>test_s3.py::test_bucket_policy_set_condition_operator_end_with_IfExists</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.fails_on_rgw in upstream Ceph (calls GetObject as bucket owner)">@fails_on_rgw</span></li>
               </ul>
             </details>
             <details id="fail-family-4" class="failure-group">
@@ -893,7 +915,7 @@
                 </span>
               </summary>
               <ul class="failure-test-list">
-                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_blocks_sse_c_by_default"><span><code>test_s3.py::test_bucket_blocks_sse_c_by_default</code></span></li>
+                  <li data-failed-test="s3tests/functional/test_s3.py::test_bucket_blocks_sse_c_by_default"><span><code>test_s3.py::test_bucket_blocks_sse_c_by_default</code></span> <span class="failure-tag-rgw" title="Marked @pytest.mark.sse_c_block_by_default (mutually exclusive cluster-default toggle)">@sse_c_block_by_default</span></li>
               </ul>
             </details>
           </div>

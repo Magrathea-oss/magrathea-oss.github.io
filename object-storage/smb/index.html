@@ -100,14 +100,18 @@
 
           <div class="proto-title-row">
             <h1 id="page-title">SMB / CIFS Protocol</h1>
-            <span class="badge badge--planned">Planned · Roadmap (SB-35)</span>
+            <span class="badge badge--active"><i aria-hidden="true"></i> Active · Samba 4.25.4 VFS v53</span>
           </div>
           <p class="lead">
-            Target architecture pairing Samba (<code>smbd</code> on TCP <code>:445</code> with a
-            loadable C VFS module) to Magrathea's internal S3 engine (currently planned on
-            <code>SB-35</code>; the native C VFS module is not yet loaded into <code>smbd</code>).
-            For active macOS backups today, use the standalone zero-Samba
-            <a href="../time-machine/">Apple Time Machine</a> SMB3 responder on <code>:10445</code>.
+            Production Samba 4.25.4 (<code>smbd</code> on TCP <code>:445</code> or unprivileged
+            ports via <code>deploy/samba/run-smbd-gateway.sh</code>) loading the native C VFS
+            module <code>vfs_magrathea</code> (<code>magrathea.so</code>, VFS ABI v53) directly
+            against Magrathea's S3 engine — with S3-authoritative directory/stat discovery,
+            random-offset copy-on-write staging, &gt;8 MiB streaming S3 Multipart commit on
+            <code>fsync</code>/<code>close</code>, and S3 Bucket Policy + WORM Object Lock
+            enforcement (zero parallel storage authority). Dedicated macOS backups remain available
+            via the standalone zero-Samba <a href="../time-machine/">Apple Time Machine</a> SMB3
+            responder on <code>:10445</code>.
           </p>
 
           <div class="proto-spec-strip">

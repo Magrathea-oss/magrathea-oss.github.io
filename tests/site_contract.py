@@ -213,7 +213,8 @@ if obj_page:
     ):
         require(token in obj_lower, f"object-storage page missing protocol adapter token: {token}")
     require("...incoming" not in obj_lower, "Object Storage protocols must not use legacy ...incoming label")
-    require("planned · sb-35" in obj_lower, "SMB / CIFS (:445 smbd + VFS) must be transparently marked Planned · SB-35")
+    require("planned · sb-35" not in obj_lower, "SMB / CIFS (:445 smbd + vfs_magrathea) is now Active and must not be marked Planned · SB-35")
+    require("vfs_magrathea" in obj_lower, "object-storage page must document active loadable vfs_magrathea module")
 
     for target_href in ("s3/", "smb/", "webdav/", "time-machine/", "sync/", "manual/", "benchmarks/", "benchmarks/#ceph-s3tests"):
         require(
@@ -293,8 +294,9 @@ for rel, doc in proto_docs.items():
 
 if bench_page:
     validate_common_hygiene(bench_page, "benchmarks page")
-    for section_id in ("methodology", "measurements", "conformance", "ceph-s3tests", "reproduce"):
+    for section_id in ("methodology", "measurements", "conformance", "ceph-s3tests", "ceph-s3tests-excluded", "reproduce"):
         require(section_id in bench_page.ids, f"benchmarks page must expose #{section_id}")
+    require("931 / 931" in bench_page.text, "benchmarks page must display 931 / 931 executable Standard AWS CI score")
 
     for minio_doc_url in (
         "https://docs.min.io/aistor/operations/benchmarking/",

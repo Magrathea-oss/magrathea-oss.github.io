@@ -138,18 +138,18 @@
                 <div class="quality-index-head">
                   <div class="quality-index-title-group">
                     <span class="quality-index-kicker">S3 Quality Index · ceph/ceph s3-tests @ c8ec34128db · Wave G</span>
-                    <strong>Unmodified upstream conformance suite (1,224 tests · +569 vs baseline · 0 errors)</strong>
+                    <strong>Unmodified upstream conformance suite (1,224 tests · +650 vs baseline · 0 errors)</strong>
                   </div>
-                  <a class="table-action-btn" href="object-storage/benchmarks/#ceph-s3tests">Scoreboard &amp; all 17 failures →</a>
+                  <a class="table-action-btn" href="object-storage/benchmarks/#ceph-s3tests">Scoreboard, exclusions &amp; all 17 failures →</a>
                 </div>
                 <div class="quality-kpi-grid">
                   <div class="quality-kpi">
-                    <strong>931 / 944 (98.6%)</strong>
-                    <span>All standard AWS executed (795/808 = 98.4% S3 core)</span>
+                    <strong>931 / 931 (100.0%)</strong>
+                    <span>Executable Standard AWS CI (931/944 raw · 13 upstream client/default excluded)</span>
                   </div>
                   <div class="quality-kpi">
                     <strong>1,100 / 1,224 · 0 errors</strong>
-                    <span>Full Ceph monorepo suite (1,100 pass · 17 fail · 107 skip)</span>
+                    <span>Full Ceph monorepo suite (1,100 pass · 17 fail · 107 skip · 98.5% executed)</span>
                   </div>
                   <div class="quality-kpi">
                     <strong>100% IAM · STS · Lock</strong>
@@ -177,10 +177,10 @@
                 </div>
               </div>
               <div class="way-item">
-                <span class="badge badge--planned">Planned · SB-35</span>
+                <span class="badge badge--active"><i aria-hidden="true"></i> Active</span>
                 <div>
                   <strong>SMB / CIFS Protocol (Samba VFS)</strong>
-                  <span>Generic <code>smbd</code> (:445) VFS module on roadmap; use zero-Samba Time Machine (:10445) or WebDAV today</span>
+                  <span>Samba 4.25.4 <code>smbd</code> + loadable <code>vfs_magrathea</code> (VFS ABI v53), random-offset CoW, &gt;8 MiB multipart &amp; WORM/Policy enforcement</span>
                 </div>
               </div>
               <div class="way-item">

@@ -549,37 +549,38 @@
           <div class="quality-index-strip quality-index-strip--standalone">
             <div class="quality-index-head">
               <div class="quality-index-title-group">
-                <span class="quality-index-kicker">S3 Quality Index · github.com/ceph/ceph @ c8ec34128db · Wave E</span>
+                <span class="quality-index-kicker">S3 Quality Index · github.com/ceph/ceph @ c8ec34128db · Wave F</span>
                 <h2 id="quality-index-title">Upstream Ceph <code>s3-tests</code> S3 Quality Index</h2>
               </div>
-              <a class="table-action-btn" href="benchmarks/#ceph-s3tests">View per-file scoreboard &amp; all 174 failures →</a>
+              <a class="table-action-btn" href="benchmarks/#ceph-s3tests">View per-file scoreboard &amp; all 98 failures →</a>
             </div>
             <p class="quality-index-note">
               Executed live against the unmodified upstream Ceph monorepo suite (<code>1,224</code>
-              canonical tests across 8 modules, <code>0</code> teardown errors): after <strong>Wave E</strong>
-              (<code>+418</code> newly passing tests vs baseline, <code>+47</code> vs Wave D), <strong>777 / 806 (96.4%)</strong>
-              standard AWS S3 core tests pass (up from <code>49.6%</code>; <code>780 / 871 = 89.6%</code>
-              across all executed <code>not fails_on_aws</code> tests including sibling IAM/STS/S3Control APIs),
+              canonical tests across 8 modules, <code>0</code> teardown errors): after <strong>Wave F</strong>
+              (<code>+569</code> newly passing tests vs baseline, <code>+151</code> vs Wave E), <strong>929 / 944 (98.4%)</strong>
+              executed standard AWS tests pass across all 8 modules (up from <code>46.2%</code>; <strong>793 / 808 = 98.1%</strong>
+              on S3 core), with <strong>92 / 92 (100.0%)</strong> IAM, <strong>40 / 40 (100.0%)</strong> STS,
+              <strong>5 / 5 (100.0%)</strong> SNS, <strong>1 / 1 (100.0%)</strong> S3Control Account PAB,
               <strong>73 / 73 (100.0%)</strong> WORM Object Lock &amp; Legal Hold, <strong>34 / 34 (100.0%)</strong>
-              S3 Select SQL, <strong>1 / 1 (100.0%)</strong> S3Control Account PAB, and <code>XXHASH64</code>/<code>XXHASH3</code>/<code>XXHASH128</code>
-              checksums all pass with zero failures, and all <strong>174</strong> remaining failures are transparently catalogued across 16 active engineering families.
+              S3 Select SQL, CORS, System Metadata &amp; <code>XXHASH64</code>/<code>XXHASH3</code>/<code>XXHASH128</code>
+              checksums all passing with zero failures, and all <strong>98</strong> remaining failures transparently catalogued across 12 active engineering families.
             </p>
             <div class="quality-kpi-grid">
               <div class="quality-kpi">
-                <strong>777 / 806 (96.4%)</strong>
-                <span>Standard AWS S3 core executed (up from 49.6% · +377)</span>
+                <strong>929 / 944 (98.4%)</strong>
+                <span>All standard AWS executed (793/808 = 98.1% S3 core)</span>
               </div>
               <div class="quality-kpi">
-                <strong>868 / 1,224</strong>
-                <span>Full Ceph monorepo suite (868 pass · 174 fail · 182 skip)</span>
+                <strong>1,019 / 1,224</strong>
+                <span>Full Ceph monorepo suite (1,019 pass · 98 fail · 107 skip)</span>
               </div>
               <div class="quality-kpi">
-                <strong>100% Lock · Select · PAB</strong>
-                <span>73/73 Object Lock · 34/34 S3 Select · 1/1 S3Control</span>
+                <strong>100% IAM · STS · SNS · Lock</strong>
+                <span>92/92 IAM · 40/40 STS · 5/5 SNS · 73/73 Lock · 34/34 Select</span>
               </div>
               <div class="quality-kpi">
-                <strong>174 Failures · 0 Errors</strong>
-                <span>Down from 592 (-418) · all 16 active families listed</span>
+                <strong>98 Failures · 0 Errors</strong>
+                <span>Down from 592 (-494) · all 12 active families listed</span>
               </div>
             </div>
           </div>
